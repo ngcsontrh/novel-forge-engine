@@ -28,9 +28,8 @@ public interface ITranslatorManager : IDisposable
     IReadOnlyList<ModelStatus> GetModels();
 
     /// <summary>
-    /// Retrieves a loaded translator instance for the specified model, loading it lazily if needed.
+    /// Ensures the specified model is loaded into memory, loading it lazily if needed.
     /// </summary>
     /// <param name="modelId">The target model identifier, or <c>null</c> to use <see cref="DefaultModelId"/>.</param>
-    /// <returns>The ready-to-use <see cref="OnnxMarianTranslator"/> instance.</returns>
-    OnnxMarianTranslator GetOrLoad(string? modelId = null);
+    void Preload(string? modelId = null);
 }

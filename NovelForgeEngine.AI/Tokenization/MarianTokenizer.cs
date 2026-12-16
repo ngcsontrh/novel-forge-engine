@@ -8,7 +8,7 @@ namespace NovelForgeEngine.AI;
 /// NativeAOT-compatible SentencePiece tokenizer for MarianMT models, with ICU-free fullwidth
 /// punctuation normalization and vocabulary ID mapping.
 /// </summary>
-public sealed class MarianTokenizer
+internal sealed class MarianTokenizer
 {
     private readonly SentencePieceTokenizer _sourceSp;
     private readonly SentencePieceTokenizer _targetSp;

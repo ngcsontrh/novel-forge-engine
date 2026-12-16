@@ -1,9 +1,9 @@
 namespace NovelForgeEngine.AI;
 
 /// <inheritdoc cref="ITranslationService" />
-public sealed class TranslationService : ITranslationService
+internal sealed class TranslationService : ITranslationService
 {
-    private readonly ITranslatorManager _manager;
+    private readonly TranslatorManager _manager;
     private readonly SemaphoreSlim _inferenceGate;
 
     /// <summary>
@@ -11,7 +11,7 @@ public sealed class TranslationService : ITranslationService
     /// </summary>
     /// <param name="manager">The underlying model manager.</param>
     /// <param name="maxConcurrency">Maximum number of concurrent ONNX inference runs allowed.</param>
-    public TranslationService(ITranslatorManager manager, int maxConcurrency = 1)
+    public TranslationService(TranslatorManager manager, int maxConcurrency = 1)
     {
         _manager = manager;
         _inferenceGate = new SemaphoreSlim(Math.Max(1, maxConcurrency), Math.Max(1, maxConcurrency));

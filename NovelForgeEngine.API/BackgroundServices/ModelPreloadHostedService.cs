@@ -6,7 +6,7 @@ namespace NovelForgeEngine.API.BackgroundServices;
 /// Preloads the default ONNX model in the background after startup so <c>/api/health</c>
 /// responds immediately without blocking container readiness.
 /// </summary>
-public sealed partial class ModelPreloadHostedService(
+internal sealed partial class ModelPreloadHostedService(
     ITranslatorManager manager,
     ILogger<ModelPreloadHostedService> logger) : BackgroundService
 {
@@ -26,7 +26,7 @@ public sealed partial class ModelPreloadHostedService(
                 }
 
                 LogPreloadingModel(defaultId);
-                manager.GetOrLoad(defaultId);
+                manager.Preload(defaultId);
                 LogModelPreloaded(defaultId);
             }
             catch (Exception ex)

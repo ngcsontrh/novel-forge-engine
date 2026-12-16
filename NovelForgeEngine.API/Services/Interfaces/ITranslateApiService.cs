@@ -6,7 +6,7 @@ namespace NovelForgeEngine.API.Services;
 /// <summary>
 /// Handles validation, DTO mapping, and execution for translation HTTP endpoints.
 /// </summary>
-public interface ITranslateApiService
+internal interface ITranslateApiService
 {
     /// <summary>
     /// Validates and translates a single text request.

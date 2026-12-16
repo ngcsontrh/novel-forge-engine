@@ -7,7 +7,7 @@ namespace NovelForgeEngine.API.Dtos;
 /// </summary>
 /// <param name="Ok"><c>true</c> when the service is healthy and accepting requests.</param>
 /// <param name="InferenceLoadedModels">Identifiers of ONNX models currently loaded in memory.</param>
-public sealed record HealthResponse(
+internal sealed record HealthResponse(
     bool Ok,
     IReadOnlyList<string> InferenceLoadedModels);
 
@@ -17,7 +17,7 @@ public sealed record HealthResponse(
 /// Response payload for the <c>GET /api/models</c> endpoint.
 /// </summary>
 /// <param name="Models">List of configured translation models and their statuses.</param>
-public sealed record ModelsResponse(IReadOnlyList<ModelInfoDto> Models);
+internal sealed record ModelsResponse(IReadOnlyList<ModelInfoDto> Models);
 
 /// <summary>
 /// Status details for an individual configured translation model.
@@ -26,7 +26,7 @@ public sealed record ModelsResponse(IReadOnlyList<ModelInfoDto> Models);
 /// <param name="Name">Human-readable model name.</param>
 /// <param name="Available"><c>true</c> if the model directory exists on disk.</param>
 /// <param name="Loaded"><c>true</c> if the model is currently loaded in memory.</param>
-public sealed record ModelInfoDto(
+internal sealed record ModelInfoDto(
     string Id,
     string Name,
     bool Available,

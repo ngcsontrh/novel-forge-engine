@@ -5,7 +5,7 @@ namespace NovelForgeEngine.API.Endpoints;
 /// <summary>
 /// Endpoint mappings for system health and model inspection routes (<c>/api</c>).
 /// </summary>
-public static class SystemEndpoints
+internal static class SystemEndpoints
 {
     /// <summary>
     /// Maps <c>GET /api/health</c> and <c>GET /api/models</c> endpoints.

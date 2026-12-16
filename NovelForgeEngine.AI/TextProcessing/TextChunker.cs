@@ -6,18 +6,18 @@ namespace NovelForgeEngine.AI;
 /// <summary>
 /// Represents a source text chunk and its originating line index in the document.
 /// </summary>
-public sealed record SourceChunk(string Text, int LineIndex);
+internal sealed record SourceChunk(string Text, int LineIndex);
 
 /// <summary>
 /// Represents the chunked translation plan for a document along with its original line count.
 /// </summary>
-public sealed record TranslationPlan(List<List<SourceChunk>> Batches, int LineCount);
+internal sealed record TranslationPlan(List<List<SourceChunk>> Batches, int LineCount);
 
 /// <summary>
 /// Splits source text into token- and character-bounded chunks while preserving chapter headings,
 /// paragraph boundaries, and glossary term replacements.
 /// </summary>
-public static partial class TextChunker
+internal static partial class TextChunker
 {
     /// <summary>Maximum encoded tokens allowed per chunk.</summary>
     public const int MaxChunkTokens = 160;

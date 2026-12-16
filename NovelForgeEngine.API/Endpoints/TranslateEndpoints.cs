@@ -6,7 +6,7 @@ namespace NovelForgeEngine.API.Endpoints;
 /// <summary>
 /// Endpoint mappings for translation routes (<c>/api/translate</c>).
 /// </summary>
-public static class TranslateEndpoints
+internal static class TranslateEndpoints
 {
     /// <summary>
     /// Maps single-text, file-upload, and multi-chapter batch translation endpoints.

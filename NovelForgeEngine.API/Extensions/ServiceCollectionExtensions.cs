@@ -8,7 +8,7 @@ namespace NovelForgeEngine.API.Extensions;
 /// <summary>
 /// Dependency injection registration helpers for <c>NovelForgeEngine.API</c>.
 /// </summary>
-public static class ServiceCollectionExtensions
+internal static class ServiceCollectionExtensions
 {
     /// <summary>
     /// Registers JSON AOT serialization, OpenAPI, <c>NovelForgeEngine.AI</c>, API services,

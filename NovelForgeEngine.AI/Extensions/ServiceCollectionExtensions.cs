@@ -26,7 +26,7 @@ public static class ServiceCollectionExtensions
 
         services.TryAddSingleton(options);
 
-        services.TryAddSingleton<ITranslatorManager>(sp =>
+        services.TryAddSingleton(sp =>
         {
             var opts = sp.GetRequiredService<NovelForgeAIServiceOptions>();
             return new TranslatorManager(
@@ -38,9 +38,11 @@ public static class ServiceCollectionExtensions
                 defaultMaxNewTokens: opts.DefaultMaxNewTokens);
         });
 
+        services.TryAddSingleton<ITranslatorManager>(sp => sp.GetRequiredService<TranslatorManager>());
+
         services.TryAddSingleton<ITranslationService>(sp =>
         {
-            var manager = sp.GetRequiredService<ITranslatorManager>();
+            var manager = sp.GetRequiredService<TranslatorManager>();
             var opts = sp.GetRequiredService<NovelForgeAIServiceOptions>();
             return new TranslationService(manager, opts.MaxConcurrentInferences);
         });

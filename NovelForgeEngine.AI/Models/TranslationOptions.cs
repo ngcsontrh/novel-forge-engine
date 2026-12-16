@@ -3,7 +3,7 @@ namespace NovelForgeEngine.AI;
 /// <summary>
 /// Configuration options for an <see cref="OnnxMarianTranslator"/> instance.
 /// </summary>
-public sealed record TranslationOptions
+internal sealed record TranslationOptions
 {
     /// <summary>
     /// Path to the directory containing the ONNX model and tokenizer assets.

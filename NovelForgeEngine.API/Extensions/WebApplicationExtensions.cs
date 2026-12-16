@@ -5,7 +5,7 @@ namespace NovelForgeEngine.API.Extensions;
 /// <summary>
 /// Endpoint pipeline registration helpers for <see cref="WebApplication"/>.
 /// </summary>
-public static class WebApplicationExtensions
+internal static class WebApplicationExtensions
 {
     /// <summary>
     /// Maps OpenAPI (in Development) and all NovelForge Engine API endpoint groups.

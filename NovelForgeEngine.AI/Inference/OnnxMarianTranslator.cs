@@ -8,7 +8,7 @@ namespace NovelForgeEngine.AI;
 /// Executes MarianMT encoder-decoder translation models using ONNX Runtime with KV-cache
 /// support for both greedy and beam search decoding.
 /// </summary>
-public sealed class OnnxMarianTranslator : IDisposable
+internal sealed class OnnxMarianTranslator : IDisposable
 {
     private readonly TranslationOptions _options;
     private readonly MarianTokenizer _tokenizer;

@@ -10,7 +10,7 @@ namespace NovelForgeEngine.AI;
 /// - Balances missing opening/closing dialogue quotes (“” / ‘’) per line.
 /// - Capitalizes the first letter of newly opened dialogue when appropriate.
 /// </summary>
-public static partial class TranslationPostProcessor
+internal static partial class TranslationPostProcessor
 {
     private const string OpenContextChars = " \t\r\u3000:：,，(（[【—–…‥・>”’」』";
     private const string CloseContextChars = " \t\r\u3000.,!?;:…—–)）]】。，！？；：、」』";

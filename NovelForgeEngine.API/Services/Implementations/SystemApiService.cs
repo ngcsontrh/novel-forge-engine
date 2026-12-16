@@ -4,7 +4,7 @@ using NovelForgeEngine.API.Dtos;
 namespace NovelForgeEngine.API.Services;
 
 /// <inheritdoc cref="ISystemApiService" />
-public sealed class SystemApiService(ITranslatorManager manager) : ISystemApiService
+internal sealed class SystemApiService(ITranslatorManager manager) : ISystemApiService
 {
     /// <inheritdoc />
     public HealthResponse GetHealth() =>

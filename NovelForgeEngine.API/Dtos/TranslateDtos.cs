@@ -11,7 +11,7 @@ namespace NovelForgeEngine.API.Dtos;
 /// <param name="NumBeams">Optional beam search width (<c>1</c> for greedy decoding).</param>
 /// <param name="BatchSize">Optional number of chunks processed per inference batch.</param>
 /// <param name="Glossary">Optional glossary entries for custom term replacement.</param>
-public sealed record TranslateRequestDto(
+internal sealed record TranslateRequestDto(
     string Text,
     string? Model = null,
     int? MaxNewTokens = null,
@@ -28,7 +28,7 @@ public sealed record TranslateRequestDto(
 /// <param name="OutputTokens">Total tokens generated.</param>
 /// <param name="ElapsedMs">Elapsed inference time in milliseconds.</param>
 /// <param name="TokensPerSecond">Effective output throughput in tokens per second.</param>
-public sealed record TranslateResponseDto(
+internal sealed record TranslateResponseDto(
     string Model,
     string Translation,
     int Chunks,
@@ -47,7 +47,7 @@ public sealed record TranslateResponseDto(
 /// <param name="NumBeams">Optional beam search width.</param>
 /// <param name="BatchSize">Optional number of chunks processed per inference batch.</param>
 /// <param name="Glossary">Optional glossary entries applied across all chapters.</param>
-public sealed record BatchTranslateRequestDto(
+internal sealed record BatchTranslateRequestDto(
     IReadOnlyList<ChapterRequestDto> Chapters,
     string? Model = null,
     int? MaxNewTokens = null,
@@ -64,7 +64,7 @@ public sealed record BatchTranslateRequestDto(
 /// <param name="TotalOutputTokens">Total tokens generated across all chapters.</param>
 /// <param name="ElapsedMs">Total elapsed time in milliseconds.</param>
 /// <param name="TokensPerSecond">Overall output throughput in tokens per second.</param>
-public sealed record BatchTranslateResponseDto(
+internal sealed record BatchTranslateResponseDto(
     string Model,
     IReadOnlyList<ChapterResponseDto> Chapters,
     int TotalChunks,
@@ -78,7 +78,7 @@ public sealed record BatchTranslateResponseDto(
 /// <param name="Id">Caller-supplied chapter identifier echoed back in the response.</param>
 /// <param name="Text">Chapter body text to translate.</param>
 /// <param name="Title">Optional chapter title to translate alongside the body.</param>
-public sealed record ChapterRequestDto(
+internal sealed record ChapterRequestDto(
     string Id,
     string Text,
     string? Title = null);
@@ -91,7 +91,7 @@ public sealed record ChapterRequestDto(
 /// <param name="Translation">Translated chapter body text.</param>
 /// <param name="Chunks">Number of body chunks processed for this chapter.</param>
 /// <param name="OutputTokens">Total tokens generated for this chapter.</param>
-public sealed record ChapterResponseDto(
+internal sealed record ChapterResponseDto(
     string Id,
     string? Title,
     string Translation,

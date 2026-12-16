@@ -3,8 +3,8 @@ namespace NovelForgeEngine.AI.Tests.Integration;
 public sealed class OnnxModelFixture : IDisposable
 {
     public string? ModelDirectory { get; }
-    public MarianTokenizer? Tokenizer { get; }
-    public OnnxMarianTranslator? Translator { get; }
+    internal MarianTokenizer? Tokenizer { get; }
+    internal OnnxMarianTranslator? Translator { get; }
 
     public OnnxModelFixture()
     {

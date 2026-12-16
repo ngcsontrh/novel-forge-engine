@@ -3,7 +3,7 @@ using System.Collections.Concurrent;
 namespace NovelForgeEngine.AI;
 
 /// <inheritdoc cref="ITranslatorManager" />
-public sealed class TranslatorManager : ITranslatorManager
+internal sealed class TranslatorManager : ITranslatorManager
 {
     private readonly Dictionary<string, ModelDefinition> _definitions;
     private readonly ConcurrentDictionary<string, OnnxMarianTranslator> _loaded = new(StringComparer.OrdinalIgnoreCase);
@@ -61,7 +61,14 @@ public sealed class TranslatorManager : ITranslatorManager
             .ToList();
 
     /// <inheritdoc />
-    public OnnxMarianTranslator GetOrLoad(string? modelId = null)
+    public void Preload(string? modelId = null) => _ = GetOrLoad(modelId);
+
+    /// <summary>
+    /// Retrieves a loaded translator instance for the specified model, loading it lazily if needed.
+    /// </summary>
+    /// <param name="modelId">The target model identifier, or <c>null</c> to use <see cref="DefaultModelId"/>.</param>
+    /// <returns>The ready-to-use <see cref="OnnxMarianTranslator"/> instance.</returns>
+    internal OnnxMarianTranslator GetOrLoad(string? modelId = null)
     {
         var key = string.IsNullOrWhiteSpace(modelId) ? DefaultModelId : modelId;
         if (!_definitions.TryGetValue(key, out var def))

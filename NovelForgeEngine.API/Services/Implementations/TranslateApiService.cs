@@ -6,7 +6,7 @@ using NovelForgeEngine.API.Dtos;
 namespace NovelForgeEngine.API.Services;
 
 /// <inheritdoc cref="ITranslateApiService" />
-public sealed class TranslateApiService(ITranslationService translationService) : ITranslateApiService
+internal sealed class TranslateApiService(ITranslationService translationService) : ITranslateApiService
 {
     private const int MaxTextBytes = 20 * 1024 * 1024;
     private const int MaxBatchChapters = 200;
