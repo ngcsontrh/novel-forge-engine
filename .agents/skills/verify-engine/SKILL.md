@@ -16,13 +16,13 @@ Run these checks after code changes to guarantee zero warnings, passing tests, a
 ```
 This runs in order with `-warnaserror`:
 1. `dotnet build NovelForgeEngine.slnx -c Release --no-incremental -warnaserror` (analyzers enforced via `Directory.Build.props`)
-2. `dotnet test --project NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj -c Release --no-build`
-3. `dotnet publish NovelForgeEngine.API/NovelForgeEngine.API.csproj -c Release -warnaserror` (NativeAOT check)
+2. `dotnet test --project src/NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj -c Release --no-build`
+3. `dotnet publish src/NovelForgeEngine.API/NovelForgeEngine.API.csproj -c Release -warnaserror` (NativeAOT check)
 
 Use `.\scripts\verify.ps1 -SkipAot` during rapid iteration.
 
 ## 2. Optional: Verify Linux Container (WSL + Podman)
 ```powershell
-wsl -d AlmaLinux-10 -- bash -lc "cd /mnt/d/Projects/novel-forge-engine && podman build -f NovelForgeEngine.API/Dockerfile -t novelforge-engine:test ."
+wsl -d AlmaLinux-10 -- bash -lc "cd /mnt/d/Projects/novel-forge-engine && podman build -f src/NovelForgeEngine.API/Dockerfile -t novelforge-engine:test ."
 ```
 - Mount the ONNX model directory to `/app/models/HachimiMT-60-QT-ONNX-FP32:ro` and verify `GET /api/health` and `POST /api/translate`.

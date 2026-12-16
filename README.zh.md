@@ -33,8 +33,9 @@
 
 ## 解决方案结构
 
-- **`NovelForgeEngine.AI`**：AI 核心类库（ONNX 推理、MarianMT SentencePiece 分词器、文本分段器、引号后处理器、DI 扩展）。
-- **`NovelForgeEngine.API`**：NativeAOT Minimal API，为 `novel-forge` 提供 HTTP 接口。
+- **`src/NovelForgeEngine.AI`**：AI 核心类库（ONNX 推理、MarianMT SentencePiece 分词器、文本分段器、引号后处理器、DI 扩展）。
+- **`src/NovelForgeEngine.API`**：NativeAOT Minimal API，为 `novel-forge` 提供 HTTP 接口。
+- **`src/NovelForgeEngine.AI.Tests`**：xUnit v3 单元与集成测试套件。
 
 ## API 接口
 
@@ -74,15 +75,15 @@ Content-Type: application/json
 ### 本地运行（.NET 11 SDK）
 
 ```powershell
-dotnet run --project NovelForgeEngine.API/NovelForgeEngine.API.csproj
+dotnet run --project src/NovelForgeEngine.API/NovelForgeEngine.API.csproj
 ```
 
-API 默认监听 `http://localhost:5166`（可直接使用 `NovelForgeEngine.API/NovelForgeEngine.API.http` 进行测试）。
+API 默认监听 `http://localhost:5166`（可直接使用 `src/NovelForgeEngine.API/NovelForgeEngine.API.http` 进行测试）。
 
 ### Docker 运行
 
 ```bash
-docker build -f NovelForgeEngine.API/Dockerfile -t novelforge-engine .
+docker build -f src/NovelForgeEngine.API/Dockerfile -t novelforge-engine .
 docker run -p 8080:8080 novelforge-engine
 ```
 

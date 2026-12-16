@@ -9,7 +9,7 @@ description: Core architecture, NativeAOT constraints, visibility, DI, and codin
 Currently it provides offline Chinese → Vietnamese novel translation powered by ONNX Runtime CPU (`HachimiMT-60-QT`).
 
 ## Solution Layout
-- `NovelForgeEngine.AI/` — Core AI & processing class library (`IsAotCompatible=true`).
+- `src/NovelForgeEngine.AI/` — Core AI & processing class library (`IsAotCompatible=true`).
   - `Abstractions/` — Public service interfaces (`ITranslatorManager`, `ITranslationService`).
   - `Extensions/` — DI registration (`AddNovelForgeAI`).
   - `Inference/` — ONNX sessions, greedy/beam search, tensor math (`internal`).
@@ -17,18 +17,18 @@ Currently it provides offline Chinese → Vietnamese novel translation powered b
   - `Services/` — Concrete implementations (`internal sealed`).
   - `TextProcessing/` — Chunking, glossary split/join, dialogue quote post-processing (`internal`).
   - `Tokenization/` — SentencePiece MarianMT tokenizer (`internal`).
-- `NovelForgeEngine.API/` — Minimal API executable (`PublishAot=true`, `InvariantGlobalization=true`, Linux Docker).
+- `src/NovelForgeEngine.API/` — Minimal API executable (`PublishAot=true`, `InvariantGlobalization=true`, Linux Docker).
   - `BackgroundServices/` — `BackgroundService` implementations (e.g., `ModelPreloadHostedService`).
   - `Dtos/` — Request/response records grouped by endpoint + `AppJsonSerializerContext`.
   - `Endpoints/` — Thin route-group mappers (`SystemEndpoints`, `TranslateEndpoints`). No business logic here.
   - `Extensions/` — `ServiceCollectionExtensions` (`AddNovelForgeApi`) and `WebApplicationExtensions` (`MapNovelForgeEndpoints`).
   - `Services/Interfaces/` & `Services/Implementations/` — API validation, DTO mapping, orchestration.
-- `NovelForgeEngine.AI.Tests/` — xUnit v3 (`xunit.v3.mtp-v2` + `Microsoft.Testing.Platform`). Uses `InternalsVisibleTo` to test internal AI classes.
+- `src/NovelForgeEngine.AI.Tests/` — xUnit v3 (`xunit.v3.mtp-v2` + `Microsoft.Testing.Platform`). Uses `InternalsVisibleTo` to test internal AI classes.
 
 ## Mandatory Engineering Rules
 1. **NativeAOT & Zero Reflection**:
    - NEVER use reflection-based `JsonSerializer.Deserialize<T>` / `Serialize<T>` or `IConfiguration.Bind<T>()`.
-   - Register every top-level API Request/Response DTO in `NovelForgeEngine.API/Dtos/AppJsonSerializerContext.cs`.
+   - Register every top-level API Request/Response DTO in `src/NovelForgeEngine.API/Dtos/AppJsonSerializerContext.cs`.
    - Use `JsonDocument.Parse` for ad-hoc JSON parsing inside `NovelForgeEngine.AI`.
 2. **InvariantGlobalization Safety**:
    - `NovelForgeEngine.API` runs with `<InvariantGlobalization>true</InvariantGlobalization>` (no ICU).

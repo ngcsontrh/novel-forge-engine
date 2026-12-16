@@ -33,8 +33,9 @@ Engine sử dụng model dịch thuật **[ngocdang83/HachimiMT-60-QT](https://h
 
 ## Cấu trúc Solution
 
-- **`NovelForgeEngine.AI`**: Thư viện lõi AI (ONNX inference, MarianMT SentencePiece tokenizer, text chunker, quote post-processor, DI extensions).
-- **`NovelForgeEngine.API`**: Minimal API NativeAOT cung cấp các HTTP endpoint cho `novel-forge`.
+- **`src/NovelForgeEngine.AI`**: Thư viện lõi AI (ONNX inference, MarianMT SentencePiece tokenizer, text chunker, quote post-processor, DI extensions).
+- **`src/NovelForgeEngine.API`**: Minimal API NativeAOT cung cấp các HTTP endpoint cho `novel-forge`.
+- **`src/NovelForgeEngine.AI.Tests`**: Bộ unit & integration test xUnit v3.
 
 ## API Endpoints
 
@@ -74,15 +75,15 @@ Content-Type: application/json
 ### Chạy Local (.NET 11 SDK)
 
 ```powershell
-dotnet run --project NovelForgeEngine.API/NovelForgeEngine.API.csproj
+dotnet run --project src/NovelForgeEngine.API/NovelForgeEngine.API.csproj
 ```
 
-API mặc định lắng nghe tại `http://localhost:5166` (có thể test nhanh bằng file `NovelForgeEngine.API/NovelForgeEngine.API.http`).
+API mặc định lắng nghe tại `http://localhost:5166` (có thể test nhanh bằng file `src/NovelForgeEngine.API/NovelForgeEngine.API.http`).
 
 ### Chạy bằng Docker
 
 ```bash
-docker build -f NovelForgeEngine.API/Dockerfile -t novelforge-engine .
+docker build -f src/NovelForgeEngine.API/Dockerfile -t novelforge-engine .
 docker run -p 8080:8080 novelforge-engine
 ```
 

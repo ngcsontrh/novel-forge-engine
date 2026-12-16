@@ -13,13 +13,13 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends clang zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
 ARG BUILD_CONFIGURATION=Release
-WORKDIR /src
+WORKDIR /repo
 COPY ["Directory.Build.props", "Directory.Packages.props", "./"]
-COPY ["NovelForgeEngine.API/NovelForgeEngine.API.csproj", "NovelForgeEngine.API/"]
-COPY ["NovelForgeEngine.AI/NovelForgeEngine.AI.csproj", "NovelForgeEngine.AI/"]
-RUN dotnet restore "./NovelForgeEngine.API/NovelForgeEngine.API.csproj"
+COPY ["src/NovelForgeEngine.API/NovelForgeEngine.API.csproj", "src/NovelForgeEngine.API/"]
+COPY ["src/NovelForgeEngine.AI/NovelForgeEngine.AI.csproj", "src/NovelForgeEngine.AI/"]
+RUN dotnet restore "./src/NovelForgeEngine.API/NovelForgeEngine.API.csproj"
 COPY . .
-WORKDIR "/src/NovelForgeEngine.API"
+WORKDIR "/repo/src/NovelForgeEngine.API"
 RUN dotnet publish "./NovelForgeEngine.API.csproj" \
     -c $BUILD_CONFIGURATION \
     -o /app/publish \

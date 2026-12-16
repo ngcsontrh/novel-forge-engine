@@ -33,8 +33,9 @@ Powered by **[ngocdang83/HachimiMT-60-QT](https://huggingface.co/ngocdang83/Hach
 
 ## Solution Structure
 
-- **`NovelForgeEngine.AI`**: Core AI class library (ONNX inference, MarianMT SentencePiece tokenizer, text chunker, quote post-processor, DI extensions).
-- **`NovelForgeEngine.API`**: NativeAOT Minimal API exposing HTTP endpoints for `novel-forge`.
+- **`src/NovelForgeEngine.AI`**: Core AI class library (ONNX inference, MarianMT SentencePiece tokenizer, text chunker, quote post-processor, DI extensions).
+- **`src/NovelForgeEngine.API`**: NativeAOT Minimal API exposing HTTP endpoints for `novel-forge`.
+- **`src/NovelForgeEngine.AI.Tests`**: xUnit v3 unit & integration test suite.
 
 ## API Endpoints
 
@@ -74,15 +75,15 @@ Content-Type: application/json
 ### Local (.NET 11 SDK)
 
 ```powershell
-dotnet run --project NovelForgeEngine.API/NovelForgeEngine.API.csproj
+dotnet run --project src/NovelForgeEngine.API/NovelForgeEngine.API.csproj
 ```
 
-The API listens on `http://localhost:5166` by default (sample requests are available in `NovelForgeEngine.API/NovelForgeEngine.API.http`).
+The API listens on `http://localhost:5166` by default (sample requests are available in `src/NovelForgeEngine.API/NovelForgeEngine.API.http`).
 
 ### Docker
 
 ```bash
-docker build -f NovelForgeEngine.API/Dockerfile -t novelforge-engine .
+docker build -f src/NovelForgeEngine.API/Dockerfile -t novelforge-engine .
 docker run -p 8080:8080 novelforge-engine
 ```
 

@@ -20,9 +20,9 @@ Companion sidecar engine for [`novel-forge`](https://github.com/ngcsontrh/novel-
 
 ## Non-Negotiable Invariants
 - **Centralized build & packages**: manage all NuGet versions in `Directory.Packages.props` (never put `Version="..."` in `.csproj`) and shared MSBuild/analyzer settings in `Directory.Build.props`.
-- **Zero reflection** in `NovelForgeEngine.API` and `NovelForgeEngine.AI` (`PublishAot=true`, `InvariantGlobalization=true`). Register all API DTOs in `NovelForgeEngine.API/Dtos/AppJsonSerializerContext.cs`.
+- **Zero reflection** in `src/NovelForgeEngine.API` and `src/NovelForgeEngine.AI` (`PublishAot=true`, `InvariantGlobalization=true`). Register all API DTOs in `src/NovelForgeEngine.API/Dtos/AppJsonSerializerContext.cs`.
 - **Minimal visibility**: default to `internal sealed`; only expose `public` contracts in `NovelForgeEngine.AI` that `NovelForgeEngine.API` actually consumes.
-- **Strict layering**: endpoints only map routes and delegate to DI services under `NovelForgeEngine.API/Services/`.
+- **Strict layering**: endpoints only map routes and delegate to DI services under `src/NovelForgeEngine.API/Services/`.
 - **Source-generated logging**: use `[LoggerMessage]` partial methods (`CA1873`).
 - **XML docs**: document types/members with `/// <summary>` and use `/// <inheritdoc />` on implementations.
 - **No ONNX weights in Git**: never commit `*.onnx` or `HachimiMT-60-QT-ONNX-FP32/`.
