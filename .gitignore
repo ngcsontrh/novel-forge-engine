@@ -424,3 +424,8 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# ONNX model weights (host externally e.g. GitHub Releases / Hugging Face)
+*.onnx
+*.onnx.data
+HachimiMT-60-QT-ONNX-FP32/
