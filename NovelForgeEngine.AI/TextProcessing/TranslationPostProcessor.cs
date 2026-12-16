@@ -166,8 +166,16 @@ public static partial class TranslationPostProcessor
         }
 
         // Walk the line tracking quote nesting depth: depth 0 uses “...”, nested depth >= 1 uses ‘...’.
+        int remainingExplicitCloses = 0;
+        foreach (char c in s)
+        {
+            if (c is '”' or '」' or '』')
+                remainingExplicitCloses++;
+        }
+
         var sb = new StringBuilder(n + 2);
         int depth = 0;
+        int straightDoubleDepth = 0;
 
         for (int i = 0; i < n; i++)
         {
@@ -179,6 +187,7 @@ public static partial class TranslationPostProcessor
             }
             else if (c is '”' or '」' or '』')
             {
+                remainingExplicitCloses = Math.Max(0, remainingExplicitCloses - 1);
                 sb.Append(depth <= 1 ? '”' : '’');
                 depth = Math.Max(0, depth - 1);
             }
@@ -186,17 +195,26 @@ public static partial class TranslationPostProcessor
             {
                 char role = doubleRoles[i];
                 if (role == 'U')
-                    role = depth > 0 ? 'C' : 'O';
+                {
+                    if (depth == 0)
+                        role = 'O';
+                    else if (straightDoubleDepth > 0)
+                        role = 'C';
+                    else
+                        role = remainingExplicitCloses >= depth ? 'O' : 'C';
+                }
 
                 if (role == 'O')
                 {
                     sb.Append(depth == 0 ? '“' : '‘');
                     depth++;
+                    straightDoubleDepth++;
                 }
                 else
                 {
                     sb.Append(depth <= 1 ? '”' : '’');
                     depth = Math.Max(0, depth - 1);
+                    straightDoubleDepth = Math.Max(0, straightDoubleDepth - 1);
                 }
             }
             else if (singleMap.TryGetValue(i, out char sRole))
