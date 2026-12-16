@@ -1,52 +1,52 @@
 # NovelForge Engine
 
 <p align="center">
-  <strong>Tiếng Việt</strong> | <a href="README.en.md">English</a> | <a href="README.zh.md">简体中文</a>
+  <strong>English</strong> | <a href="README.vi.md">Tiếng Việt</a> | <a href="README.zh.md">简体中文</a>
 </p>
 
-Engine mở rộng (sidecar / microservice) bổ sung các tính năng AI local cho dự án **[novel-forge](https://github.com/ngcsontrh/novel-forge)**.
+An extension engine (sidecar / microservice) providing local AI capabilities for **[novel-forge](https://github.com/ngcsontrh/novel-forge)**.
 
-Hiện tại engine cung cấp dịch vụ **dịch thuật truyện Trung → Việt hoàn toàn offline (local AI)** bằng **ONNX Runtime (.NET NativeAOT)**, tối ưu cho tốc độ cao, nhẹ RAM và dễ dàng đóng gói Docker cross-platform (Windows / Linux).
+Currently, this engine delivers **offline Chinese → Vietnamese novel translation** powered by **ONNX Runtime (.NET NativeAOT)**, optimized for high CPU throughput, low memory footprint, and cross-platform Docker deployment (Windows / Linux).
 
-## Tính năng chính
+## Key Features
 
-- **Dịch thuật AI local (ONNX Runtime CPU)**: Chạy trực tiếp trên CPU với Beam Search (`num_beams = 4`) hoặc Greedy (`num_beams = 1`), không cần GPU rời.
-- **Tiền xử lý & Chia đoạn thông minh**:
-  - Tự động chuyển Phồn thể → Giản thể (`OpenCC t2s`).
-  - Chia chunk theo giới hạn token/ký tự/dòng và giữ nguyên cấu trúc tiêu đề chương, đoạn văn.
-  - Hỗ trợ thay thế thuật ngữ / tên riêng theo `glossary`.
-- **Hậu xử lý bản dịch**:
-  - Tự động chuẩn hóa ngoặc thoại lồng nhau (`“... ‘...’ ...”`), quy đổi ngoặc thẳng/fullwidth/ngoặc Nhật (`"`, `＂`, `「`, `『`).
-  - Tự động cân bằng ngoặc đóng/mở thoại bị thiếu, xóa khoảng trắng thừa ngay sau dấu mở thoại và viết hoa đầu câu thoại.
-- **Dịch Batch nhiều chương**: Gom chunk nhiều chương vào cùng một hàng đợi batch giúp tối ưu thông lượng khi dịch hàng loạt.
-- **NativeAOT & Docker-ready**: Biên dịch native gọn nhẹ, khởi động nhanh, không cần cài .NET Runtime trong container production.
+- **Local AI Translation (ONNX Runtime CPU)**: Runs directly on CPU with Beam Search (`num_beams = 4`) or Greedy decoding (`num_beams = 1`), no dedicated GPU required.
+- **Smart Preprocessing & Chunking**:
+  - Automatic Traditional → Simplified Chinese conversion (`OpenCC t2s`).
+  - Token/character/line-budget chunking that preserves chapter headings and paragraph structure.
+  - Custom term / proper-noun replacement via `glossary`.
+- **Novel Dialogue Post-Processing**:
+  - Normalizes nested dialogue quotes (`“... ‘...’ ...”`), converting straight, fullwidth, and CJK corner quotes (`"`, `＂`, `「`, `『`).
+  - Balances missing opening/closing quotes, removes stray spaces after opening quotes, and capitalizes dialogue starts.
+- **Multi-Chapter Batch Translation**: Pools chunks across multiple chapters into full inference batches for maximum throughput.
+- **NativeAOT & Docker-Ready**: Compiles to a lightweight native binary with fast startup and no .NET Runtime needed in production containers.
 
-## Model sử dụng & Lời cảm ơn
+## Model & Credits
 
-Engine sử dụng model dịch thuật **[ngocdang83/HachimiMT-60-QT](https://huggingface.co/ngocdang83/HachimiMT-60-QT)** (xuất sang định dạng ONNX FP32).
+Powered by **[ngocdang83/HachimiMT-60-QT](https://huggingface.co/ngocdang83/HachimiMT-60-QT)** (exported to ONNX FP32).
 
-> Chân thành cảm ơn tác giả **[ngocdang83](https://huggingface.co/ngocdang83)** đã huấn luyện và chia sẻ công khai model `HachimiMT-60-QT` cho cộng đồng dịch thuật truyện!
+> Special thanks to **[ngocdang83](https://huggingface.co/ngocdang83)** for training and openly sharing `HachimiMT-60-QT` with the novel translation community!
 
-## Cài đặt Model ONNX
+## ONNX Model Setup
 
-> **Lưu ý:** Repository này **không đính kèm sẵn file model ONNX**. Bản model ONNX sẽ được đăng tải lên Hugging Face và cập nhật cơ chế tự động tải về khi khởi chạy lần đầu trong phiên bản tiếp theo.
+> **Note:** This repository **does not bundle ONNX model weights**. The exported ONNX model will be hosted on Hugging Face, with automatic first-run download support coming in a future update.
 
-## Cấu trúc Solution
+## Solution Structure
 
-- **`NovelForgeEngine.AI`**: Thư viện lõi AI (ONNX inference, MarianMT SentencePiece tokenizer, text chunker, quote post-processor, DI extensions).
-- **`NovelForgeEngine.API`**: Minimal API NativeAOT cung cấp các HTTP endpoint cho `novel-forge`.
+- **`NovelForgeEngine.AI`**: Core AI class library (ONNX inference, MarianMT SentencePiece tokenizer, text chunker, quote post-processor, DI extensions).
+- **`NovelForgeEngine.API`**: NativeAOT Minimal API exposing HTTP endpoints for `novel-forge`.
 
 ## API Endpoints
 
-| Method | Endpoint | Mô tả |
+| Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/health` | Kiểm tra trạng thái service và danh sách model đã load vào RAM. |
-| `GET` | `/api/models` | Danh sách model được cấu hình, trạng thái sẵn có (`available`) và `loaded`. |
-| `POST` | `/api/translate` | Dịch một đoạn văn bản (hỗ trợ `model`, `maxNewTokens`, `numBeams`, `batchSize`, `glossary`). |
-| `POST` | `/api/translate/file` | Upload file văn bản (`multipart/form-data`, hỗ trợ UTF-8 / UTF-16 BOM) để dịch. |
-| `POST` | `/api/translate/batch` | Dịch batch nhiều chương cùng lúc (tối đa 200 chương/request). |
+| `GET` | `/api/health` | Service health check and list of currently loaded models. |
+| `GET` | `/api/models` | List configured models with `available` and `loaded` status. |
+| `POST` | `/api/translate` | Translate a single text payload (`model`, `maxNewTokens`, `numBeams`, `batchSize`, `glossary`). |
+| `POST` | `/api/translate/file` | Upload a text file (`multipart/form-data`, UTF-8 / UTF-16 BOM) for translation. |
+| `POST` | `/api/translate/batch` | Batch-translate multiple chapters at once (up to 200 chapters per request). |
 
-### Ví dụ gọi dịch batch nhiều chương
+### Batch Translation Example
 
 ```http
 POST http://localhost:5166/api/translate/batch
@@ -69,17 +69,17 @@ Content-Type: application/json
 }
 ```
 
-## Chạy dự án
+## Running the Project
 
-### Chạy Local (.NET 11 SDK)
+### Local (.NET 11 SDK)
 
 ```powershell
 dotnet run --project NovelForgeEngine.API/NovelForgeEngine.API.csproj
 ```
 
-API mặc định lắng nghe tại `http://localhost:5166` (có thể test nhanh bằng file `NovelForgeEngine.API/NovelForgeEngine.API.http`).
+The API listens on `http://localhost:5166` by default (sample requests are available in `NovelForgeEngine.API/NovelForgeEngine.API.http`).
 
-### Chạy bằng Docker
+### Docker
 
 ```bash
 docker build -f NovelForgeEngine.API/Dockerfile -t novelforge-engine .
@@ -88,4 +88,4 @@ docker run -p 8080:8080 novelforge-engine
 
 ## License
 
-Xem chi tiết trong file [LICENSE](LICENSE).
+See [LICENSE](LICENSE) for details.

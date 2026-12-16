@@ -1,7 +1,7 @@
 # NovelForge Engine
 
 <p align="center">
-  <a href="README.md">Tiếng Việt</a> | <a href="README.en.md">English</a> | <strong>简体中文</strong>
+  <a href="README.md">English</a> | <a href="README.vi.md">Tiếng Việt</a> | <strong>简体中文</strong>
 </p>
 
 为 **[novel-forge](https://github.com/ngcsontrh/novel-forge)** 提供本地 AI 扩展能力的配套引擎（sidecar / 微服务）。
