@@ -35,7 +35,7 @@
 
 - **`src/NovelForgeEngine.AI`**：AI 核心类库（ONNX 推理、MarianMT SentencePiece 分词器、文本分段器、引号后处理器、DI 扩展）。
 - **`src/NovelForgeEngine.API`**：NativeAOT Minimal API，为 `novel-forge` 提供 HTTP 接口。
-- **`src/NovelForgeEngine.AI.Tests`**：xUnit v3 单元与集成测试套件。
+- **`tests/NovelForgeEngine.AI.Tests`**：xUnit v3 单元与集成测试套件。
 
 ## API 接口
 

@@ -35,7 +35,7 @@ Powered by **[ngocdang83/HachimiMT-60-QT](https://huggingface.co/ngocdang83/Hach
 
 - **`src/NovelForgeEngine.AI`**: Core AI class library (ONNX inference, MarianMT SentencePiece tokenizer, text chunker, quote post-processor, DI extensions).
 - **`src/NovelForgeEngine.API`**: NativeAOT Minimal API exposing HTTP endpoints for `novel-forge`.
-- **`src/NovelForgeEngine.AI.Tests`**: xUnit v3 unit & integration test suite.
+- **`tests/NovelForgeEngine.AI.Tests`**: xUnit v3 unit & integration test suite.
 
 ## API Endpoints
 

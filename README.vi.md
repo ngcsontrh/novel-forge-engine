@@ -35,7 +35,7 @@ Engine sử dụng model dịch thuật **[ngocdang83/HachimiMT-60-QT](https://h
 
 - **`src/NovelForgeEngine.AI`**: Thư viện lõi AI (ONNX inference, MarianMT SentencePiece tokenizer, text chunker, quote post-processor, DI extensions).
 - **`src/NovelForgeEngine.API`**: Minimal API NativeAOT cung cấp các HTTP endpoint cho `novel-forge`.
-- **`src/NovelForgeEngine.AI.Tests`**: Bộ unit & integration test xUnit v3.
+- **`tests/NovelForgeEngine.AI.Tests`**: Bộ unit & integration test xUnit v3.
 
 ## API Endpoints
 

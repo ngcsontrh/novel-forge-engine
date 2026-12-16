@@ -24,6 +24,7 @@
 **/.agents
 **/.github
 **/scripts
+**/tests
 AGENTS.md
 CLAUDE.md
 LICENSE

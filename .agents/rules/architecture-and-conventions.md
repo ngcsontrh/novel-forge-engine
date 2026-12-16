@@ -23,7 +23,7 @@ Currently it provides offline Chinese → Vietnamese novel translation powered b
   - `Endpoints/` — Thin route-group mappers (`SystemEndpoints`, `TranslateEndpoints`). No business logic here.
   - `Extensions/` — `ServiceCollectionExtensions` (`AddNovelForgeApi`) and `WebApplicationExtensions` (`MapNovelForgeEndpoints`).
   - `Services/Interfaces/` & `Services/Implementations/` — API validation, DTO mapping, orchestration.
-- `src/NovelForgeEngine.AI.Tests/` — xUnit v3 (`xunit.v3.mtp-v2` + `Microsoft.Testing.Platform`). Uses `InternalsVisibleTo` to test internal AI classes.
+- `tests/NovelForgeEngine.AI.Tests/` — xUnit v3 (`xunit.v3.mtp-v2` + `Microsoft.Testing.Platform`). Uses `InternalsVisibleTo` to test internal AI classes.
 
 ## Mandatory Engineering Rules
 1. **NativeAOT & Zero Reflection**:

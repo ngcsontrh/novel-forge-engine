@@ -25,7 +25,7 @@ Follow these rules when extending `NovelForgeEngine.AI`:
    - Wire into `src/NovelForgeEngine.AI/Extensions/ServiceCollectionExtensions.cs` using `TryAddSingleton` so tests can override dependencies.
 4. **Add XML docs**:
    - Document public/internal types and members with `/// <summary>`, and use `/// <inheritdoc />` on implementations.
-5. **Add unit tests** in `src/NovelForgeEngine.AI.Tests/` mirroring the folder structure:
+5. **Add unit tests** in `tests/NovelForgeEngine.AI.Tests/` mirroring the folder structure:
    - Use xUnit v3 (`[Fact]`, `[Theory]`).
    - Any test requiring external model weights MUST live in `Integration/` and call `Assert.Skip(...)` when weights are missing.
 6. **Verify** using the `verify-engine` skill.

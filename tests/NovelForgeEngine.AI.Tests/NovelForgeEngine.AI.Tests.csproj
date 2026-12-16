@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\NovelForgeEngine.AI\NovelForgeEngine.AI.csproj" />
+    <ProjectReference Include="..\..\src\NovelForgeEngine.AI\NovelForgeEngine.AI.csproj" />
   </ItemGroup>
 
   <ItemGroup>

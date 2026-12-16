@@ -3,8 +3,10 @@
     <File Path="scripts/verify.ps1" />
   </Folder>
   <Folder Name="/src/">
-    <Project Path="src/NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj" />
     <Project Path="src/NovelForgeEngine.AI/NovelForgeEngine.AI.csproj" Id="5a3600d9-e76c-4b6f-b3ef-d6c9c27473ab" />
     <Project Path="src/NovelForgeEngine.API/NovelForgeEngine.API.csproj" Id="10f17adc-1943-4e9a-a5c3-463843b6a32b" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj" />
   </Folder>
 </Solution>

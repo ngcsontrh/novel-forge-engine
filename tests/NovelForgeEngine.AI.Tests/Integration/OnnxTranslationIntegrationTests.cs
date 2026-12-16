@@ -33,8 +33,8 @@ public sealed class OnnxModelFixture : IDisposable
         string[] candidates =
         [
             Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "HachimiMT-60-QT-ONNX-FP32")),
-            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "NovelForgeEngine.API", "bin", "Debug", "net11.0", "HachimiMT-60-QT-ONNX-FP32")),
-            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "HachimiMT-60-QT-ONNX-FP32")),
+            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "NovelForgeEngine.API", "bin", "Debug", "net11.0", "HachimiMT-60-QT-ONNX-FP32")),
+            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "HachimiMT-60-QT-ONNX-FP32")),
         ];
 
         return candidates.FirstOrDefault(Directory.Exists);
