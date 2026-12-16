@@ -23,6 +23,7 @@
 **/values.dev.yaml
 **/.agents
 **/.github
+**/scripts
 AGENTS.md
 CLAUDE.md
 LICENSE
