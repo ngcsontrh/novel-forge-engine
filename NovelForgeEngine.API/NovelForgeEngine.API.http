@@ -1,0 +1,40 @@
+@HostAddress = http://localhost:5166
+
+### Health check
+GET {{HostAddress}}/api/health
+Accept: application/json
+
+### List models
+GET {{HostAddress}}/api/models
+Accept: application/json
+
+### Translate single text
+POST {{HostAddress}}/api/translate
+Content-Type: application/json
+
+{
+  "model": "hachimi60",
+  "text": "第一章 初入仙途\n林尘握紧长剑，冷声道：“这一世，我定要踏破虚空！”",
+  "maxNewTokens": 512,
+  "numBeams": 4
+}
+
+### Batch translate multiple chapters
+POST {{HostAddress}}/api/translate/batch
+Content-Type: application/json
+
+{
+  "model": "hachimi60",
+  "chapters": [
+    {
+      "id": "ch-1",
+      "title": "第一章 初入仙途",
+      "text": "夜色深沉，山林间寒风呼啸。\n林尘轻声道：“从今日起，便是我逆天改命之时！”"
+    },
+    {
+      "id": "ch-2",
+      "title": "第二章 剑鸣九霄",
+      "text": "“狂妄小儿，受死！”厉无涯挥刀斩下，血光漫天。\n林尘不退反进，长剑出鞘，紫金剑气直冲云霄！"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+# syntax=docker/dockerfile:1
+
+ARG LAUNCHING_FROM_VS
+ARG FINAL_BASE_IMAGE=${LAUNCHING_FROM_VS:+aotdebug}
+
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
+USER $APP_UID
+WORKDIR /app
+EXPOSE 8080
+
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends clang zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+ARG BUILD_CONFIGURATION=Release
+WORKDIR /src
+COPY ["NovelForgeEngine.API/NovelForgeEngine.API.csproj", "NovelForgeEngine.API/"]
+COPY ["NovelForgeEngine.AI/NovelForgeEngine.AI.csproj", "NovelForgeEngine.AI/"]
+RUN dotnet restore "./NovelForgeEngine.API/NovelForgeEngine.API.csproj"
+COPY . .
+WORKDIR "/src/NovelForgeEngine.API"
+RUN dotnet publish "./NovelForgeEngine.API.csproj" \
+    -c $BUILD_CONFIGURATION \
+    -o /app/publish \
+    /p:UseAppHost=true \
+    /p:DebugType=None \
+    /p:DebugSymbols=false \
+    /p:StripSymbols=true \
+    && rm -f /app/publish/*.pdb /app/publish/*.dbg /app/publish/*.lib /app/publish/*.a /app/publish/appsettings.Development.json
+
+FROM base AS aotdebug
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gdb \
+    && rm -rf /var/lib/apt/lists/*
+USER app
+
+FROM ${FINAL_BASE_IMAGE:-mcr.microsoft.com/dotnet/runtime-deps:11.0} AS final
+USER $APP_UID
+WORKDIR /app
+EXPOSE 8080
+ENV ASPNETCORE_URLS=http://+:8080 \
+    NOVELFORGE_MODEL_DIR=/app/models/HachimiMT-60-QT-ONNX-FP32
+COPY --from=build /app/publish .
+ENTRYPOINT ["./NovelForgeEngine.API"]
