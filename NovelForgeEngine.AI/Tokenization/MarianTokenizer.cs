@@ -1,0 +1,158 @@
+using System.Text;
+using System.Text.Json;
+using Microsoft.ML.Tokenizers;
+
+namespace NovelForgeEngine.AI;
+
+/// <summary>
+/// NativeAOT-compatible SentencePiece tokenizer for MarianMT models, with ICU-free fullwidth
+/// punctuation normalization and vocabulary ID mapping.
+/// </summary>
+public sealed class MarianTokenizer
+{
+    private readonly SentencePieceTokenizer _sourceSp;
+    private readonly SentencePieceTokenizer _targetSp;
+    private readonly Dictionary<string, int> _vocab;
+    private readonly HashSet<int> _specialTokenIds;
+
+    /// <summary>Gets the padding token ID.</summary>
+    public int PadTokenId { get; }
+
+    /// <summary>Gets the beginning-of-sequence token ID.</summary>
+    public int BosTokenId { get; }
+
+    /// <summary>Gets the end-of-sequence token ID.</summary>
+    public int EosTokenId { get; }
+
+    /// <summary>Gets the unknown token ID.</summary>
+    public int UnkTokenId { get; }
+
+    /// <summary>Gets the initial decoder start token ID.</summary>
+    public int DecoderStartTokenId { get; }
+
+    /// <summary>Gets the forced end-of-sequence token ID applied at the final decoding step, if configured.</summary>
+    public int? ForcedEosTokenId { get; }
+
+    /// <summary>Gets the model vocabulary size.</summary>
+    public int VocabSize { get; }
+
+    /// <summary>
+    /// Loads SentencePiece models, vocabulary, and special token configuration from <paramref name="modelDirectory"/>.
+    /// </summary>
+    public MarianTokenizer(string modelDirectory)
+    {
+        var configPath = Path.Combine(modelDirectory, "config.json");
+        var genConfigPath = Path.Combine(modelDirectory, "generation_config.json");
+        var vocabPath = Path.Combine(modelDirectory, "vocab.json");
+        var sourceSpmPath = Path.Combine(modelDirectory, "source.spm");
+        var targetSpmPath = Path.Combine(modelDirectory, "target.spm");
+
+        using var configDoc = JsonDocument.Parse(File.ReadAllText(configPath));
+        var root = configDoc.RootElement;
+        PadTokenId = root.GetProperty("pad_token_id").GetInt32();
+        BosTokenId = root.GetProperty("bos_token_id").GetInt32();
+        EosTokenId = root.GetProperty("eos_token_id").GetInt32();
+        DecoderStartTokenId = root.GetProperty("decoder_start_token_id").GetInt32();
+        VocabSize = root.GetProperty("vocab_size").GetInt32();
+
+        if (File.Exists(genConfigPath))
+        {
+            using var genDoc = JsonDocument.Parse(File.ReadAllText(genConfigPath));
+            if (genDoc.RootElement.TryGetProperty("forced_eos_token_id", out var forcedEos) &&
+                forcedEos.ValueKind == JsonValueKind.Number)
+            {
+                ForcedEosTokenId = forcedEos.GetInt32();
+            }
+        }
+
+        _vocab = new Dictionary<string, int>(VocabSize, StringComparer.Ordinal);
+        using (var vocabDoc = JsonDocument.Parse(File.ReadAllText(vocabPath)))
+        {
+            foreach (var prop in vocabDoc.RootElement.EnumerateObject())
+                _vocab[prop.Name] = prop.Value.GetInt32();
+        }
+        UnkTokenId = _vocab.TryGetValue("<unk>", out var unk) ? unk : 3;
+
+        _specialTokenIds = [PadTokenId, BosTokenId, EosTokenId, UnkTokenId];
+
+        using (var srcStream = File.OpenRead(sourceSpmPath))
+        {
+            _sourceSp = SentencePieceTokenizer.Create(
+                srcStream,
+                addBeginningOfSentence: false,
+                addEndOfSentence: false);
+        }
+
+        using (var tgtStream = File.OpenRead(targetSpmPath))
+        {
+            _targetSp = SentencePieceTokenizer.Create(
+                tgtStream,
+                addBeginningOfSentence: false,
+                addEndOfSentence: false);
+        }
+    }
+
+    /// <summary>
+    /// Normalizes and encodes source text into vocabulary token IDs.
+    /// </summary>
+    public int[] Encode(string text, bool addSpecialTokens = true)
+    {
+        // Explicit fullwidth->halfwidth normalization (works even when InvariantGlobalization=true in NativeAOT)
+        var normalized = NormalizeForSentencePiece(text);
+        var tokens = _sourceSp.EncodeToTokens(normalized, out _);
+        var count = tokens.Count + (addSpecialTokens ? 1 : 0);
+        var ids = new int[count];
+        for (int i = 0; i < tokens.Count; i++)
+        {
+            ids[i] = _vocab.TryGetValue(tokens[i].Value, out var id) ? id : UnkTokenId;
+        }
+        if (addSpecialTokens)
+        {
+            ids[tokens.Count] = EosTokenId;
+        }
+        return ids;
+    }
+
+    private static string NormalizeForSentencePiece(string text)
+    {
+        var sb = new StringBuilder(text.Length);
+        foreach (char c in text)
+        {
+            if (c is >= '\uFF01' and <= '\uFF5E')
+            {
+                // Fullwidth ASCII variants (！＂＃...，．...：；...？...～) -> ASCII (!"#...,.:;...?...~)
+                sb.Append((char)(c - 0xFEE0));
+            }
+            else if (c == '\u3000')
+            {
+                // Ideographic space -> ASCII space
+                sb.Append(' ');
+            }
+            else
+            {
+                sb.Append(c);
+            }
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// Returns the encoded token count (including special tokens) for chunk-budget checks.
+    /// </summary>
+    public int CountTokens(string text) => Encode(text, addSpecialTokens: true).Length;
+
+    /// <summary>
+    /// Decodes generated token IDs back into target text using the target SentencePiece model.
+    /// </summary>
+    public string Decode(ReadOnlySpan<int> tokenIds, bool skipSpecialTokens = true)
+    {
+        var filtered = new List<int>(tokenIds.Length);
+        foreach (var id in tokenIds)
+        {
+            if (skipSpecialTokens && _specialTokenIds.Contains(id))
+                continue;
+            filtered.Add(id);
+        }
+        return filtered.Count == 0 ? string.Empty : _targetSp.Decode(filtered);
+    }
+}

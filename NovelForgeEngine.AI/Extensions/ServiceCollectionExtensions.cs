@@ -1,0 +1,50 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace NovelForgeEngine.AI;
+
+/// <summary>
+/// Dependency injection registration helpers for <c>NovelForgeEngine.AI</c>.
+/// </summary>
+public static class ServiceCollectionExtensions
+{
+    /// <summary>
+    /// Registers NovelForgeEngine.AI services into the DI container as Singletons.
+    /// </summary>
+    /// <param name="services">The service collection to register into.</param>
+    /// <param name="configure">Callback to configure models and default inference parameters.</param>
+    /// <returns>The updated <see cref="IServiceCollection"/> for chaining.</returns>
+    public static IServiceCollection AddNovelForgeAI(
+        this IServiceCollection services,
+        Action<NovelForgeAIServiceOptions> configure)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configure);
+
+        var options = new NovelForgeAIServiceOptions();
+        configure(options);
+
+        services.TryAddSingleton(options);
+
+        services.TryAddSingleton<ITranslatorManager>(sp =>
+        {
+            var opts = sp.GetRequiredService<NovelForgeAIServiceOptions>();
+            return new TranslatorManager(
+                models: opts.Models,
+                defaultModelId: opts.DefaultModelId,
+                intraOpThreads: opts.IntraOpThreads,
+                defaultBatchSize: opts.DefaultBatchSize,
+                defaultNumBeams: opts.DefaultNumBeams,
+                defaultMaxNewTokens: opts.DefaultMaxNewTokens);
+        });
+
+        services.TryAddSingleton<ITranslationService>(sp =>
+        {
+            var manager = sp.GetRequiredService<ITranslatorManager>();
+            var opts = sp.GetRequiredService<NovelForgeAIServiceOptions>();
+            return new TranslationService(manager, opts.MaxConcurrentInferences);
+        });
+
+        return services;
+    }
+}
