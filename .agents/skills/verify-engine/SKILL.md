@@ -10,25 +10,18 @@ description: >-
 
 Run these checks after code changes to guarantee zero warnings, passing tests, and clean NativeAOT builds.
 
-## 1. Strict Analyzer Build (Windows PowerShell)
+## 1. Run Full Verification Script (Recommended)
 ```powershell
-dotnet build NovelForgeEngine.slnx -c Release -p:AnalysisLevel=latest-recommended -p:EnforceCodeStyleInBuild=true --no-incremental
+.\scripts\verify.ps1
 ```
-- `NovelForgeEngine.AI` and `NovelForgeEngine.API` MUST compile with **0 warnings, 0 errors**.
+This runs in order with `-warnaserror`:
+1. `dotnet build NovelForgeEngine.slnx -c Release --no-incremental -warnaserror` (analyzers enforced via `Directory.Build.props`)
+2. `dotnet test --project NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj -c Release --no-build`
+3. `dotnet publish NovelForgeEngine.API/NovelForgeEngine.API.csproj -c Release -warnaserror` (NativeAOT check)
 
-## 2. Run xUnit v3 Test Suite
-```powershell
-dotnet test --project NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj -c Release
-```
-- All unit tests must pass. Integration tests automatically run if `HachimiMT-60-QT-ONNX-FP32` exists locally (or `NOVELFORGE_MODEL_DIR` is set) and skip cleanly otherwise.
+Use `.\scripts\verify.ps1 -SkipAot` during rapid iteration.
 
-## 3. Verify NativeAOT Publish (Zero AOT/Trim Warnings)
-```powershell
-dotnet publish NovelForgeEngine.API/NovelForgeEngine.API.csproj -c Release -o "$env:TEMP\novelforge-aot-check"
-```
-- Confirm **0 IL2xxx / IL3xxx trim or AOT warnings**.
-
-## 4. Optional: Verify Linux Container (WSL + Podman)
+## 2. Optional: Verify Linux Container (WSL + Podman)
 ```powershell
 wsl -d AlmaLinux-10 -- bash -lc "cd /mnt/d/Projects/novel-forge-engine && podman build -f NovelForgeEngine.API/Dockerfile -t novelforge-engine:test ."
 ```

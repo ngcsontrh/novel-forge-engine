@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-test-aot:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install NativeAOT native dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang zlib1g-dev
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore NovelForgeEngine.slnx
+
+      - name: Build (Release + analyzers as errors)
+        run: dotnet build NovelForgeEngine.slnx -c Release --no-restore -warnaserror
+
+      - name: Run unit tests
+        run: dotnet test --project NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj -c Release --no-build
+
+      - name: Verify NativeAOT publish (Linux x64)
+        run: dotnet publish NovelForgeEngine.API/NovelForgeEngine.API.csproj -c Release -o ./publish-check /p:StripSymbols=true -warnaserror

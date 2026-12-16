@@ -11,17 +11,15 @@ Companion sidecar engine for [`novel-forge`](https://github.com/ngcsontrh/novel-
 
 ## Quick Commands
 ```powershell
-# Build with recommended Roslyn analyzers
-dotnet build NovelForgeEngine.slnx -c Release -p:AnalysisLevel=latest-recommended -p:EnforceCodeStyleInBuild=true
+# Full verification harness (strict build -warnaserror, xUnit v3 tests, NativeAOT publish)
+.\scripts\verify.ps1
 
-# Run xUnit v3 test suite
-dotnet test --project NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj -c Release
-
-# Verify NativeAOT publish (zero IL2xxx/IL3xxx warnings)
-dotnet publish NovelForgeEngine.API/NovelForgeEngine.API.csproj -c Release -o "$env:TEMP\novelforge-aot-check"
+# Fast build + tests only (skip NativeAOT link)
+.\scripts\verify.ps1 -SkipAot
 ```
 
 ## Non-Negotiable Invariants
+- **Centralized build & packages**: manage all NuGet versions in `Directory.Packages.props` (never put `Version="..."` in `.csproj`) and shared MSBuild/analyzer settings in `Directory.Build.props`.
 - **Zero reflection** in `NovelForgeEngine.API` and `NovelForgeEngine.AI` (`PublishAot=true`, `InvariantGlobalization=true`). Register all API DTOs in `NovelForgeEngine.API/Dtos/AppJsonSerializerContext.cs`.
 - **Minimal visibility**: default to `internal sealed`; only expose `public` contracts in `NovelForgeEngine.AI` that `NovelForgeEngine.API` actually consumes.
 - **Strict layering**: endpoints only map routes and delegate to DI services under `NovelForgeEngine.API/Services/`.
