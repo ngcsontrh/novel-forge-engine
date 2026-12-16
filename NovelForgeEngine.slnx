@@ -6,6 +6,7 @@
     <File Path="README.md" />
     <File Path="README.zh.md" />
   </Folder>
+  <Project Path="NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj" Id="d59feb28-fac3-45bf-98c8-fe678a236db7" />
   <Project Path="NovelForgeEngine.AI/NovelForgeEngine.AI.csproj" Id="5a3600d9-e76c-4b6f-b3ef-d6c9c27473ab" />
   <Project Path="NovelForgeEngine.API/NovelForgeEngine.API.csproj" Id="10f17adc-1943-4e9a-a5c3-463843b6a32b" />
 </Solution>
