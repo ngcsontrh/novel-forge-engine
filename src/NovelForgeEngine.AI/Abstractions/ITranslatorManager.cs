@@ -23,6 +23,13 @@ public interface ITranslatorManager : IDisposable
     bool HasModel(string modelId);
 
     /// <summary>
+    /// Checks live on disk whether all required ONNX and tokenizer files exist for the specified model.
+    /// </summary>
+    /// <param name="modelId">The target model identifier, or <c>null</c> to check <see cref="DefaultModelId"/>.</param>
+    /// <returns><c>true</c> if the model is registered and all required files exist on disk; otherwise, <c>false</c>.</returns>
+    bool IsModelAvailable(string? modelId = null);
+
+    /// <summary>
     /// Returns the availability and load status of all registered models.
     /// </summary>
     IReadOnlyList<ModelStatus> GetModels();

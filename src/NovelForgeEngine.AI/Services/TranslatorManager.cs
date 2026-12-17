@@ -5,6 +5,17 @@ namespace NovelForgeEngine.AI;
 /// <inheritdoc cref="ITranslatorManager" />
 internal sealed class TranslatorManager : ITranslatorManager
 {
+    private static readonly string[] RequiredModelFiles =
+    [
+        "encoder_model.onnx",
+        "decoder_model.onnx",
+        "decoder_with_past_model.onnx",
+        "config.json",
+        "vocab.json",
+        "source.spm",
+        "target.spm",
+    ];
+
     private readonly Dictionary<string, ModelDefinition> _definitions;
     private readonly ConcurrentDictionary<string, OnnxMarianTranslator> _loaded = new(StringComparer.OrdinalIgnoreCase);
     private readonly Lock _loadLock = new();
@@ -51,12 +62,20 @@ internal sealed class TranslatorManager : ITranslatorManager
     public bool HasModel(string modelId) => _definitions.ContainsKey(modelId);
 
     /// <inheritdoc />
+    public bool IsModelAvailable(string? modelId = null)
+    {
+        var key = string.IsNullOrWhiteSpace(modelId) ? DefaultModelId : modelId;
+        return _definitions.TryGetValue(key, out var def)
+            && ResolveAvailableDirectory(def) is not null;
+    }
+
+    /// <inheritdoc />
     public IReadOnlyList<ModelStatus> GetModels() =>
         _definitions.Values
             .Select(def => new ModelStatus(
                 def.Id,
                 def.Name,
-                Directory.Exists(def.Directory),
+                ResolveAvailableDirectory(def) is not null,
                 _loaded.ContainsKey(def.Id)))
             .ToList();
 
@@ -82,9 +101,13 @@ internal sealed class TranslatorManager : ITranslatorManager
             if (_loaded.TryGetValue(def.Id, out existing))
                 return existing;
 
+            var resolvedDirectory = ResolveAvailableDirectory(def)
+                ?? throw new DirectoryNotFoundException(
+                    $"Model '{def.Id}' files not found. Expected ONNX and tokenizer files in '{def.Directory}'.");
+
             var options = new TranslationOptions
             {
-                ModelDirectory = def.Directory,
+                ModelDirectory = resolvedDirectory,
                 IntraOpNumThreads = _intraOpThreads,
                 BatchSize = _defaultBatchSize,
                 NumBeams = _defaultNumBeams,
@@ -97,6 +120,37 @@ internal sealed class TranslatorManager : ITranslatorManager
             _loaded[def.Id] = translator;
             return translator;
         }
+    }
+
+    internal static string? ResolveAvailableDirectory(ModelDefinition definition)
+    {
+        if (HasRequiredFiles(definition.Directory))
+            return definition.Directory;
+
+        if (definition.FallbackDirectories is not null)
+        {
+            foreach (var fallback in definition.FallbackDirectories)
+            {
+                if (HasRequiredFiles(fallback))
+                    return fallback;
+            }
+        }
+
+        return null;
+    }
+
+    internal static bool HasRequiredFiles(string directory)
+    {
+        if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
+            return false;
+
+        foreach (var file in RequiredModelFiles)
+        {
+            if (!File.Exists(Path.Combine(directory, file)))
+                return false;
+        }
+
+        return true;
     }
 
     /// <inheritdoc />

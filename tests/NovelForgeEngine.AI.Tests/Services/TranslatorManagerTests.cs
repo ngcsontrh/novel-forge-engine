@@ -37,20 +37,67 @@ public sealed class TranslatorManagerTests
     [Fact]
     public void GetModels_ReportsAvailabilityAndLoadedState()
     {
-        var existingDir = Path.GetTempPath();
-        var missingDir = Path.Combine(Path.GetTempPath(), $"missing-{Guid.NewGuid():N}");
+        var tempRoot = Path.Combine(Path.GetTempPath(), $"nf-tm-test-{Guid.NewGuid():N}");
+        var completeDir = Path.Combine(tempRoot, "complete");
+        var incompleteDir = Path.Combine(tempRoot, "incomplete");
+        var missingDir = Path.Combine(tempRoot, "missing");
 
-        using var tm = new TranslatorManager(
-        [
-            new ModelDefinition("exists", "Exists", existingDir),
-            new ModelDefinition("missing", "Missing", missingDir),
-        ]);
+        try
+        {
+            Directory.CreateDirectory(completeDir);
+            Directory.CreateDirectory(incompleteDir);
+            CreateRequiredModelStubs(completeDir);
+            File.WriteAllText(Path.Combine(incompleteDir, "config.json"), "{}");
 
-        var statuses = tm.GetModels();
-        Assert.Equal(2, statuses.Count);
-        Assert.Contains(statuses, s => s.Id == "exists" && s.Available && !s.Loaded);
-        Assert.Contains(statuses, s => s.Id == "missing" && !s.Available && !s.Loaded);
-        Assert.Empty(tm.LoadedModels);
+            using var tm = new TranslatorManager(
+            [
+                new ModelDefinition("complete", "Complete", completeDir),
+                new ModelDefinition("incomplete", "Incomplete", incompleteDir),
+                new ModelDefinition("missing", "Missing", missingDir),
+            ]);
+
+            var statuses = tm.GetModels();
+            Assert.Equal(3, statuses.Count);
+            Assert.Contains(statuses, s => s.Id == "complete" && s.Available && !s.Loaded);
+            Assert.Contains(statuses, s => s.Id == "incomplete" && !s.Available && !s.Loaded);
+            Assert.Contains(statuses, s => s.Id == "missing" && !s.Available && !s.Loaded);
+            Assert.Empty(tm.LoadedModels);
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot))
+                Directory.Delete(tempRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void GetModels_DynamicallyDetectsMountedFallbackDirectory()
+    {
+        var tempRoot = Path.Combine(Path.GetTempPath(), $"nf-tm-live-{Guid.NewGuid():N}");
+        var primaryDir = Path.Combine(tempRoot, "int8");
+        var fallbackDir = Path.Combine(tempRoot, "fp32");
+
+        try
+        {
+            using var tm = new TranslatorManager(
+            [
+                new ModelDefinition("hachimi60", "Hachimi 60", primaryDir, [fallbackDir]),
+            ]);
+
+            Assert.False(tm.GetModels()[0].Available);
+
+            Directory.CreateDirectory(fallbackDir);
+            CreateRequiredModelStubs(fallbackDir);
+
+            Assert.True(tm.GetModels()[0].Available);
+            Assert.Equal(fallbackDir, TranslatorManager.ResolveAvailableDirectory(
+                new ModelDefinition("hachimi60", "Hachimi 60", primaryDir, [fallbackDir])));
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot))
+                Directory.Delete(tempRoot, recursive: true);
+        }
     }
 
     [Fact]
@@ -61,5 +108,22 @@ public sealed class TranslatorManagerTests
 
         Assert.Throws<KeyNotFoundException>(() => tm.GetOrLoad("nonexistent"));
         Assert.Throws<DirectoryNotFoundException>(() => tm.GetOrLoad("hachimi60"));
+    }
+
+    private static void CreateRequiredModelStubs(string directory)
+    {
+        string[] files =
+        [
+            "encoder_model.onnx",
+            "decoder_model.onnx",
+            "decoder_with_past_model.onnx",
+            "config.json",
+            "vocab.json",
+            "source.spm",
+            "target.spm",
+        ];
+
+        foreach (var file in files)
+            File.WriteAllBytes(Path.Combine(directory, file), []);
     }
 }
