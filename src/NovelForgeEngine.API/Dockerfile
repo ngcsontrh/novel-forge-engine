@@ -41,6 +41,9 @@ USER $APP_UID
 WORKDIR /app
 EXPOSE 8080
 ENV ASPNETCORE_URLS=http://+:8080 \
-    NOVELFORGE_MODEL_DIR=/app/models/HachimiMT-60-QT-ONNX-FP32
+    NOVELFORGE_MODELS_ROOT=/app/models \
+    NOVELFORGE_MODEL=hachimi60 \
+    NOVELFORGE_DTYPE=fp32
+VOLUME ["/app/models"]
 COPY --from=build /app/publish .
 ENTRYPOINT ["./NovelForgeEngine.API"]
