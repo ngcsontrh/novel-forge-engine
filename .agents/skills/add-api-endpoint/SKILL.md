@@ -1,9 +1,9 @@
 ---
 name: add-api-endpoint
 description: >-
-  Use this skill when adding a new Minimal API endpoint or endpoint group to
-  NovelForgeEngine.API while preserving NativeAOT compatibility, DI layering,
-  and DTO organization.
+  Use this skill when adding or updating a Minimal API endpoint, DTO, or endpoint
+  group in NovelForgeEngine.API while preserving NativeAOT compatibility, DI layering,
+  DTO organization, and up-to-date OpenAPI documentation.
 ---
 
 # Add API Endpoint Runbook
@@ -23,10 +23,16 @@ Follow this exact structure when adding a new endpoint or route group to `NovelF
    - Implementation: `src/NovelForgeEngine.API/Services/Implementations/<Group>ApiService.cs` (`internal sealed class`, `/// <inheritdoc />`).
    - Put all input validation, byte-size guards, DTO mapping, and orchestration in the service — NEVER inside the endpoint file.
    - Register the service in `src/NovelForgeEngine.API/Extensions/ServiceCollectionExtensions.cs` (`AddSingleton` if stateless).
-4. **Create thin Endpoint mapper** in `src/NovelForgeEngine.API/Endpoints/<Group>Endpoints.cs`:
+4. **Create or update thin Endpoint mapper** in `src/NovelForgeEngine.API/Endpoints/<Group>Endpoints.cs`:
    - Mark `internal static class`.
    - Use `endpoints.MapGroup("/api/<group>").WithTags("<Group>")`.
-   - Delegate directly to `I<Group>ApiService` and call `.WithName(...)`.
+   - Delegate directly to `I<Group>ApiService` and attach complete OpenAPI metadata: `.WithName(...)`, `.WithSummary(...)`, `.WithDescription(...)`, and `.Produces<...>(...)` for every possible response status code (`200`, `413`, `422`, `503`, etc.).
    - Wire `app.Map<Group>Endpoints();` in `src/NovelForgeEngine.API/Extensions/WebApplicationExtensions.cs`.
 5. **Update `.http` samples** in `src/NovelForgeEngine.API/NovelForgeEngine.API.http`.
-6. **Verify** using the `verify-engine` skill (strict build + NativeAOT publish).
+6. **Regenerate OpenAPI documentation (Mandatory on every API add/update)**:
+   - Run the API in `Development` mode and export `/openapi/v1.json` to `docs/openapi.json`:
+     ```powershell
+     .\scripts\export-openapi.ps1
+     ```
+   - Verify `docs/openapi.json` reflects all new/updated routes, tags, summaries, descriptions, status codes, and DTO schemas.
+7. **Verify** using the `verify-engine` skill (strict build + NativeAOT publish).
