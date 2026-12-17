@@ -6,11 +6,13 @@ namespace NovelForgeEngine.API.Dtos;
 /// Request payload for translating a single text block via <c>POST /api/translate</c>.
 /// </summary>
 /// <param name="Text">Source Chinese text to translate.</param>
+/// <param name="Title">Optional title to translate alongside the text.</param>
 /// <param name="Model">Optional target model identifier; defaults to the configured default model.</param>
 /// <param name="Dtype">Optional ONNX precision (<c>fp32</c> or <c>int8</c>); defaults to the configured default dtype.</param>
 /// <param name="Glossary">Optional glossary entries for custom term replacement.</param>
 internal sealed record TranslateRequestDto(
     string Text,
+    string? Title = null,
     string? Model = null,
     string? Dtype = null,
     IReadOnlyList<GlossaryItemDto>? Glossary = null);
@@ -21,10 +23,12 @@ internal sealed record TranslateRequestDto(
 /// <param name="Model">Model identifier used for translation.</param>
 /// <param name="Translation">Translated Vietnamese text.</param>
 /// <param name="ElapsedMs">Elapsed translation time in milliseconds.</param>
+/// <param name="Title">Translated title, if a source title was provided.</param>
 internal sealed record TranslateResponseDto(
     string Model,
     string Translation,
-    long ElapsedMs);
+    long ElapsedMs,
+    string? Title = null);
 
 // POST /api/translate/batch
 

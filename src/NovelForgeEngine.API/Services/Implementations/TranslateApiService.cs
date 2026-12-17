@@ -21,7 +21,9 @@ internal sealed class TranslateApiService(
         if (string.IsNullOrWhiteSpace(request.Text))
             return TypedResults.UnprocessableEntity(new ApiError("Text must not be empty."));
 
-        if (Encoding.UTF8.GetByteCount(request.Text) > MaxTextBytes)
+        long byteCount = Encoding.UTF8.GetByteCount(request.Text)
+            + (request.Title is not null ? Encoding.UTF8.GetByteCount(request.Title) : 0);
+        if (byteCount > MaxTextBytes)
             return TypedResults.StatusCode(StatusCodes.Status413PayloadTooLarge);
 
         var (modelName, dtype, modelKey) = selectionOptions.Resolve(request.Model, request.Dtype);
@@ -32,6 +34,22 @@ internal sealed class TranslateApiService(
 
         try
         {
+            if (!string.IsNullOrWhiteSpace(request.Title))
+            {
+                var batchResult = await translationService.TranslateChaptersAsync(
+                    [new ChapterInput("single", request.Text, request.Title)],
+                    modelKey,
+                    glossary,
+                    null,
+                    ct);
+                var translated = batchResult.Chapters[0];
+                return TypedResults.Ok(new TranslateResponseDto(
+                    modelKey,
+                    translated.Translation,
+                    (long)Math.Round(batchResult.ElapsedMs),
+                    translated.Title));
+            }
+
             var result = await translationService.TranslateAsync(request.Text, modelKey, glossary, null, ct);
             return TypedResults.Ok(new TranslateResponseDto(
                 modelKey,
