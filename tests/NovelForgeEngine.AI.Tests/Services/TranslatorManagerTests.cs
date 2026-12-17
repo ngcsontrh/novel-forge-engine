@@ -110,6 +110,26 @@ public sealed class TranslatorManagerTests
         Assert.Throws<DirectoryNotFoundException>(() => tm.GetOrLoad("hachimi60"));
     }
 
+    [Fact]
+    public void GetModels_PropagatesSupportedLanguagePairs()
+    {
+        var pairs = new[] { new LanguagePair("zh", "vi") };
+        using var tm = new TranslatorManager(
+        [
+            new ModelDefinition("hachimi60", "Hachimi 60", "/nonexistent", SupportedPairs: pairs),
+            new ModelDefinition("generic", "Generic", "/nonexistent"),
+        ]);
+
+        var statuses = tm.GetModels();
+        var hachimi = Assert.Single(statuses, s => s.Id == "hachimi60");
+        var generic = Assert.Single(statuses, s => s.Id == "generic");
+
+        var pair = Assert.Single(hachimi.SupportedPairs);
+        Assert.Equal("zh", pair.Source);
+        Assert.Equal("vi", pair.Target);
+        Assert.Empty(generic.SupportedPairs);
+    }
+
     private static void CreateRequiredModelStubs(string directory)
     {
         string[] files =

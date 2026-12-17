@@ -10,10 +10,12 @@ namespace NovelForgeEngine.API.Extensions;
 /// </summary>
 internal static class ServiceCollectionExtensions
 {
-    private static readonly (string Id, string DisplayName, string RepoFolder)[] SupportedModels =
+    private static readonly LanguagePair[] ZhToViPairs = [new("zh", "vi")];
+
+    private static readonly (string Id, string DisplayName, string RepoFolder, IReadOnlyList<LanguagePair> SupportedPairs)[] SupportedModels =
     [
-        ("hachimi60", "Hachimi 60", "HachimiMT-60-QT-ONNX"),
-        ("hachimi40", "Hachimi 40", "HachimiMT-40-QT-ONNX"),
+        ("hachimi60", "Hachimi 60", "HachimiMT-60-QT-ONNX", ZhToViPairs),
+        ("hachimi40", "Hachimi 40", "HachimiMT-40-QT-ONNX", ZhToViPairs),
     ];
 
     private static readonly string[] SupportedDtypes = ["fp32", "int8"];
@@ -85,7 +87,7 @@ internal static class ServiceCollectionExtensions
         var roots = ResolveModelsRoots(config);
         var definitions = new List<ModelDefinition>(SupportedModels.Length * SupportedDtypes.Length);
 
-        foreach (var (id, displayName, repoFolder) in SupportedModels)
+        foreach (var (id, displayName, repoFolder, supportedPairs) in SupportedModels)
         {
             foreach (var dtype in SupportedDtypes)
             {
@@ -95,7 +97,7 @@ internal static class ServiceCollectionExtensions
                 if (!string.IsNullOrWhiteSpace(explicitDir) &&
                     key.Equals(defaultKey, StringComparison.OrdinalIgnoreCase))
                 {
-                    definitions.Add(new ModelDefinition(key, label, Path.GetFullPath(explicitDir)));
+                    definitions.Add(new ModelDefinition(key, label, Path.GetFullPath(explicitDir), SupportedPairs: supportedPairs));
                     continue;
                 }
 
@@ -103,7 +105,7 @@ internal static class ServiceCollectionExtensions
                 foreach (var root in roots)
                     candidates.Add(Path.GetFullPath(Path.Combine(root, repoFolder, dtype)));
 
-                definitions.Add(new ModelDefinition(key, label, candidates[0], candidates.Skip(1).ToList()));
+                definitions.Add(new ModelDefinition(key, label, candidates[0], candidates.Skip(1).ToList(), supportedPairs));
             }
         }
 

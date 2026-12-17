@@ -27,7 +27,10 @@ internal sealed class SystemApiService(
             .Select(m =>
             {
                 var (id, dtype) = ModelSelectionOptions.ParseKey(m.Id);
-                return new ModelInfoDto(id, dtype, m.Name, m.Available, m.Loaded);
+                var pairs = m.SupportedPairs
+                    .Select(p => new LanguagePairDto(p.Source, p.Target))
+                    .ToList();
+                return new ModelInfoDto(id, dtype, m.Name, m.Available, m.Loaded, pairs);
             })
             .ToList();
 }

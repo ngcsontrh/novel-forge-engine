@@ -76,7 +76,8 @@ internal sealed class TranslatorManager : ITranslatorManager
                 def.Id,
                 def.Name,
                 ResolveAvailableDirectory(def) is not null,
-                _loaded.ContainsKey(def.Id)))
+                _loaded.ContainsKey(def.Id),
+                def.SupportedPairs ?? []))
             .ToList();
 
     /// <inheritdoc />

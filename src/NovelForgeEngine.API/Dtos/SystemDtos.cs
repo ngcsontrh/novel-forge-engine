@@ -26,6 +26,13 @@ internal sealed record HealthResponse(
 internal sealed record ModelsResponse(IReadOnlyList<ModelInfoDto> Models);
 
 /// <summary>
+/// Supported translation language pair for a model.
+/// </summary>
+/// <param name="Source">ISO 639-1 source language code (e.g. <c>zh</c>).</param>
+/// <param name="Target">ISO 639-1 target language code (e.g. <c>vi</c>).</param>
+internal sealed record LanguagePairDto(string Source, string Target);
+
+/// <summary>
 /// Status details for an available translation model variant.
 /// </summary>
 /// <param name="Id">Model identifier (e.g. <c>hachimi60</c>).</param>
@@ -33,9 +40,11 @@ internal sealed record ModelsResponse(IReadOnlyList<ModelInfoDto> Models);
 /// <param name="Name">Human-readable model name.</param>
 /// <param name="Available"><c>true</c> if all required ONNX and tokenizer files exist on disk.</param>
 /// <param name="Loaded"><c>true</c> if the model is currently loaded in memory.</param>
+/// <param name="SupportedPairs">Language pairs supported by this model.</param>
 internal sealed record ModelInfoDto(
     string Id,
     string Dtype,
     string Name,
     bool Available,
-    bool Loaded);
+    bool Loaded,
+    IReadOnlyList<LanguagePairDto> SupportedPairs);
