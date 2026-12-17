@@ -27,9 +27,41 @@ Powered by **[ngocdang83/HachimiMT-60-QT](https://huggingface.co/ngocdang83/Hach
 
 > Special thanks to **[ngocdang83](https://huggingface.co/ngocdang83)** for training and openly sharing `HachimiMT-60-QT` with the novel translation community!
 
-## ONNX Model Setup
+## ONNX Model Setup & Folder Convention
 
-> **Note:** This repository **does not bundle ONNX model weights**. The exported ONNX model will be hosted on Hugging Face, with automatic first-run download support coming in a future update.
+> **Note:** This repository **does not bundle ONNX model weights**. You do **not** need to download every model — only download the variant(s) you want into `models/`:
+
+```powershell
+# Interactive launcher (Windows — double-click or run in PowerShell)
+.\scripts\download-model.bat
+
+# Or download directly via PowerShell (no Python required)
+.\scripts\download-model.ps1 -Model hachimi60 -Dtype fp32
+```
+
+### Expected Folder Structure
+
+```text
+models/
+├── HachimiMT-60-QT-ONNX/
+│   ├── int8/   (encoder_model.onnx, decoder_model.onnx, decoder_with_past_model.onnx, config.json, vocab.json, source.spm, target.spm)
+│   └── fp32/
+└── HachimiMT-40-QT-ONNX/
+    ├── int8/
+    └── fp32/
+```
+
+### External Configuration (Environment Variables)
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `NOVELFORGE_MODELS_ROOT` | `./models` (`/app/models` in Docker) | Root folder containing the `<Model>-ONNX/<dtype>/` subdirectories. |
+| `NOVELFORGE_MODEL` | `hachimi60` | Default model preset (`hachimi60` or `hachimi40`). |
+| `NOVELFORGE_DTYPE` | `fp32` | Default ONNX precision (`fp32` or `int8`). |
+| `NOVELFORGE_MODEL_DIR` | *(unset)* | Optional explicit directory override for the default model. |
+
+- `GET /api/health` and `GET /api/models` inspect the `models/` folder **live on every request** and only list models currently present on disk (0 models → `[]`, 1 model → `[1 model]`).
+- Every `/api/translate*` request passes through **`ModelAvailabilityMiddleware`**, which accepts `model` and `dtype` (via JSON body or query string, falling back to `NOVELFORGE_MODEL` / `NOVELFORGE_DTYPE`) and returns `503 Service Unavailable` with a JSON error if the requested model files are missing on disk.
 
 ## Solution Structure
 
@@ -41,11 +73,10 @@ Powered by **[ngocdang83/HachimiMT-60-QT](https://huggingface.co/ngocdang83/Hach
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/health` | Service health check and list of currently loaded models. |
+| `GET` | `/api/health` | Service health check, currently loaded models, and live disk availability (`models[].available`). |
 | `GET` | `/api/models` | List configured models with `available` and `loaded` status. |
-| `POST` | `/api/translate` | Translate a single text payload (`model`, `maxNewTokens`, `numBeams`, `batchSize`, `glossary`). |
-| `POST` | `/api/translate/file` | Upload a text file (`multipart/form-data`, UTF-8 / UTF-16 BOM) for translation. |
-| `POST` | `/api/translate/batch` | Batch-translate multiple chapters at once (up to 200 chapters per request). |
+| `POST` | `/api/translate` | Translate a single text payload (`text`, optional `model`, `dtype`, `glossary`). |
+| `POST` | `/api/translate/batch` | Batch-translate multiple chapters at once (up to 200 chapters per request; optional `model`, `dtype`, `glossary`). |
 
 ### Batch Translation Example
 
@@ -80,12 +111,44 @@ dotnet run --project src/NovelForgeEngine.API/NovelForgeEngine.API.csproj
 
 The API listens on `http://localhost:5166` by default (sample requests are available in `src/NovelForgeEngine.API/NovelForgeEngine.API.http`).
 
-### Docker
+### Docker (Mount External Models Folder)
+
+Pull the prebuilt image from GitHub Container Registry (`ghcr.io/ngcsontrh/novel-forge-engine-api:latest`) and mount your local `models/` directory into `/app/models`:
+
+```bash
+docker pull ghcr.io/ngcsontrh/novel-forge-engine-api:latest
+
+docker run -p 8080:8080 \
+  -e NOVELFORGE_MODEL=hachimi60 \
+  -e NOVELFORGE_DTYPE=fp32 \
+  -v ./models:/app/models:ro \
+  ghcr.io/ngcsontrh/novel-forge-engine-api:latest
+```
+
+Or drop this snippet into your own `docker-compose.yml`:
+
+```yaml
+services:
+  novelforge-engine:
+    image: ghcr.io/ngcsontrh/novel-forge-engine-api:latest
+    ports:
+      - "8080:8080"
+    environment:
+      NOVELFORGE_MODELS_ROOT: /app/models
+      NOVELFORGE_MODEL: hachimi60
+      NOVELFORGE_DTYPE: fp32
+    volumes:
+      - ./models:/app/models:ro
+    restart: unless-stopped
+```
+
+To build the image locally from source instead:
 
 ```bash
 docker build -f src/NovelForgeEngine.API/Dockerfile -t novelforge-engine .
-docker run -p 8080:8080 novelforge-engine
 ```
+
+Verify currently available models anytime via `GET http://localhost:8080/api/health`.
 
 ## License
 

@@ -27,9 +27,41 @@ Engine sử dụng model dịch thuật **[ngocdang83/HachimiMT-60-QT](https://h
 
 > Chân thành cảm ơn tác giả **[ngocdang83](https://huggingface.co/ngocdang83)** đã huấn luyện và chia sẻ công khai model `HachimiMT-60-QT` cho cộng đồng dịch thuật truyện!
 
-## Cài đặt Model ONNX
+## Cài đặt Model ONNX & Cấu trúc thư mục
 
-> **Lưu ý:** Repository này **không đính kèm sẵn file model ONNX**. Bản model ONNX sẽ được đăng tải lên Hugging Face và cập nhật cơ chế tự động tải về khi khởi chạy lần đầu trong phiên bản tiếp theo.
+> **Lưu ý:** Repository này **không đính kèm sẵn file model ONNX**. Bạn **không bắt buộc phải tải hết tất cả model** — chỉ cần tải bản muốn dùng vào thư mục `models/`:
+
+```powershell
+# Bấm đúp chạy trực tiếp trên Windows (có menu chọn)
+.\scripts\download-model.bat
+
+# Hoặc tải trực tiếp bằng PowerShell (không cần Python)
+.\scripts\download-model.ps1 -Model hachimi60 -Dtype fp32
+```
+
+### Quy ước thư mục `models/`
+
+```text
+models/
+├── HachimiMT-60-QT-ONNX/
+│   ├── int8/   (encoder_model.onnx, decoder_model.onnx, decoder_with_past_model.onnx, config.json, vocab.json, source.spm, target.spm)
+│   └── fp32/
+└── HachimiMT-40-QT-ONNX/
+    ├── int8/
+    └── fp32/
+```
+
+### Cấu hình từ bên ngoài (Environment Variables)
+
+| Biến môi trường | Mặc định | Mô tả |
+| :--- | :--- | :--- |
+| `NOVELFORGE_MODELS_ROOT` | `./models` (`/app/models` trong Docker) | Thư mục gốc chứa các thư mục `<Model>-ONNX/<dtype>/`. |
+| `NOVELFORGE_MODEL` | `hachimi60` | Model mặc định (`hachimi60` hoặc `hachimi40`). |
+| `NOVELFORGE_DTYPE` | `fp32` | Định dạng ONNX mặc định (`fp32` hoặc `int8`). |
+| `NOVELFORGE_MODEL_DIR` | *(trống)* | Tuỳ chọn chỉ định cứng đường dẫn thư mục cho model mặc định. |
+
+- `GET /api/health` và `GET /api/models` **quét trực tiếp thư mục `models/` ở mỗi request** và chỉ hiển thị những model thực sự đang có trên đĩa (có 1 model thì hiện 1, chưa có model nào thì trả `[]`).
+- Mọi request `/api/translate*` đều đi qua **`ModelAvailabilityMiddleware`**, hỗ trợ truyền `model` và `dtype` (qua JSON body hoặc query string; mặc định lấy theo `NOVELFORGE_MODEL` / `NOVELFORGE_DTYPE`) và trả ngay `503 Service Unavailable` kèm lỗi JSON nếu model/dtype yêu cầu không tồn tại trên đĩa.
 
 ## Cấu trúc Solution
 
@@ -41,11 +73,10 @@ Engine sử dụng model dịch thuật **[ngocdang83/HachimiMT-60-QT](https://h
 
 | Method | Endpoint | Mô tả |
 | :--- | :--- | :--- |
-| `GET` | `/api/health` | Kiểm tra trạng thái service và danh sách model đã load vào RAM. |
+| `GET` | `/api/health` | Kiểm tra trạng thái service, model đã load và trạng thái khả dụng thực tế trong thư mục `models/` (`models[].available`). |
 | `GET` | `/api/models` | Danh sách model được cấu hình, trạng thái sẵn có (`available`) và `loaded`. |
-| `POST` | `/api/translate` | Dịch một đoạn văn bản (hỗ trợ `model`, `maxNewTokens`, `numBeams`, `batchSize`, `glossary`). |
-| `POST` | `/api/translate/file` | Upload file văn bản (`multipart/form-data`, hỗ trợ UTF-8 / UTF-16 BOM) để dịch. |
-| `POST` | `/api/translate/batch` | Dịch batch nhiều chương cùng lúc (tối đa 200 chương/request). |
+| `POST` | `/api/translate` | Dịch một đoạn văn bản (`text`, tuỳ chọn `model`, `dtype`, `glossary`). |
+| `POST` | `/api/translate/batch` | Dịch batch nhiều chương cùng lúc (tối đa 200 chương/request; tuỳ chọn `model`, `dtype`, `glossary`). |
 
 ### Ví dụ gọi dịch batch nhiều chương
 
@@ -80,12 +111,44 @@ dotnet run --project src/NovelForgeEngine.API/NovelForgeEngine.API.csproj
 
 API mặc định lắng nghe tại `http://localhost:5166` (có thể test nhanh bằng file `src/NovelForgeEngine.API/NovelForgeEngine.API.http`).
 
-### Chạy bằng Docker
+### Chạy bằng Docker (Mount thư mục model từ bên ngoài)
+
+Kéo image đã build sẵn từ GitHub Container Registry (`ghcr.io/ngcsontrh/novel-forge-engine-api:latest`), mount thư mục `models/` từ máy host vào `/app/models` và truyền `NOVELFORGE_MODEL`, `NOVELFORGE_DTYPE`:
+
+```bash
+docker pull ghcr.io/ngcsontrh/novel-forge-engine-api:latest
+
+docker run -p 8080:8080 \
+  -e NOVELFORGE_MODEL=hachimi60 \
+  -e NOVELFORGE_DTYPE=fp32 \
+  -v ./models:/app/models:ro \
+  ghcr.io/ngcsontrh/novel-forge-engine-api:latest
+```
+
+Hoặc dùng đoạn cấu hình mẫu sau trong `docker-compose.yml` của bạn:
+
+```yaml
+services:
+  novelforge-engine:
+    image: ghcr.io/ngcsontrh/novel-forge-engine-api:latest
+    ports:
+      - "8080:8080"
+    environment:
+      NOVELFORGE_MODELS_ROOT: /app/models
+      NOVELFORGE_MODEL: hachimi60
+      NOVELFORGE_DTYPE: fp32
+    volumes:
+      - ./models:/app/models:ro
+    restart: unless-stopped
+```
+
+Nếu muốn tự build image từ mã nguồn:
 
 ```bash
 docker build -f src/NovelForgeEngine.API/Dockerfile -t novelforge-engine .
-docker run -p 8080:8080 novelforge-engine
 ```
+
+Kiểm tra danh sách model đang khả dụng bất cứ lúc nào tại `GET http://localhost:8080/api/health`.
 
 ## License
 
