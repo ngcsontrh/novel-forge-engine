@@ -16,13 +16,6 @@ internal interface ITranslateApiService
         CancellationToken ct);
 
     /// <summary>
-    /// Validates, decodes, and translates an uploaded text file from a multipart form request.
-    /// </summary>
-    Task<Results<Ok<TranslateResponseDto>, BadRequest<ApiError>, UnprocessableEntity<ApiError>, StatusCodeHttpResult>> TranslateFileAsync(
-        HttpRequest httpRequest,
-        CancellationToken ct);
-
-    /// <summary>
     /// Validates and batch-translates multiple chapters in a single request.
     /// </summary>
     Task<Results<Ok<BatchTranslateResponseDto>, UnprocessableEntity<ApiError>, StatusCodeHttpResult>> TranslateBatchAsync(

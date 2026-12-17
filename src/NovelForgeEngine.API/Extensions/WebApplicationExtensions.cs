@@ -1,4 +1,5 @@
 using NovelForgeEngine.API.Endpoints;
+using NovelForgeEngine.API.Middleware;
 
 namespace NovelForgeEngine.API.Extensions;
 
@@ -8,7 +9,8 @@ namespace NovelForgeEngine.API.Extensions;
 internal static class WebApplicationExtensions
 {
     /// <summary>
-    /// Maps OpenAPI (in Development) and all NovelForge Engine API endpoint groups.
+    /// Registers model availability middleware, OpenAPI (in Development),
+    /// and all NovelForge Engine API endpoint groups.
     /// </summary>
     public static WebApplication MapNovelForgeEndpoints(this WebApplication app)
     {
@@ -16,6 +18,8 @@ internal static class WebApplicationExtensions
         {
             app.MapOpenApi();
         }
+
+        app.UseMiddleware<ModelAvailabilityMiddleware>();
 
         app.MapSystemEndpoints();
         app.MapTranslateEndpoints();

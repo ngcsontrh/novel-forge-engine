@@ -14,9 +14,8 @@ Content-Type: application/json
 
 {
   "model": "hachimi60",
-  "text": "第一章 初入仙途\n林尘握紧长剑，冷声道：“这一世，我定要踏破虚空！”",
-  "maxNewTokens": 512,
-  "numBeams": 4
+  "dtype": "fp32",
+  "text": "第一章 初入仙途\n林尘握紧长剑，冷声道：“这一世，我定要踏破虚空！”"
 }
 
 ### Batch translate multiple chapters

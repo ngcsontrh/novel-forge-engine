@@ -6,7 +6,9 @@ using NovelForgeEngine.API.Dtos;
 namespace NovelForgeEngine.API.Services;
 
 /// <inheritdoc cref="ITranslateApiService" />
-internal sealed class TranslateApiService(ITranslationService translationService) : ITranslateApiService
+internal sealed class TranslateApiService(
+    ITranslationService translationService,
+    ModelSelectionOptions selectionOptions) : ITranslateApiService
 {
     private const int MaxTextBytes = 20 * 1024 * 1024;
     private const int MaxBatchChapters = 200;
@@ -22,74 +24,19 @@ internal sealed class TranslateApiService(ITranslationService translationService
         if (Encoding.UTF8.GetByteCount(request.Text) > MaxTextBytes)
             return TypedResults.StatusCode(StatusCodes.Status413PayloadTooLarge);
 
-        var modelId = string.IsNullOrWhiteSpace(request.Model) ? translationService.DefaultModelId : request.Model;
-        if (!translationService.HasModel(modelId))
-            return TypedResults.UnprocessableEntity(new ApiError($"Unknown model: '{modelId}'."));
+        var (modelName, dtype, modelKey) = selectionOptions.Resolve(request.Model, request.Dtype);
+        if (!translationService.HasModel(modelKey))
+            return TypedResults.UnprocessableEntity(new ApiError($"Unknown model or dtype: model='{modelName}', dtype='{dtype}'."));
 
         var glossary = MapGlossary(request.Glossary);
-        var reqOpts = new TranslationRequestOptions(request.MaxNewTokens, request.NumBeams, request.BatchSize);
 
         try
         {
-            var result = await translationService.TranslateAsync(request.Text, modelId, glossary, reqOpts, ct);
+            var result = await translationService.TranslateAsync(request.Text, modelKey, glossary, null, ct);
             return TypedResults.Ok(new TranslateResponseDto(
-                modelId,
+                modelKey,
                 result.Text,
-                result.ChunkCount,
-                result.OutputTokens,
-                (long)Math.Round(result.ElapsedMs),
-                Math.Round(result.TokensPerSecond, 1)));
-        }
-        catch (DirectoryNotFoundException)
-        {
-            return TypedResults.StatusCode(StatusCodes.Status503ServiceUnavailable);
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task<Results<Ok<TranslateResponseDto>, BadRequest<ApiError>, UnprocessableEntity<ApiError>, StatusCodeHttpResult>> TranslateFileAsync(
-        HttpRequest httpRequest,
-        CancellationToken ct)
-    {
-        if (!httpRequest.HasFormContentType)
-            return TypedResults.BadRequest(new ApiError("Expected multipart/form-data."));
-
-        var form = await httpRequest.ReadFormAsync(ct);
-        var file = form.Files.GetFile("file");
-        if (file is null || file.Length == 0)
-            return TypedResults.BadRequest(new ApiError("Missing or empty 'file' field."));
-
-        if (file.Length > MaxTextBytes)
-            return TypedResults.StatusCode(StatusCodes.Status413PayloadTooLarge);
-
-        var modelId = form.TryGetValue("model", out var mVal) && !string.IsNullOrWhiteSpace(mVal)
-            ? mVal.ToString()
-            : translationService.DefaultModelId;
-        if (!translationService.HasModel(modelId))
-            return TypedResults.UnprocessableEntity(new ApiError($"Unknown model: '{modelId}'."));
-
-        int? maxNewTokens = form.TryGetValue("max_new_tokens", out var mntVal) && int.TryParse(mntVal, out var mnt) ? mnt : null;
-        int? numBeams = form.TryGetValue("num_beams", out var nbVal) && int.TryParse(nbVal, out var nb) ? nb : null;
-        int? batchSize = form.TryGetValue("batch_size", out var bsVal) && int.TryParse(bsVal, out var bs) ? bs : null;
-
-        using var ms = new MemoryStream((int)file.Length);
-        await file.CopyToAsync(ms, ct);
-        string sourceText = DecodeTextBytes(ms.ToArray());
-        if (string.IsNullOrWhiteSpace(sourceText))
-            return TypedResults.UnprocessableEntity(new ApiError("File contains no text."));
-
-        var reqOpts = new TranslationRequestOptions(maxNewTokens, numBeams, batchSize);
-
-        try
-        {
-            var result = await translationService.TranslateAsync(sourceText, modelId, null, reqOpts, ct);
-            return TypedResults.Ok(new TranslateResponseDto(
-                modelId,
-                result.Text,
-                result.ChunkCount,
-                result.OutputTokens,
-                (long)Math.Round(result.ElapsedMs),
-                Math.Round(result.TokensPerSecond, 1)));
+                (long)Math.Round(result.ElapsedMs)));
         }
         catch (DirectoryNotFoundException)
         {
@@ -118,30 +65,26 @@ internal sealed class TranslateApiService(ITranslationService translationService
                 return TypedResults.StatusCode(StatusCodes.Status413PayloadTooLarge);
         }
 
-        var modelId = string.IsNullOrWhiteSpace(request.Model) ? translationService.DefaultModelId : request.Model;
-        if (!translationService.HasModel(modelId))
-            return TypedResults.UnprocessableEntity(new ApiError($"Unknown model: '{modelId}'."));
+        var (modelName, dtype, modelKey) = selectionOptions.Resolve(request.Model, request.Dtype);
+        if (!translationService.HasModel(modelKey))
+            return TypedResults.UnprocessableEntity(new ApiError($"Unknown model or dtype: model='{modelName}', dtype='{dtype}'."));
 
         var inputs = request.Chapters
             .Select(c => new ChapterInput(c.Id, c.Text, c.Title))
             .ToList();
         var glossary = MapGlossary(request.Glossary);
-        var reqOpts = new TranslationRequestOptions(request.MaxNewTokens, request.NumBeams, request.BatchSize);
 
         try
         {
-            var result = await translationService.TranslateChaptersAsync(inputs, modelId, glossary, reqOpts, ct);
+            var result = await translationService.TranslateChaptersAsync(inputs, modelKey, glossary, null, ct);
             var chapterDtos = result.Chapters
-                .Select(c => new ChapterResponseDto(c.Id, c.Title, c.Translation, c.ChunkCount, c.OutputTokens))
+                .Select(c => new ChapterResponseDto(c.Id, c.Title, c.Translation))
                 .ToList();
 
             return TypedResults.Ok(new BatchTranslateResponseDto(
-                modelId,
+                modelKey,
                 chapterDtos,
-                result.TotalChunks,
-                result.TotalOutputTokens,
-                (long)Math.Round(result.ElapsedMs),
-                Math.Round(result.TokensPerSecond, 1)));
+                (long)Math.Round(result.ElapsedMs)));
         }
         catch (DirectoryNotFoundException)
         {
@@ -158,16 +101,5 @@ internal sealed class TranslateApiService(ITranslationService translationService
         foreach (var item in items)
             list.Add(new GlossaryEntry(item.Source, item.Target, item.Enabled));
         return list;
-    }
-
-    private static string DecodeTextBytes(byte[] data)
-    {
-        if (data.Length >= 2 && data[0] == 0xFF && data[1] == 0xFE)
-            return Encoding.Unicode.GetString(data, 2, data.Length - 2);
-        if (data.Length >= 2 && data[0] == 0xFE && data[1] == 0xFF)
-            return Encoding.BigEndianUnicode.GetString(data, 2, data.Length - 2);
-        if (data.Length >= 3 && data[0] == 0xEF && data[1] == 0xBB && data[2] == 0xBF)
-            return Encoding.UTF8.GetString(data, 3, data.Length - 3);
-        return Encoding.UTF8.GetString(data);
     }
 }
