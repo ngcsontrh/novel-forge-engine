@@ -31,8 +31,12 @@ internal static partial class TranslationPostProcessor
     [GeneratedRegex(@"([”’])(\p{L})")]
     private static partial Regex MissingSpaceAfterCloseQuoteRegex();
 
+    [GeneratedRegex(@"\n{3,}")]
+    private static partial Regex ExcessBlankLinesRegex();
+
     /// <summary>
-    /// Cleans all lines of a translated document, optionally referencing the source text to recover dropped dialogue quotes.
+    /// Cleans all lines of a translated document, optionally referencing the source text to recover dropped dialogue quotes,
+    /// then normalizes paragraph line breaks and surrounding whitespace (matching <c>novel-forge</c>'s <c>formatChapterText</c>).
     /// </summary>
     public static string Clean(string translatedText, string? sourceText = null)
     {
@@ -48,7 +52,24 @@ internal static partial class TranslationPostProcessor
             lines[i] = CleanLine(lines[i], srcLine);
         }
 
-        return string.Join("\n", lines);
+        return FormatChapterText(string.Join("\n", lines));
+    }
+
+    /// <summary>
+    /// Formats chapter text identically to <c>novel-forge</c>'s <c>formatChapterText</c>:
+    /// normalizes CRLF/CR to LF, trims every line, collapses 3+ consecutive newlines to a single blank line
+    /// (<c>\n\n</c>), and trims leading/trailing whitespace.
+    /// </summary>
+    public static string FormatChapterText(string text)
+    {
+        if (string.IsNullOrEmpty(text))
+            return text;
+
+        var lines = text.Replace("\r\n", "\n").Replace("\r", "\n").Split('\n');
+        for (int i = 0; i < lines.Length; i++)
+            lines[i] = lines[i].Trim();
+
+        return ExcessBlankLinesRegex().Replace(string.Join("\n", lines), "\n\n").Trim();
     }
 
     /// <summary>

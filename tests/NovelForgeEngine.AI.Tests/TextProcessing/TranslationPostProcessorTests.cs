@@ -84,4 +84,23 @@ public sealed class TranslationPostProcessorTests
 
         Assert.Equal("Chương 1\n\nLâm Trần nói: “Đi thôi!”", result);
     }
+
+    [Fact]
+    public void FormatChapterText_CollapsesExcessBlankLinesAndTrimsWhitespace()
+    {
+        var input = "  First line  \r\n\r\n\r\n\r\n Second line \n \n Third line  ";
+        var result = TranslationPostProcessor.FormatChapterText(input);
+
+        Assert.Equal("First line\n\nSecond line\n\nThird line", result);
+        Assert.Equal("First line\nSecond line", TranslationPostProcessor.FormatChapterText("First line\nSecond line"));
+    }
+
+    [Fact]
+    public void Clean_AppliesChapterFormattingAfterCleaningLines()
+    {
+        var input = "\r\n\r\n  Chương 1  \r\n\r\n\r\n\r\n  Lâm Trần nói: \" đi thôi! \"  \n\n\n";
+        var result = TranslationPostProcessor.Clean(input);
+
+        Assert.Equal("Chương 1\n\nLâm Trần nói: “Đi thôi!”", result);
+    }
 }
