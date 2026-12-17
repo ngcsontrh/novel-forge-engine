@@ -340,13 +340,29 @@
           }
         }
       },
+      "LanguagePairDto": {
+        "required": [
+          "source",
+          "target"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        }
+      },
       "ModelInfoDto": {
         "required": [
           "id",
           "dtype",
           "name",
           "available",
-          "loaded"
+          "loaded",
+          "supportedPairs"
         ],
         "type": "object",
         "properties": {
@@ -364,6 +380,12 @@
           },
           "loaded": {
             "type": "boolean"
+          },
+          "supportedPairs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LanguagePairDto"
+            }
           }
         }
       },
@@ -389,6 +411,12 @@
         "properties": {
           "text": {
             "type": "string"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "model": {
             "type": [
@@ -434,6 +462,12 @@
               "string"
             ],
             "format": "int64"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       }
