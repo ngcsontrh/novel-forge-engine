@@ -71,6 +71,8 @@ models/
 
 ## API Endpoints
 
+OpenAPI v1 specification is available at [docs/openapi.json](docs/openapi.json) (and live at `/openapi/v1.json` in `Development`).
+
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/api/health` | Service health check, currently loaded models, and live disk availability (`models[].available`). |
@@ -146,6 +148,31 @@ To build the image locally from source instead:
 
 ```bash
 docker build -f src/NovelForgeEngine.API/Dockerfile -t novelforge-engine .
+```
+
+### Running with Windows 11 Built-in WSL Containers (`wslc` — No Docker Desktop Required)
+
+Windows 11 includes native Linux container support built directly into WSL (**WSL 2.9.3+**) via **`wslc.exe`** (alias **`container.exe`**). Update WSL if needed (`wsl --update`), then pull and run directly from PowerShell:
+
+```powershell
+# Pull the image from GHCR
+wslc image pull ghcr.io/ngcsontrh/novel-forge-engine-api:latest
+
+# Run in the background and mount your local models/ folder read-only
+wslc run -d --name novelforge-engine -p 8080:8080 `
+  -e NOVELFORGE_MODEL=hachimi60 `
+  -e NOVELFORGE_DTYPE=fp32 `
+  -v "${PWD}\models:/app/models:ro" `
+  ghcr.io/ngcsontrh/novel-forge-engine-api:latest
+```
+
+Manage the container from PowerShell:
+
+```powershell
+wslc container list                          # Check running containers
+wslc container logs novelforge-engine        # View container logs
+wslc container stop novelforge-engine        # Stop container
+wslc container remove novelforge-engine      # Remove container
 ```
 
 Verify currently available models anytime via `GET http://localhost:8080/api/health`.

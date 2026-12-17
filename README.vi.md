@@ -71,6 +71,8 @@ models/
 
 ## API Endpoints
 
+Tài liệu đặc tả OpenAPI v1 nằm tại [docs/openapi.json](docs/openapi.json) (và chạy live tại `/openapi/v1.json` ở môi trường `Development`).
+
 | Method | Endpoint | Mô tả |
 | :--- | :--- | :--- |
 | `GET` | `/api/health` | Kiểm tra trạng thái service, model đã load và trạng thái khả dụng thực tế trong thư mục `models/` (`models[].available`). |
@@ -146,6 +148,31 @@ Nếu muốn tự build image từ mã nguồn:
 
 ```bash
 docker build -f src/NovelForgeEngine.API/Dockerfile -t novelforge-engine .
+```
+
+### Chạy bằng WSL Containers tích hợp sẵn trên Windows 11 (`wslc` — Không cần Docker Desktop)
+
+Windows 11 tích hợp sẵn runtime chạy Linux container trực tiếp trong WSL (**WSL 2.9.3+**) qua lệnh **`wslc.exe`** (alias **`container.exe`**). Cập nhật WSL nếu cần (`wsl --update`), sau đó kéo và chạy trực tiếp từ PowerShell:
+
+```powershell
+# Kéo image từ GHCR
+wslc image pull ghcr.io/ngcsontrh/novel-forge-engine-api:latest
+
+# Chạy nền và mount thư mục models/ từ máy host (chỉ đọc)
+wslc run -d --name novelforge-engine -p 8080:8080 `
+  -e NOVELFORGE_MODEL=hachimi60 `
+  -e NOVELFORGE_DTYPE=fp32 `
+  -v "${PWD}\models:/app/models:ro" `
+  ghcr.io/ngcsontrh/novel-forge-engine-api:latest
+```
+
+Quản lý container ngay từ PowerShell:
+
+```powershell
+wslc container list                          # Xem danh sách container đang chạy
+wslc container logs novelforge-engine        # Xem log container
+wslc container stop novelforge-engine        # Dừng container
+wslc container remove novelforge-engine      # Xoá container
 ```
 
 Kiểm tra danh sách model đang khả dụng bất cứ lúc nào tại `GET http://localhost:8080/api/health`.

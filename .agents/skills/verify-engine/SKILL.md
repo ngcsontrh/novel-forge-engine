@@ -25,4 +25,4 @@ Use `.\scripts\verify.ps1 -SkipAot` during rapid iteration.
 ```powershell
 wsl -d AlmaLinux-10 -- bash -lc "cd /mnt/d/Projects/novel-forge-engine && podman build -f src/NovelForgeEngine.API/Dockerfile -t novelforge-engine:test ."
 ```
-- Mount the ONNX model directory to `/app/models/HachimiMT-60-QT-ONNX-FP32:ro` and verify `GET /api/health` and `POST /api/translate`.
+- Mount the local `models/` directory to `/app/models:ro` (e.g. `-v "$PWD/models:/app/models:ro"`) and verify `GET /api/health` and `POST /api/translate`.
