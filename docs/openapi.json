@@ -1,0 +1,450 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "NovelForge Engine API",
+    "description": "Offline Chinese -> Vietnamese novel translation engine powered by ONNX Runtime (.NET NativeAOT).",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:5197"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Check service health and live model availability",
+        "description": "Returns service health status, configured default model/dtype, models currently loaded in memory, and the live list of models currently available on disk in the configured models directory.",
+        "operationId": "GetHealth",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/models": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "List available ONNX models",
+        "description": "Scans the configured models directory live on disk and returns only the model variants whose required ONNX and tokenizer files are present.",
+        "operationId": "GetModels",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/translate": {
+      "post": {
+        "tags": [
+          "Translate"
+        ],
+        "summary": "Translate a single text block (Chinese -> Vietnamese)",
+        "description": "Translates a single Chinese text payload into Vietnamese using the requested (or default) ONNX model and dtype, with optional glossary term overrides. Decoding hyperparameters are managed internally.",
+        "operationId": "TranslateText",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslateRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslateResponseDto"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large"
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/translate/batch": {
+      "post": {
+        "tags": [
+          "Translate"
+        ],
+        "summary": "Batch-translate multiple chapters (Chinese -> Vietnamese)",
+        "description": "Translates up to 200 chapters (optional titles and bodies) in a single request, pooling chunks across chapters for optimal CPU throughput. Decoding hyperparameters are managed internally.",
+        "operationId": "TranslateBatch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchTranslateRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchTranslateResponseDto"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large"
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiError": {
+        "required": [
+          "detail"
+        ],
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "BatchTranslateRequestDto": {
+        "required": [
+          "chapters"
+        ],
+        "type": "object",
+        "properties": {
+          "chapters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChapterRequestDto"
+            }
+          },
+          "model": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dtype": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "glossary": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GlossaryItemDto"
+            }
+          }
+        }
+      },
+      "BatchTranslateResponseDto": {
+        "required": [
+          "model",
+          "chapters",
+          "elapsedMs"
+        ],
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "chapters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChapterResponseDto"
+            }
+          },
+          "elapsedMs": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "ChapterRequestDto": {
+        "required": [
+          "id",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ChapterResponseDto": {
+        "required": [
+          "id",
+          "title",
+          "translation"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "translation": {
+            "type": "string"
+          }
+        }
+      },
+      "GlossaryItemDto": {
+        "required": [
+          "source",
+          "target"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "default": "term"
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "HealthResponse": {
+        "required": [
+          "ok",
+          "defaultModel",
+          "defaultDtype",
+          "inferenceLoadedModels",
+          "models"
+        ],
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "defaultModel": {
+            "type": "string"
+          },
+          "defaultDtype": {
+            "type": "string"
+          },
+          "inferenceLoadedModels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelInfoDto"
+            }
+          }
+        }
+      },
+      "ModelInfoDto": {
+        "required": [
+          "id",
+          "dtype",
+          "name",
+          "available",
+          "loaded"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "dtype": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "loaded": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ModelsResponse": {
+        "required": [
+          "models"
+        ],
+        "type": "object",
+        "properties": {
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelInfoDto"
+            }
+          }
+        }
+      },
+      "TranslateRequestDto": {
+        "required": [
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "model": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dtype": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "glossary": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GlossaryItemDto"
+            }
+          }
+        }
+      },
+      "TranslateResponseDto": {
+        "required": [
+          "model",
+          "translation",
+          "elapsedMs"
+        ],
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "translation": {
+            "type": "string"
+          },
+          "elapsedMs": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "System"
+    },
+    {
+      "name": "Translate"
+    }
+  ]
+}
