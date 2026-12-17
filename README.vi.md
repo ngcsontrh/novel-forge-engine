@@ -179,4 +179,6 @@ Kiểm tra danh sách model đang khả dụng bất cứ lúc nào tại `GET h
 
 ## License
 
-Xem chi tiết trong file [LICENSE](LICENSE).
+Copyright (C) 2026 [Son Trinh](https://github.com/ngcsontrh). Phát hành theo giấy phép [GNU GPL v3 trở lên](LICENSE).
+
+Trọng số model ONNX (`HachimiMT`) được tải riêng và giữ nguyên giấy phép gốc **CC BY 4.0** (`ngocdang83/HachimiMT-60-QT`).

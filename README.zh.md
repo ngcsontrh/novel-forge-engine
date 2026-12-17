@@ -89,4 +89,6 @@ docker run -p 8080:8080 novelforge-engine
 
 ## 开源协议
 
-详情请参阅 [LICENSE](LICENSE)。
+Copyright (C) 2026 [Son Trinh](https://github.com/ngcsontrh)。基于 [GNU GPL v3 或更高版本](LICENSE) 许可发布。
+
+预训练 ONNX 模型权重（`HachimiMT`）需单独下载，仍遵循其原始 **CC BY 4.0** 许可证（`ngocdang83/HachimiMT-60-QT`）。

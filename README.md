@@ -179,4 +179,6 @@ Verify currently available models anytime via `GET http://localhost:8080/api/hea
 
 ## License
 
-See [LICENSE](LICENSE) for details.
+Copyright (C) 2026 [Son Trinh](https://github.com/ngcsontrh). Licensed under the [GNU GPL v3 or later](LICENSE).
+
+Pretrained ONNX model weights (`HachimiMT`) are downloaded separately and remain under their original **CC BY 4.0** license (`ngocdang83/HachimiMT-60-QT`).
