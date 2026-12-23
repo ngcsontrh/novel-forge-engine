@@ -7,6 +7,11 @@
   <ItemGroup>
     <!-- AI & ONNX Runtime -->
     <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+    <PackageVersion Include="Microsoft.ML.OnnxRuntime.Gpu" Version="1.32.0" />
+    <PackageVersion Include="Microsoft.ML.OnnxRuntime.Gpu.Linux" Version="1.32.0" />
+    <PackageVersion Include="Microsoft.ML.OnnxRuntime.Gpu.Windows" Version="1.32.0" />
+    <PackageVersion Include="Microsoft.ML.OnnxRuntime.EP.WebGpu" Version="0.6.0" />
+    <PackageVersion Include="Intel.ML.OnnxRuntime.EP.OpenVINO" Version="1.9.0" />
     <PackageVersion Include="Microsoft.ML.Tokenizers" Version="3.0.0" />
     <PackageVersion Include="OpenccNetLib" Version="1.8.0" />
     <PackageVersion Include="System.Numerics.Tensors" Version="11.0.0" />

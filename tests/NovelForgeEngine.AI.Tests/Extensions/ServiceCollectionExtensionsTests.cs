@@ -8,12 +8,20 @@ public sealed class ServiceCollectionExtensionsTests
     public void AddNovelForgeAI_RegistersCoreServicesAsSingletons()
     {
         var services = new ServiceCollection();
+        var epOptions = new ExecutionProviderOptions
+        {
+            Provider = ExecutionProviderKind.Cuda,
+            DeviceId = 1,
+            FallbackToCpu = true,
+        };
+
         services.AddNovelForgeAI(options =>
         {
             options.Models.Add(new ModelDefinition("hachimi60", "Hachimi 60", "/nonexistent"));
             options.DefaultModelId = "hachimi60";
             options.DefaultBatchSize = 8;
             options.DefaultNumBeams = 2;
+            options.ExecutionProvider = epOptions;
         });
 
         using var provider = services.BuildServiceProvider();
@@ -27,6 +35,7 @@ public sealed class ServiceCollectionExtensionsTests
         Assert.Same(svc1, svc2);
         Assert.Equal("hachimi60", svc1.DefaultModelId);
         Assert.True(svc1.HasModel("hachimi60"));
+        Assert.Equal(epOptions, mgr1.ExecutionProviderOptions);
     }
 
     [Fact]

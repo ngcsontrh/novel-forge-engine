@@ -8,9 +8,21 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <OnnxRuntimeBackend Condition="'$(OnnxRuntimeBackend)' == ''">cpu</OnnxRuntimeBackend>
+    <_NormalizedOnnxRuntimeBackend>$(OnnxRuntimeBackend.Trim().ToLowerInvariant())</_NormalizedOnnxRuntimeBackend>
+    <_NormalizedOnnxRuntimeBackend Condition="'$(_NormalizedOnnxRuntimeBackend)' == 'gpu'">all</_NormalizedOnnxRuntimeBackend>
+  </PropertyGroup>
+
   <!-- Allow standard xUnit underscore naming (Method_Scenario_Expected) in test projects -->
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
     <NoWarn>$(NoWarn);CA1707</NoWarn>
   </PropertyGroup>
+
+  <Target Name="ValidateOnnxRuntimeBackend" BeforeTargets="BeforeBuild">
+    <Error
+      Condition="'$(_NormalizedOnnxRuntimeBackend)' != 'cpu' and '$(_NormalizedOnnxRuntimeBackend)' != 'cuda' and '$(_NormalizedOnnxRuntimeBackend)' != 'webgpu' and '$(_NormalizedOnnxRuntimeBackend)' != 'openvino' and '$(_NormalizedOnnxRuntimeBackend)' != 'all'"
+      Text="Unsupported OnnxRuntimeBackend '$(OnnxRuntimeBackend)'. Supported values: cpu, cuda, webgpu, openvino, all (alias: gpu)." />
+  </Target>
 
 </Project>

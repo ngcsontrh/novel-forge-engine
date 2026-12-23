@@ -1,6 +1,6 @@
 # AGENTS.md — NovelForge Engine
 
-Companion sidecar engine for [`novel-forge`](https://github.com/ngcsontrh/novel-forge), built with **.NET 11 NativeAOT** and **ONNX Runtime CPU** (currently providing offline ZH → VI novel translation via `HachimiMT-60-QT`).
+Companion sidecar engine for [`novel-forge`](https://github.com/ngcsontrh/novel-forge), built with **.NET 11 NativeAOT** and **ONNX Runtime** (cross-platform CPU and GPU/accelerator execution providers: CUDA, TensorRT, WebGPU [Vulkan/D3D12/Metal], and OpenVINO; currently providing offline ZH → VI novel translation via `HachimiMT-60-QT`).
 
 ## Source of Truth
 - **Architecture & coding rules**: [.agents/rules/architecture-and-conventions.md](.agents/rules/architecture-and-conventions.md)

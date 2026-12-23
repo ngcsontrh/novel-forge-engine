@@ -1,9 +1,10 @@
 using System.Collections.Concurrent;
+using Microsoft.Extensions.Logging;
 
 namespace NovelForgeEngine.AI;
 
 /// <inheritdoc cref="ITranslatorManager" />
-internal sealed class TranslatorManager : ITranslatorManager
+internal sealed partial class TranslatorManager : ITranslatorManager
 {
     private static readonly string[] RequiredModelFiles =
     [
@@ -23,9 +24,18 @@ internal sealed class TranslatorManager : ITranslatorManager
     private readonly int _defaultBatchSize;
     private readonly int _defaultNumBeams;
     private readonly int _defaultMaxNewTokens;
+    private readonly ExecutionProviderOptions _executionProvider;
+    private readonly ILogger<TranslatorManager>? _logger;
 
     /// <inheritdoc />
     public string DefaultModelId { get; }
+
+    /// <inheritdoc />
+    public ExecutionProviderOptions ExecutionProviderOptions => _executionProvider;
+
+    /// <inheritdoc />
+    public IReadOnlyList<string> AvailableExecutionProviders =>
+        ExecutionProviderConfigurator.GetAvailableExecutionProviders();
 
     /// <summary>
     /// Initializes a new <see cref="TranslatorManager"/> with the configured model definitions and defaults.
@@ -36,7 +46,9 @@ internal sealed class TranslatorManager : ITranslatorManager
         int intraOpThreads = 0,
         int defaultBatchSize = 4,
         int defaultNumBeams = 4,
-        int defaultMaxNewTokens = 512)
+        int defaultMaxNewTokens = 512,
+        ExecutionProviderOptions? executionProvider = null,
+        ILogger<TranslatorManager>? logger = null)
     {
         _definitions = new Dictionary<string, ModelDefinition>(StringComparer.OrdinalIgnoreCase);
         foreach (var model in models)
@@ -53,6 +65,8 @@ internal sealed class TranslatorManager : ITranslatorManager
         _defaultBatchSize = defaultBatchSize;
         _defaultNumBeams = defaultNumBeams;
         _defaultMaxNewTokens = defaultMaxNewTokens;
+        _executionProvider = executionProvider ?? new ExecutionProviderOptions();
+        _logger = logger;
     }
 
     /// <inheritdoc />
@@ -77,7 +91,8 @@ internal sealed class TranslatorManager : ITranslatorManager
                 def.Name,
                 ResolveAvailableDirectory(def) is not null,
                 _loaded.ContainsKey(def.Id),
-                def.SupportedPairs ?? []))
+                def.SupportedPairs ?? [],
+                _loaded.TryGetValue(def.Id, out var loaded) ? loaded.ExecutionProvider : null))
             .ToList();
 
     /// <inheritdoc />
@@ -115,10 +130,19 @@ internal sealed class TranslatorManager : ITranslatorManager
                 MaxNewTokens = _defaultMaxNewTokens,
                 EnableT2S = true,
                 EnablePostProcessing = true,
+                ExecutionProvider = _executionProvider,
             };
 
-            var translator = new OnnxMarianTranslator(options);
+            var translator = new OnnxMarianTranslator(
+                options,
+                _logger is not null
+                    ? (provider, ex) => LogExecutionProviderFallback(_logger, def.Id, provider, ex.Message)
+                    : null);
+
             _loaded[def.Id] = translator;
+            if (_logger is not null)
+                LogModelLoaded(_logger, def.Id, translator.ExecutionProvider);
+
             return translator;
         }
     }
@@ -161,4 +185,14 @@ internal sealed class TranslatorManager : ITranslatorManager
             translator.Dispose();
         _loaded.Clear();
     }
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Model '{ModelId}' failed to initialize on execution provider '{Provider}'; trying next fallback. Reason: {Reason}")]
+    private static partial void LogExecutionProviderFallback(ILogger logger, string modelId, string provider, string reason);
+
+    [LoggerMessage(
+        Level = LogLevel.Information,
+        Message = "Loaded model '{ModelId}' using execution provider '{Provider}'.")]
+    private static partial void LogModelLoaded(ILogger logger, string modelId, string provider);
 }

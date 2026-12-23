@@ -16,6 +16,16 @@ public interface ITranslatorManager : IDisposable
     IReadOnlyList<string> LoadedModels { get; }
 
     /// <summary>
+    /// Gets the configured execution provider options used when loading models.
+    /// </summary>
+    ExecutionProviderOptions ExecutionProviderOptions { get; }
+
+    /// <summary>
+    /// Gets the execution providers discoverable in the current runtime environment.
+    /// </summary>
+    IReadOnlyList<string> AvailableExecutionProviders { get; }
+
+    /// <summary>
     /// Determines whether a model with the specified identifier is registered.
     /// </summary>
     /// <param name="modelId">The model identifier to check.</param>

@@ -27,7 +27,9 @@ internal sealed partial class ModelPreloadHostedService(
 
                 LogPreloadingModel(defaultId);
                 manager.Preload(defaultId);
-                LogModelPreloaded(defaultId);
+                string activeProvider = manager.GetModels()
+                    .FirstOrDefault(m => m.Id == defaultId)?.ExecutionProvider ?? "unknown";
+                LogModelPreloaded(defaultId, activeProvider);
             }
             catch (Exception ex)
             {
@@ -42,8 +44,8 @@ internal sealed partial class ModelPreloadHostedService(
     [LoggerMessage(Level = LogLevel.Information, Message = "Preloading default model '{ModelId}'...")]
     private partial void LogPreloadingModel(string modelId);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Default model '{ModelId}' preloaded and ready.")]
-    private partial void LogModelPreloaded(string modelId);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Default model '{ModelId}' preloaded and ready on '{Provider}'.")]
+    private partial void LogModelPreloaded(string modelId, string provider);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Failed to preload default translation model.")]
     private partial void LogPreloadFailed(Exception ex);

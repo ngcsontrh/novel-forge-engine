@@ -6,7 +6,7 @@ description: Core architecture, NativeAOT constraints, visibility, DI, and codin
 
 ## Project Overview
 `NovelForgeEngine` is a cross-platform **.NET 11 NativeAOT** companion engine (sidecar/microservice) for `novel-forge` (`https://github.com/ngcsontrh/novel-forge`).
-Currently it provides offline Chinese → Vietnamese novel translation powered by ONNX Runtime CPU (`HachimiMT-60-QT`).
+Currently it provides offline Chinese → Vietnamese novel translation powered by ONNX Runtime (`HachimiMT-60-QT`) with cross-platform CPU and GPU/accelerator execution providers (CUDA, TensorRT, WebGPU, OpenVINO).
 
 ## Solution Layout
 - `src/NovelForgeEngine.AI/` — Core AI & processing class library (`IsAotCompatible=true`).

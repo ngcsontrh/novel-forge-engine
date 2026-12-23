@@ -36,7 +36,8 @@ internal sealed class OnnxMarianTranslator : IDisposable
     /// Initializes a new translator instance and loads encoder/decoder ONNX sessions from disk.
     /// </summary>
     /// <param name="options">Model directory and decoding configuration options.</param>
-    public OnnxMarianTranslator(TranslationOptions options)
+    /// <param name="onProviderFallback">Optional callback invoked when a candidate execution provider fails and falls back.</param>
+    public OnnxMarianTranslator(TranslationOptions options, Action<string, Exception>? onProviderFallback = null)
     {
         _options = options;
         if (!Directory.Exists(options.ModelDirectory))
@@ -45,11 +46,9 @@ internal sealed class OnnxMarianTranslator : IDisposable
         _tokenizer = new MarianTokenizer(options.ModelDirectory);
         _opencc = options.EnableT2S ? new Opencc() : null;
 
-        ExecutionProvider = "CPUExecutionProvider";
-
-        _encoderSession = CreateSession(Path.Combine(options.ModelDirectory, "encoder_model.onnx"), options);
-        _decoderSession = CreateSession(Path.Combine(options.ModelDirectory, "decoder_model.onnx"), options);
-        _decoderWithPastSession = CreateSession(Path.Combine(options.ModelDirectory, "decoder_with_past_model.onnx"), options);
+        (_encoderSession, _decoderSession, _decoderWithPastSession, string activeProvider) =
+            CreateSessionsWithFallback(options, onProviderFallback);
+        ExecutionProvider = activeProvider;
 
         _decoderLayers = _decoderWithPastSession.InputMetadata.Keys
             .Count(static k => k.EndsWith(".decoder.key", StringComparison.Ordinal));
@@ -67,20 +66,67 @@ internal sealed class OnnxMarianTranslator : IDisposable
         }
     }
 
-    private static InferenceSession CreateSession(string modelPath, TranslationOptions options)
+    private static (
+        InferenceSession Encoder,
+        InferenceSession Decoder,
+        InferenceSession DecoderWithPast,
+        string ActiveProvider) CreateSessionsWithFallback(
+            TranslationOptions options,
+            Action<string, Exception>? onProviderFallback)
     {
-        using var sessionOptions = new SessionOptions
+        var candidates = ExecutionProviderConfigurator.GetCandidates(options.ExecutionProvider);
+        string encoderPath = Path.Combine(options.ModelDirectory, "encoder_model.onnx");
+        string decoderPath = Path.Combine(options.ModelDirectory, "decoder_model.onnx");
+        string decoderWithPastPath = Path.Combine(options.ModelDirectory, "decoder_with_past_model.onnx");
+
+        for (int i = 0; i < candidates.Count; i++)
         {
-            ExecutionMode = ExecutionMode.ORT_SEQUENTIAL,
-            GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL,
-            LogSeverityLevel = OrtLoggingLevel.ORT_LOGGING_LEVEL_ERROR,
-            InterOpNumThreads = 1,
-        };
+            var candidate = candidates[i];
+            string attemptedProviderName = ExecutionProviderParser.ToCanonicalName(candidate);
+            InferenceSession? encoder = null;
+            InferenceSession? decoder = null;
+            InferenceSession? decoderWithPast = null;
 
-        if (options.IntraOpNumThreads > 0)
-            sessionOptions.IntraOpNumThreads = options.IntraOpNumThreads;
+            try
+            {
+                using var sessionOptions = ExecutionProviderConfigurator.CreateSessionOptions(
+                    options,
+                    candidate,
+                    out attemptedProviderName);
 
-        return new InferenceSession(modelPath, sessionOptions);
+                encoder = new InferenceSession(encoderPath, sessionOptions);
+                decoder = new InferenceSession(decoderPath, sessionOptions);
+                decoderWithPast = new InferenceSession(decoderWithPastPath, sessionOptions);
+
+                return (encoder, decoder, decoderWithPast, attemptedProviderName);
+            }
+            catch (Exception ex) when (ex is OnnxRuntimeException
+                or DllNotFoundException
+                or EntryPointNotFoundException
+                or NotSupportedException
+                or PlatformNotSupportedException
+                or InvalidOperationException
+                or FileNotFoundException
+                or ArgumentOutOfRangeException)
+            {
+                encoder?.Dispose();
+                decoder?.Dispose();
+                decoderWithPast?.Dispose();
+
+                bool hasMoreCandidates = i < candidates.Count - 1;
+                if (hasMoreCandidates)
+                {
+                    onProviderFallback?.Invoke(attemptedProviderName, ex);
+                    continue;
+                }
+
+                throw new InvalidOperationException(
+                    $"Failed to initialize ONNX sessions with execution provider '{attemptedProviderName}': {ex.Message}",
+                    ex);
+            }
+        }
+
+        throw new InvalidOperationException("No execution provider candidates were configured.");
     }
 
     /// <summary>

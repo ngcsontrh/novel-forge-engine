@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 
 namespace NovelForgeEngine.AI;
 
@@ -35,7 +36,9 @@ public static class ServiceCollectionExtensions
                 intraOpThreads: opts.IntraOpThreads,
                 defaultBatchSize: opts.DefaultBatchSize,
                 defaultNumBeams: opts.DefaultNumBeams,
-                defaultMaxNewTokens: opts.DefaultMaxNewTokens);
+                defaultMaxNewTokens: opts.DefaultMaxNewTokens,
+                executionProvider: opts.ExecutionProvider,
+                logger: sp.GetService<ILogger<TranslatorManager>>());
         });
 
         services.TryAddSingleton<ITranslatorManager>(sp => sp.GetRequiredService<TranslatorManager>());

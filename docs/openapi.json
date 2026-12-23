@@ -2,7 +2,7 @@
   "openapi": "3.2.0",
   "info": {
     "title": "NovelForge Engine API",
-    "description": "Offline Chinese -> Vietnamese novel translation engine powered by ONNX Runtime (.NET NativeAOT).",
+    "description": "Offline Chinese -> Vietnamese novel translation engine powered by ONNX Runtime (cross-platform CPU and GPU acceleration via CUDA, TensorRT, WebGPU [Vulkan/D3D12/Metal], and OpenVINO) on .NET NativeAOT.",
     "version": "v1"
   },
   "servers": [
@@ -17,7 +17,7 @@
           "System"
         ],
         "summary": "Check service health and live model availability",
-        "description": "Returns service health status, configured default model/dtype, models currently loaded in memory, and the live list of models currently available on disk in the configured models directory.",
+        "description": "Returns service health status, configured default model/dtype, configured and discoverable ONNX Runtime execution providers, models currently loaded in memory, and the live list of models currently available on disk in the configured models directory.",
         "operationId": "GetHealth",
         "responses": {
           "200": {
@@ -39,7 +39,7 @@
           "System"
         ],
         "summary": "List available ONNX models",
-        "description": "Scans the configured models directory live on disk and returns only the model variants whose required ONNX and tokenizer files are present.",
+        "description": "Scans the configured models directory live on disk and returns only the model variants whose required ONNX and tokenizer files are present, along with their active execution provider when loaded.",
         "operationId": "GetModels",
         "responses": {
           "200": {
@@ -312,6 +312,9 @@
           "ok",
           "defaultModel",
           "defaultDtype",
+          "configuredExecutionProvider",
+          "gpuDeviceId",
+          "availableExecutionProviders",
           "inferenceLoadedModels",
           "models"
         ],
@@ -325,6 +328,23 @@
           },
           "defaultDtype": {
             "type": "string"
+          },
+          "configuredExecutionProvider": {
+            "type": "string"
+          },
+          "gpuDeviceId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "availableExecutionProviders": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "inferenceLoadedModels": {
             "type": "array",
@@ -386,6 +406,12 @@
             "items": {
               "$ref": "#/components/schemas/LanguagePairDto"
             }
+          },
+          "executionProvider": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

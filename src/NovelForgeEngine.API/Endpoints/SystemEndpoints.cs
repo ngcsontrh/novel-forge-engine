@@ -20,8 +20,8 @@ internal static class SystemEndpoints
             .WithName("GetHealth")
             .WithSummary("Check service health and live model availability")
             .WithDescription(
-                "Returns service health status, configured default model/dtype, models currently loaded in memory, " +
-                "and the live list of models currently available on disk in the configured models directory.")
+                "Returns service health status, configured default model/dtype, configured and discoverable ONNX Runtime execution providers, " +
+                "models currently loaded in memory, and the live list of models currently available on disk in the configured models directory.")
             .Produces<HealthResponse>(StatusCodes.Status200OK);
 
         group.MapGet("/models", (ISystemApiService service) => TypedResults.Ok(service.GetModels()))
@@ -29,7 +29,7 @@ internal static class SystemEndpoints
             .WithSummary("List available ONNX models")
             .WithDescription(
                 "Scans the configured models directory live on disk and returns only the model variants " +
-                "whose required ONNX and tokenizer files are present.")
+                "whose required ONNX and tokenizer files are present, along with their active execution provider when loaded.")
             .Produces<ModelsResponse>(StatusCodes.Status200OK);
 
         return group;

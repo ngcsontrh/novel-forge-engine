@@ -30,9 +30,11 @@ public sealed record ModelDefinition(
 /// <param name="Available"><c>true</c> if all required ONNX and tokenizer files exist on disk.</param>
 /// <param name="Loaded"><c>true</c> if the model's ONNX sessions are currently loaded in memory.</param>
 /// <param name="SupportedPairs">Language pairs supported by this model.</param>
+/// <param name="ExecutionProvider">Active ONNX Runtime execution provider name when loaded, or <c>null</c> otherwise.</param>
 public sealed record ModelStatus(
     string Id,
     string Name,
     bool Available,
     bool Loaded,
-    IReadOnlyList<LanguagePair> SupportedPairs);
+    IReadOnlyList<LanguagePair> SupportedPairs,
+    string? ExecutionProvider = null);

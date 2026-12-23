@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <IsAotCompatible>true</IsAotCompatible>
+    <_UseLinuxCudaPackage Condition="($([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('linux', System.StringComparison.OrdinalIgnoreCase))) or ('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Linux')))">true</_UseLinuxCudaPackage>
+    <_UseWindowsCudaPackage Condition="($([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win', System.StringComparison.OrdinalIgnoreCase))) or ('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows')))">true</_UseWindowsCudaPackage>
   </PropertyGroup>
 
   <ItemGroup>
@@ -9,7 +11,16 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.ML.OnnxRuntime" />
+    <!-- Core ONNX Runtime backend (exactly one per build) -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Condition="'$(_NormalizedOnnxRuntimeBackend)' == 'cpu' or '$(_NormalizedOnnxRuntimeBackend)' == 'webgpu' or '$(_NormalizedOnnxRuntimeBackend)' == 'openvino'" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.Gpu.Linux" Condition="('$(_NormalizedOnnxRuntimeBackend)' == 'cuda' or '$(_NormalizedOnnxRuntimeBackend)' == 'all') and '$(_UseLinuxCudaPackage)' == 'true'" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.Gpu.Windows" Condition="('$(_NormalizedOnnxRuntimeBackend)' == 'cuda' or '$(_NormalizedOnnxRuntimeBackend)' == 'all') and '$(_UseWindowsCudaPackage)' == 'true' and '$(_UseLinuxCudaPackage)' != 'true'" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.Gpu" Condition="('$(_NormalizedOnnxRuntimeBackend)' == 'cuda' or '$(_NormalizedOnnxRuntimeBackend)' == 'all') and '$(_UseLinuxCudaPackage)' != 'true' and '$(_UseWindowsCudaPackage)' != 'true'" />
+
+    <!-- Optional plugin EP packages -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.EP.WebGpu" Condition="'$(_NormalizedOnnxRuntimeBackend)' == 'webgpu' or '$(_NormalizedOnnxRuntimeBackend)' == 'all'" />
+    <PackageReference Include="Intel.ML.OnnxRuntime.EP.OpenVINO" Condition="'$(_NormalizedOnnxRuntimeBackend)' == 'openvino' or '$(_NormalizedOnnxRuntimeBackend)' == 'all'" />
+
     <PackageReference Include="Microsoft.ML.Tokenizers" />
     <PackageReference Include="OpenccNetLib" />
     <PackageReference Include="System.Numerics.Tensors" />

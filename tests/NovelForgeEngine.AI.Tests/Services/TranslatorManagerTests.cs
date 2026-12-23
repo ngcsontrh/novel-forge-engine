@@ -128,6 +128,28 @@ public sealed class TranslatorManagerTests
         Assert.Equal("zh", pair.Source);
         Assert.Equal("vi", pair.Target);
         Assert.Empty(generic.SupportedPairs);
+        Assert.Null(hachimi.ExecutionProvider);
+    }
+
+    [Fact]
+    public void ExecutionProviderOptions_UsesDefaultOrCustomAndReportsCpuAvailability()
+    {
+        var customEp = new ExecutionProviderOptions
+        {
+            Provider = ExecutionProviderKind.WebGpu,
+            DeviceId = 1,
+            FallbackToCpu = false,
+        };
+
+        using var defaultMgr = new TranslatorManager([new ModelDefinition("m1", "Model 1", "/nonexistent")]);
+        using var customMgr = new TranslatorManager(
+            [new ModelDefinition("m1", "Model 1", "/nonexistent")],
+            executionProvider: customEp);
+
+        Assert.Equal(ExecutionProviderKind.Auto, defaultMgr.ExecutionProviderOptions.Provider);
+        Assert.True(defaultMgr.ExecutionProviderOptions.FallbackToCpu);
+        Assert.Equal(customEp, customMgr.ExecutionProviderOptions);
+        Assert.Contains(ExecutionProviderConfigurator.CpuProviderName, customMgr.AvailableExecutionProviders);
     }
 
     private static void CreateRequiredModelStubs(string directory)

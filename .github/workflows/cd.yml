@@ -16,6 +16,22 @@ jobs:
     permissions:
       contents: read
       packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - backend: cpu
+            suffix: ''
+            latest_tag: latest
+          - backend: cuda
+            suffix: '-cuda'
+            latest_tag: cuda
+          - backend: webgpu
+            suffix: '-webgpu'
+            latest_tag: webgpu
+          - backend: openvino
+            suffix: '-openvino'
+            latest_tag: openvino
 
     steps:
       - name: Checkout repository
@@ -37,19 +53,21 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}-api
           tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=semver,pattern={{major}}
-            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') || github.event_name == 'workflow_dispatch' }}
+            type=semver,pattern={{version}},suffix=${{ matrix.suffix }}
+            type=semver,pattern={{major}}.{{minor}},suffix=${{ matrix.suffix }}
+            type=semver,pattern={{major}},suffix=${{ matrix.suffix }}
+            type=raw,value=${{ matrix.latest_tag }},enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') || github.event_name == 'workflow_dispatch' }}
 
-      - name: Build and push Docker image
+      - name: Build and push Docker image (${{ matrix.backend }})
         uses: docker/build-push-action@v7
         with:
           context: .
           file: src/NovelForgeEngine.API/Dockerfile
           platforms: linux/amd64
           push: true
+          build-args: |
+            ORT_BACKEND=${{ matrix.backend }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.backend }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.backend }}
