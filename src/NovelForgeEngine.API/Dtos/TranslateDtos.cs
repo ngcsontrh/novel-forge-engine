@@ -35,7 +35,7 @@ internal sealed record TranslateResponseDto(
 /// <summary>
 /// Request payload for translating multiple chapters together via <c>POST /api/translate/batch</c>.
 /// </summary>
-/// <param name="Chapters">Ordered list of chapters to translate (up to 200 per request).</param>
+/// <param name="Chapters">Ordered list of chapters to translate (up to 10 per request).</param>
 /// <param name="Model">Optional target model identifier.</param>
 /// <param name="Dtype">Optional ONNX precision (<c>fp32</c> or <c>int8</c>).</param>
 /// <param name="Glossary">Optional glossary entries applied across all chapters.</param>

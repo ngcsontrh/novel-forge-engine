@@ -11,7 +11,7 @@ internal sealed class TranslateApiService(
     ModelSelectionOptions selectionOptions) : ITranslateApiService
 {
     private const int MaxTextBytes = 20 * 1024 * 1024;
-    private const int MaxBatchChapters = 200;
+    private const int MaxBatchChapters = 10;
 
     /// <inheritdoc />
     public async Task<Results<Ok<TranslateResponseDto>, UnprocessableEntity<ApiError>, StatusCodeHttpResult>> TranslateAsync(

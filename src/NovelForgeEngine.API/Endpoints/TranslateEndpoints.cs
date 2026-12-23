@@ -33,7 +33,7 @@ internal static class TranslateEndpoints
             .WithName("TranslateBatch")
             .WithSummary("Batch-translate multiple chapters (Chinese -> Vietnamese)")
             .WithDescription(
-                "Translates up to 200 chapters (optional titles and bodies) in a single request, pooling chunks " +
+                "Translates up to 10 chapters (optional titles and bodies) in a single request, pooling chunks " +
                 "across chapters for optimal CPU throughput. Decoding hyperparameters are managed internally.")
             .Produces<BatchTranslateResponseDto>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status413PayloadTooLarge)
