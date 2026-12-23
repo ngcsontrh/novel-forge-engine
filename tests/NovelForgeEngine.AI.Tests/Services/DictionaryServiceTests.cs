@@ -1,0 +1,85 @@
+using System.Text;
+
+namespace NovelForgeEngine.AI.Tests.Services;
+
+public sealed class DictionaryServiceTests : IDisposable
+{
+    private readonly string _tempDir = Path.Combine(
+        Path.GetTempPath(),
+        $"novelforge-dict-tests-{Guid.NewGuid():N}");
+
+    [Fact]
+    public void GetStatus_ReturnsUnavailableWhenDirectoryMissing()
+    {
+        var service = new DictionaryService([Path.Combine(_tempDir, "does-not-exist")]);
+
+        var status = service.GetStatus();
+
+        Assert.False(status.Available);
+        Assert.Equal(0, status.EntryCount);
+        Assert.Empty(status.Files);
+        Assert.Empty(service.ExtractMatches("杨继勇"));
+    }
+
+    [Fact]
+    public void ExtractMatches_LoadsNamesTxtFilesOnly_AndReloadsOnChange()
+    {
+        Directory.CreateDirectory(_tempDir);
+        string namesFile = Path.Combine(_tempDir, "names.txt");
+        File.WriteAllText(namesFile, "杨继勇=Dương Kế Dũng\n花如玉=Hoa Như Ngọc\n", Encoding.UTF8);
+
+        // Non-names dictionary file should be ignored
+        string otherFile = Path.Combine(_tempDir, "other.txt");
+        File.WriteAllText(otherFile, "沈守行=Thẩm Thủ Hành\n", Encoding.UTF8);
+
+        var service = new DictionaryService([_tempDir]);
+
+        var initialStatus = service.GetStatus();
+        Assert.True(initialStatus.Available);
+        Assert.Equal(2, initialStatus.EntryCount);
+        Assert.Equal(["names.txt"], initialStatus.Files);
+
+        var initialMatches = service.ExtractMatches("杨继勇与陆铭和沈守行同行。");
+        Assert.Equal([new GlossaryEntry("杨继勇", "Dương Kế Dũng")], initialMatches);
+
+        // Add a second names* file and verify automatic reload
+        string extraFile = Path.Combine(_tempDir, "names_extra.txt");
+        File.WriteAllText(extraFile, "陆铭=Lục Minh\n", Encoding.UTF8);
+
+        var updatedStatus = service.GetStatus();
+        Assert.True(updatedStatus.Available);
+        Assert.Equal(3, updatedStatus.EntryCount);
+        Assert.Equal(["names.txt", "names_extra.txt"], updatedStatus.Files);
+
+        var updatedMatches = service.ExtractMatches("杨继勇与陆铭和沈守行同行。");
+        Assert.Equal(
+        [
+            new GlossaryEntry("杨继勇", "Dương Kế Dũng"),
+            new GlossaryEntry("陆铭", "Lục Minh"),
+        ], updatedMatches);
+    }
+
+    [Fact]
+    public void ExtractMatches_NormalizesTraditionalAndSimplifiedChinese()
+    {
+        Directory.CreateDirectory(_tempDir);
+        string namesFile = Path.Combine(_tempDir, "names.txt");
+        File.WriteAllText(namesFile, "杨继勇=Dương Kế Dũng\n陸銘=Lục Minh\n", Encoding.UTF8);
+
+        var service = new DictionaryService([_tempDir]);
+
+        var matches = service.ExtractMatches("楊繼勇看向陆铭。");
+        Assert.Equal(
+        [
+            new GlossaryEntry("杨继勇", "Dương Kế Dũng"),
+            new GlossaryEntry("陆铭", "Lục Minh"),
+        ], matches);
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (Directory.Exists(_tempDir))
+            Directory.Delete(_tempDir, recursive: true);
+    }
+}

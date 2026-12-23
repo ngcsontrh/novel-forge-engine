@@ -16,4 +16,10 @@ namespace NovelForgeEngine.API.Dtos;
 [JsonSerializable(typeof(TranslateResponseDto))]
 [JsonSerializable(typeof(BatchTranslateRequestDto))]
 [JsonSerializable(typeof(BatchTranslateResponseDto))]
+// Dictionary
+[JsonSerializable(typeof(DictionaryStatusResponseDto))]
+[JsonSerializable(typeof(ExtractDictionaryRequestDto))]
+[JsonSerializable(typeof(ExtractDictionaryResponseDto))]
+[JsonSerializable(typeof(BatchExtractDictionaryRequestDto))]
+[JsonSerializable(typeof(BatchExtractDictionaryResponseDto))]
 internal sealed partial class AppJsonSerializerContext : JsonSerializerContext;

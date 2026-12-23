@@ -23,6 +23,7 @@ internal static class WebApplicationExtensions
 
         app.MapSystemEndpoints();
         app.MapTranslateEndpoints();
+        app.MapDictionaryEndpoints();
 
         return app;
     }

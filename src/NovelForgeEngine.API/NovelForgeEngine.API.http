@@ -37,3 +37,32 @@ Content-Type: application/json
     }
   ]
 }
+
+### Check dictionary status
+GET {{HostAddress}}/api/dictionary
+Accept: application/json
+
+### Extract proper-noun dictionary entries from a chapter
+POST {{HostAddress}}/api/dictionary/extract
+Content-Type: application/json
+
+{
+  "text": "杨继勇看着面前的陆铭与沈守行，冷笑一声。一旁的上官旭和大虎神色凝重。"
+}
+
+### Batch extract proper-noun dictionary entries
+POST {{HostAddress}}/api/dictionary/extract/batch
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "id": "ch-1",
+      "text": "杨继勇看着面前的陆铭，冷笑一声。"
+    },
+    {
+      "id": "ch-2",
+      "text": "上官旭与大虎赶到，陸銘微微点头。"
+    }
+  ]
+}

@@ -50,6 +50,12 @@ public static class ServiceCollectionExtensions
             return new TranslationService(manager, opts.MaxConcurrentInferences);
         });
 
+        services.TryAddSingleton<IDictionaryService>(sp =>
+        {
+            var opts = sp.GetRequiredService<NovelForgeAIServiceOptions>();
+            return new DictionaryService(opts.DictionaryDirectories, sp.GetService<ILogger<DictionaryService>>());
+        });
+
         return services;
     }
 }

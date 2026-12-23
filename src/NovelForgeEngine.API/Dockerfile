@@ -99,8 +99,9 @@ WORKDIR /app
 EXPOSE 8080
 ENV ASPNETCORE_URLS=http://+:8080 \
     NOVELFORGE_MODELS_ROOT=/app/models \
+    NOVELFORGE_DICTIONARY_ROOT=/app/dictionary \
     NOVELFORGE_MODEL=hachimi60 \
     NOVELFORGE_DTYPE=fp32
-VOLUME ["/app/models"]
+VOLUME ["/app/models", "/app/dictionary"]
 COPY --from=build /app/publish .
 ENTRYPOINT ["./NovelForgeEngine.API"]

@@ -106,4 +106,9 @@ public sealed class NovelForgeAIServiceOptions
     /// Execution provider and hardware accelerator configuration.
     /// </summary>
     public ExecutionProviderOptions ExecutionProvider { get; set; } = new();
+
+    /// <summary>
+    /// Candidate directories searched in order for external <c>names*.txt</c> proper-noun dictionary files.
+    /// </summary>
+    public List<string> DictionaryDirectories { get; } = [];
 }

@@ -58,11 +58,15 @@ internal static class ServiceCollectionExtensions
         var (_, _, defaultKey) = selectionOptions.Resolve(defaultModel, defaultDtype);
         var modelDefinitions = BuildModelDefinitions(configuration, defaultKey);
         var executionProviderOptions = BuildExecutionProviderOptions(configuration);
+        var dictionaryRoots = ResolveDictionaryRoots(configuration);
 
         services.AddNovelForgeAI(options =>
         {
             foreach (var def in modelDefinitions)
                 options.Models.Add(def);
+
+            foreach (var root in dictionaryRoots)
+                options.DictionaryDirectories.Add(root);
 
             options.DefaultModelId = defaultKey;
             options.IntraOpThreads = int.TryParse(configuration["Translation:IntraOpThreads"], NumberStyles.Integer, CultureInfo.InvariantCulture, out var t) ? t : 0;
@@ -75,6 +79,7 @@ internal static class ServiceCollectionExtensions
 
         services.AddSingleton<ISystemApiService, SystemApiService>();
         services.AddSingleton<ITranslateApiService, TranslateApiService>();
+        services.AddSingleton<IDictionaryApiService, DictionaryApiService>();
 
         if (bool.TryParse(configuration["Translation:PreloadDefaultModel"], out var preload) && preload)
         {
@@ -186,6 +191,20 @@ internal static class ServiceCollectionExtensions
 
     private static List<string> ResolveModelsRoots(IConfiguration config)
     {
+        string? configuredRoot = Environment.GetEnvironmentVariable("NOVELFORGE_MODELS_ROOT")
+            ?? config["Translation:ModelsRoot"];
+        return ResolveCandidateRoots(configuredRoot, "models");
+    }
+
+    private static List<string> ResolveDictionaryRoots(IConfiguration config)
+    {
+        string? configuredRoot = Environment.GetEnvironmentVariable("NOVELFORGE_DICTIONARY_ROOT")
+            ?? config["Dictionary:Directory"];
+        return ResolveCandidateRoots(configuredRoot, "dictionary");
+    }
+
+    private static List<string> ResolveCandidateRoots(string? configuredRoot, string folderName)
+    {
         var roots = new List<string>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -196,19 +215,17 @@ internal static class ServiceCollectionExtensions
                 roots.Add(full);
         }
 
-        string? configuredRoot = Environment.GetEnvironmentVariable("NOVELFORGE_MODELS_ROOT")
-            ?? config["Translation:ModelsRoot"];
         if (!string.IsNullOrWhiteSpace(configuredRoot))
         {
             AddRoot(configuredRoot);
             return roots;
         }
 
-        AddRoot(Path.Combine(Directory.GetCurrentDirectory(), "models"));
-        AddRoot(Path.Combine(AppContext.BaseDirectory, "models"));
-        AddRoot(Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "models"));
-        AddRoot(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "models"));
-        AddRoot("/app/models");
+        AddRoot(Path.Combine(Directory.GetCurrentDirectory(), folderName));
+        AddRoot(Path.Combine(AppContext.BaseDirectory, folderName));
+        AddRoot(Path.Combine(Directory.GetCurrentDirectory(), "..", "..", folderName));
+        AddRoot(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", folderName));
+        AddRoot($"/app/{folderName}");
         return roots;
     }
 }
