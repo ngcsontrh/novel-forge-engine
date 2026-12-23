@@ -4,172 +4,109 @@
   <strong>English</strong> | <a href="README.vi.md">Tiếng Việt</a> | <a href="README.zh.md">简体中文</a>
 </p>
 
-An extension engine (sidecar / microservice) providing local AI capabilities for **[novel-forge](https://github.com/ngcsontrh/novel-forge)**.
+An offline AI translation companion for **[novel-forge](https://github.com/ngcsontrh/novel-forge)**.  
+It translates **Chinese web novels into Vietnamese** right on your own computer — no API keys, no monthly fees, and no internet needed after downloading a model.
 
-Currently, this engine delivers **offline Chinese → Vietnamese novel translation** powered by **ONNX Runtime (.NET NativeAOT)**, optimized for CPU throughput, GPU/hardware acceleration, low memory footprint, and cross-platform Docker deployment (Windows / Linux / macOS).
+---
 
-## Key Features
+## What It Does
 
-- **Local AI Translation (Cross-Platform CPU & GPU)**: Runs offline with Beam Search (`num_beams = 4`) or Greedy decoding (`num_beams = 1`) on CPU or hardware accelerators via official cross-platform ONNX Runtime packages (`cuda`, `tensorrt`, `webgpu` [Vulkan / D3D12 / Metal, alias `amd`], `openvino`, and `auto` with safe CPU fallback).
-- **Smart Preprocessing & Chunking**:
-  - Automatic Traditional → Simplified Chinese conversion (`OpenCC t2s`).
-  - Token/character/line-budget chunking that preserves chapter headings and paragraph structure.
-  - Custom term / proper-noun replacement via `glossary`.
-- **Novel Dialogue Post-Processing**:
-  - Normalizes nested dialogue quotes (`“... ‘...’ ...”`), converting straight, fullwidth, and CJK corner quotes (`"`, `＂`, `「`, `『`).
-  - Balances missing opening/closing quotes, removes stray spaces after opening quotes, and capitalizes dialogue starts.
-- **Multi-Chapter Batch Translation**: Pools chunks across multiple chapters into full inference batches for maximum throughput.
-- **NativeAOT & Docker-Ready**: Compiles to a lightweight native binary with fast startup and no .NET Runtime needed in production containers.
+- **100% offline & private**: Your chapters stay on your machine.
+- **Handles both Traditional & Simplified Chinese**: No need to convert text first.
+- **Cleaner novel dialogue**: Automatically fixes quotation marks and preserves chapter headings and paragraph breaks.
+- **Custom glossary support**: Keep character names, sects, and cultivation terms consistent.
+- **Fast batch translation**: Translate many chapters at once.
+- **Runs on almost any PC**: Works on CPU out of the box, with optional GPU acceleration (NVIDIA, AMD, Intel, Apple).
 
-## Model & Credits
+---
 
-Powered by **[ngocdang83/HachimiMT-60-QT](https://huggingface.co/ngocdang83/HachimiMT-60-QT)** (exported to ONNX FP32).
+## Quick Start (3 Steps)
 
-> Special thanks to **[ngocdang83](https://huggingface.co/ngocdang83)** for training and openly sharing `HachimiMT-60-QT` with the novel translation community!
+### Step 1: Download a Translation Model
 
-## ONNX Model Setup & Folder Convention
+This repository does **not** include the model files to keep the download small. You only need to download **one** model into a `models/` folder.
 
-> **Note:** This repository **does not bundle ONNX model weights**. You do **not** need to download every model — only download the variant(s) you want into `models/`:
+**On Windows (easiest):**
+- Double-click [`scripts/download-model.bat`](scripts/download-model.bat) and follow the on-screen menu.
 
+**Or with PowerShell:**
 ```powershell
-# Interactive launcher (Windows — double-click or run in PowerShell)
-.\scripts\download-model.bat
-
-# Or download directly via PowerShell (no Python required)
 .\scripts\download-model.ps1 -Model hachimi60 -Dtype fp32
 ```
 
-### Expected Folder Structure
+**Which model should I pick?**
+
+| Choice | Best For |
+| :--- | :--- |
+| **`hachimi60`** *(recommended)* | Best translation quality. |
+| **`hachimi40`** | Lighter and slightly faster on older PCs. |
+| **`fp32`** *(recommended)* | Best quality and GPU compatibility. |
+| **`int8`** | Smaller download and lower RAM usage (good for CPU-only PCs). |
+
+Your folder should look like this:
 
 ```text
 models/
-├── HachimiMT-60-QT-ONNX/
-│   ├── int8/   (encoder_model.onnx, decoder_model.onnx, decoder_with_past_model.onnx, config.json, vocab.json, source.spm, target.spm)
-│   └── fp32/
-└── HachimiMT-40-QT-ONNX/
-    ├── int8/
+└── HachimiMT-60-QT-ONNX/
     └── fp32/
+        ├── encoder_model.onnx
+        ├── decoder_model.onnx
+        ├── decoder_with_past_model.onnx
+        ├── config.json
+        ├── vocab.json
+        ├── source.spm
+        └── target.spm
 ```
 
-### External Configuration (Environment Variables)
+---
 
-| Variable | Default | Description |
+### Step 2: Run the Engine
+
+Pick the image that matches your hardware:
+
+| Your Computer | Image Tag | Notes |
 | :--- | :--- | :--- |
-| `NOVELFORGE_MODELS_ROOT` | `./models` (`/app/models` in Docker) | Root folder containing the `<Model>-ONNX/<dtype>/` subdirectories. |
-| `NOVELFORGE_MODEL` | `hachimi60` | Default model preset (`hachimi60` or `hachimi40`). |
-| `NOVELFORGE_DTYPE` | `fp32` | Default ONNX precision (`fp32` or `int8`). |
-| `NOVELFORGE_MODEL_DIR` | *(unset)* | Optional explicit directory override for the default model. |
-| `NOVELFORGE_EXECUTION_PROVIDER` | `auto` | Execution provider (`auto`/`gpu`, `cpu`, `cuda`/`nvidia`, `tensorrt`/`trt`, `webgpu`/`wgpu`/`vulkan`/`amd`, `openvino`/`ov`/`intel`). Alias: `NOVELFORGE_DEVICE`. |
-| `NOVELFORGE_GPU_DEVICE_ID` | `0` | Zero-based GPU/accelerator device index. |
-| `NOVELFORGE_GPU_DEVICE_TYPE` | *(unset)* | Optional target device type (e.g. OpenVINO `GPU`, `GPU.0`, `NPU`, `CPU`, `AUTO`). |
-| `NOVELFORGE_GPU_MEMORY_LIMIT_MB` | *(unset)* | Optional GPU arena memory cap in MB (`cuda`). |
-| `NOVELFORGE_FALLBACK_TO_CPU` | `true` | Automatically fall back to `CPUExecutionProvider` if the requested accelerator fails to initialize. |
-| `NOVELFORGE_EP_OPTIONS` | *(unset)* | Optional raw `key=value;key2=value2` options forwarded to the execution provider. |
+| Any PC (CPU only) | `:latest` | Easiest option, works everywhere. |
+| NVIDIA GPU | `:cuda` | Fastest on NVIDIA graphics cards. |
+| AMD / Intel / Apple GPU | `:webgpu` | Hardware acceleration via Vulkan / D3D12 / Metal. |
+| Intel CPU / GPU / NPU | `:openvino` | Optimized for Intel hardware. |
 
-### GPU & Hardware Acceleration Support Matrix
+#### Option A: Docker (Recommended)
 
-> **Tip:** On GPU execution providers, `NOVELFORGE_DTYPE=fp32` is recommended over `int8` for maximum compatibility and throughput.
-
-| Hardware / OS | `OnnxRuntimeBackend` | `NOVELFORGE_EXECUTION_PROVIDER` | Docker Image Tag | Official NuGet Package |
-| :--- | :--- | :--- | :--- | :--- |
-| CPU (All OS) | `cpu` *(default)* | `cpu` | `:latest` | `Microsoft.ML.OnnxRuntime` (`1.32.0`) |
-| NVIDIA (Linux / Windows) | `cuda` | `cuda` or `tensorrt` | `:cuda` | `Microsoft.ML.OnnxRuntime.Gpu.*` (`1.32.0`) |
-| AMD / Intel / NVIDIA / Apple (Vulkan / D3D12 / Metal) | `webgpu` | `webgpu` *(alias: `amd`)* | `:webgpu` | `Microsoft.ML.OnnxRuntime.EP.WebGpu` (`0.6.0`) |
-| Intel CPU / GPU / NPU (Linux / Windows) | `openvino` | `openvino` | `:openvino` | `Intel.ML.OnnxRuntime.EP.OpenVINO` (`1.9.0`) |
-| Combined CUDA + WebGPU + OpenVINO (Linux / Windows) | `all` *(alias: `gpu`)* | `auto` | *(build arg `ORT_BACKEND=all`)* | Bundles all 3 above; auto-selects best available. |
-
-- `GET /api/health` and `GET /api/models` inspect the `models/` folder **live on every request** and only list models currently present on disk (0 models → `[]`, 1 model → `[1 model]`). `GET /api/health` also reports `configuredExecutionProvider`, `gpuDeviceId`, and `availableExecutionProviders`, and loaded models report their active `executionProvider`.
-- Every `/api/translate*` request passes through **`ModelAvailabilityMiddleware`**, which accepts `model` and `dtype` (via JSON body or query string, falling back to `NOVELFORGE_MODEL` / `NOVELFORGE_DTYPE`) and returns `503 Service Unavailable` with a JSON error if the requested model files are missing on disk.
-
-## Solution Structure
-
-- **`src/NovelForgeEngine.AI`**: Core AI class library (ONNX inference, execution provider configuration & fallback, MarianMT SentencePiece tokenizer, text chunker, quote post-processor, DI extensions).
-- **`src/NovelForgeEngine.API`**: NativeAOT Minimal API exposing HTTP endpoints for `novel-forge`.
-- **`tests/NovelForgeEngine.AI.Tests`**: xUnit v3 unit & integration test suite.
-
-## API Endpoints
-
-OpenAPI v1 specification is available at [docs/openapi.json](docs/openapi.json) (and live at `/openapi/v1.json` in `Development`).
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/health` | Service health check, configured/available execution providers, currently loaded models, and live disk availability (`models[].available`). |
-| `GET` | `/api/models` | List configured models with `available`, `loaded`, and active `executionProvider` status. |
-| `POST` | `/api/translate` | Translate a single text payload (`text`, optional `model`, `dtype`, `glossary`). |
-| `POST` | `/api/translate/batch` | Batch-translate multiple chapters at once (up to 200 chapters per request; optional `model`, `dtype`, `glossary`). |
-
-### Batch Translation Example
-
-```http
-POST http://localhost:5166/api/translate/batch
-Content-Type: application/json
-
-{
-  "model": "hachimi60",
-  "chapters": [
-    {
-      "id": "ch-1",
-      "title": "第一章 初入仙途",
-      "text": "夜色深沉，山林间寒风呼啸。\n林尘轻声道：“从今日起，便是我逆天改命之时！”"
-    },
-    {
-      "id": "ch-2",
-      "title": "第二章 剑鸣九霄",
-      "text": "“狂妄小儿，受死！”厉无涯挥刀斩下，血光漫天。"
-    }
-  ]
-}
-```
-
-## Running the Project
-
-### Local (.NET 11 SDK)
-
-```powershell
-# Default CPU backend
-dotnet run --project src/NovelForgeEngine.API/NovelForgeEngine.API.csproj
-
-# Run with a GPU backend (cpu | cuda | webgpu | openvino | all)
-dotnet run --project src/NovelForgeEngine.API/NovelForgeEngine.API.csproj -p:OnnxRuntimeBackend=cuda
-dotnet run --project src/NovelForgeEngine.API/NovelForgeEngine.API.csproj -p:OnnxRuntimeBackend=webgpu
-dotnet run --project src/NovelForgeEngine.API/NovelForgeEngine.API.csproj -p:OnnxRuntimeBackend=openvino
-dotnet run --project src/NovelForgeEngine.API/NovelForgeEngine.API.csproj -p:OnnxRuntimeBackend=all
-```
-
-The API listens on `http://localhost:5166` by default (sample requests are available in `src/NovelForgeEngine.API/NovelForgeEngine.API.http`).
-
-### Docker (Mount External Models Folder)
-
-Pull the prebuilt image from GitHub Container Registry (`ghcr.io/ngcsontrh/novel-forge-engine-api:latest`) and mount your local `models/` directory into `/app/models`:
+Run the command for your hardware from the folder containing `models/`:
 
 ```bash
-# CPU (default)
-docker pull ghcr.io/ngcsontrh/novel-forge-engine-api:latest
-
-docker run -p 8080:8080 \
+# Any PC (CPU)
+docker run -d --name novelforge-engine -p 8080:8080 \
   -e NOVELFORGE_MODEL=hachimi60 \
   -e NOVELFORGE_DTYPE=fp32 \
   -v ./models:/app/models:ro \
   ghcr.io/ngcsontrh/novel-forge-engine-api:latest
+```
 
+<details>
+<summary><strong>GPU commands (NVIDIA / AMD / Intel)</strong></summary>
+
+```bash
 # NVIDIA GPU (CUDA)
-docker run -p 8080:8080 --gpus all \
+docker run -d --name novelforge-engine -p 8080:8080 --gpus all \
   -e NOVELFORGE_EXECUTION_PROVIDER=cuda \
   -e NOVELFORGE_MODEL=hachimi60 \
   -e NOVELFORGE_DTYPE=fp32 \
   -v ./models:/app/models:ro \
   ghcr.io/ngcsontrh/novel-forge-engine-api:cuda
 
-# AMD / Intel / NVIDIA GPU via WebGPU (Vulkan)
-docker run -p 8080:8080 --device=/dev/dri --group-add video --group-add render \
+# AMD / Intel / NVIDIA GPU (WebGPU / Vulkan)
+docker run -d --name novelforge-engine -p 8080:8080 \
+  --device=/dev/dri --group-add video --group-add render \
   -e NOVELFORGE_EXECUTION_PROVIDER=webgpu \
   -e NOVELFORGE_MODEL=hachimi60 \
   -e NOVELFORGE_DTYPE=fp32 \
   -v ./models:/app/models:ro \
   ghcr.io/ngcsontrh/novel-forge-engine-api:webgpu
 
-# Intel CPU / GPU / NPU via OpenVINO
-docker run -p 8080:8080 --device=/dev/dri \
+# Intel CPU / GPU / NPU (OpenVINO)
+docker run -d --name novelforge-engine -p 8080:8080 --device=/dev/dri \
   -e NOVELFORGE_EXECUTION_PROVIDER=openvino \
   -e NOVELFORGE_GPU_DEVICE_TYPE=AUTO \
   -e NOVELFORGE_MODEL=hachimi60 \
@@ -178,7 +115,10 @@ docker run -p 8080:8080 --device=/dev/dri \
   ghcr.io/ngcsontrh/novel-forge-engine-api:openvino
 ```
 
-Or drop this snippet into your own `docker-compose.yml`:
+</details>
+
+<details>
+<summary><strong>Using docker-compose.yml</strong></summary>
 
 ```yaml
 services:
@@ -187,34 +127,20 @@ services:
     ports:
       - "8080:8080"
     environment:
-      NOVELFORGE_MODELS_ROOT: /app/models
       NOVELFORGE_MODEL: hachimi60
       NOVELFORGE_DTYPE: fp32
-      NOVELFORGE_EXECUTION_PROVIDER: auto
     volumes:
       - ./models:/app/models:ro
     restart: unless-stopped
 ```
 
-To build the image locally from source instead:
+</details>
 
-```bash
-docker build -f src/NovelForgeEngine.API/Dockerfile -t novelforge-engine .
-docker build -f src/NovelForgeEngine.API/Dockerfile --build-arg ORT_BACKEND=cuda -t novelforge-engine:cuda .
-docker build -f src/NovelForgeEngine.API/Dockerfile --build-arg ORT_BACKEND=webgpu -t novelforge-engine:webgpu .
-docker build -f src/NovelForgeEngine.API/Dockerfile --build-arg ORT_BACKEND=openvino -t novelforge-engine:openvino .
-docker build -f src/NovelForgeEngine.API/Dockerfile --build-arg ORT_BACKEND=all -t novelforge-engine:all .
-```
+#### Option B: Windows 11 Without Docker Desktop (`wslc`)
 
-### Running with Windows 11 Built-in WSL Containers (`wslc` — No Docker Desktop Required)
-
-Windows 11 includes native Linux container support built directly into WSL (**WSL 2.9.3+**) via **`wslc.exe`** (alias **`container.exe`**). Update WSL if needed (`wsl --update`), then pull and run directly from PowerShell:
+Windows 11 (WSL 2.9.3+) has built-in Linux container support. Run `wsl --update` first if needed, then run in PowerShell:
 
 ```powershell
-# Pull the image from GHCR
-wslc image pull ghcr.io/ngcsontrh/novel-forge-engine-api:latest
-
-# Run in the background and mount your local models/ folder read-only
 wslc run -d --name novelforge-engine -p 8080:8080 `
   -e NOVELFORGE_MODEL=hachimi60 `
   -e NOVELFORGE_DTYPE=fp32 `
@@ -222,19 +148,54 @@ wslc run -d --name novelforge-engine -p 8080:8080 `
   ghcr.io/ngcsontrh/novel-forge-engine-api:latest
 ```
 
-Manage the container from PowerShell:
-
+Useful commands:
 ```powershell
-wslc container list                          # Check running containers
-wslc container logs novelforge-engine        # View container logs
-wslc container stop novelforge-engine        # Stop container
-wslc container remove novelforge-engine      # Remove container
+wslc container list                       # See running containers
+wslc container logs novelforge-engine     # View logs
+wslc container stop novelforge-engine     # Stop
+wslc container remove novelforge-engine   # Remove
 ```
 
-Verify currently available models anytime via `GET http://localhost:8080/api/health`.
+---
 
-## License
+### Step 3: Verify It's Running
 
-Copyright (C) 2026 [Son Trinh](https://github.com/ngcsontrh). Licensed under the [GNU GPL v3 or later](LICENSE).
+Open **http://localhost:8080/api/health** in your browser.  
+If your downloaded model shows `"available": true`, you're ready to connect it to **`novel-forge`**!
 
-Pretrained ONNX model weights (`HachimiMT`) are downloaded separately and remain under their original **CC BY 4.0** license (`ngocdang83/HachimiMT-60-QT`).
+---
+
+## Common Settings
+
+You only need these environment variables for normal use:
+
+| Setting | Default | What It Controls |
+| :--- | :--- | :--- |
+| `NOVELFORGE_MODEL` | `hachimi60` | Default model (`hachimi60` or `hachimi40`). |
+| `NOVELFORGE_DTYPE` | `fp32` | Model precision (`fp32` or `int8`). |
+| `NOVELFORGE_EXECUTION_PROVIDER` | `auto` | Hardware mode: `auto`, `cpu`, `cuda`, `webgpu`, or `openvino`. |
+| `NOVELFORGE_FALLBACK_TO_CPU` | `true` | Automatically switch to CPU if GPU setup fails. |
+| `NOVELFORGE_GPU_DEVICE_ID` | `0` | Which GPU to use if you have more than one. |
+
+---
+
+## Quick Troubleshooting
+
+- **Error `503 Service Unavailable` / model not found**: Make sure you mounted the folder that *contains* `HachimiMT-60-QT-ONNX/...` to `/app/models`, and that `NOVELFORGE_MODEL` and `NOVELFORGE_DTYPE` match the files you downloaded.
+- **GPU isn't being used**: Check that you pulled the matching GPU image tag (`:cuda`, `:webgpu`, or `:openvino`) and passed the GPU flag (`--gpus all` or `--device=/dev/dri`). Use `fp32` models for best GPU compatibility.
+- **Want to use a different port?** Change `-p 8080:8080` to e.g. `-p 9000:8080`, then use `http://localhost:9000`.
+- **Running low on RAM?** Switch to the `int8` version of the model (or `hachimi40`).
+
+---
+
+## For Developers
+
+- API specification: [docs/openapi.json](docs/openapi.json)
+- Architecture & contributor notes: [AGENTS.md](AGENTS.md)
+
+## Credits & License
+
+Translation models are provided by **[ngocdang83/HachimiMT-60-QT](https://huggingface.co/ngocdang83/HachimiMT-60-QT)**. Special thanks to **[ngocdang83](https://huggingface.co/ngocdang83)** for training and sharing them with the community!
+
+- **Engine**: Copyright (C) 2026 [Son Trinh](https://github.com/ngcsontrh) — licensed under [GNU GPL v3 or later](LICENSE).
+- **Model weights (`HachimiMT`)**: Downloaded separately and remain under **CC BY 4.0**.
