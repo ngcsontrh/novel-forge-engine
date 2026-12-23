@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -12,6 +13,32 @@ internal sealed record SourceChunk(string Text, int LineIndex);
 /// Represents the chunked translation plan for a document along with its original line count.
 /// </summary>
 internal sealed record TranslationPlan(List<List<SourceChunk>> Batches, int LineCount);
+
+/// <summary>
+/// Pre-compiled glossary lookup structure using <see cref="SearchValues{T}"/> and
+/// first-character buckets ordered longest-match-first.
+/// </summary>
+internal sealed class CompiledGlossary
+{
+    /// <summary>Gets all enabled glossary entries ordered descending by source length.</summary>
+    public GlossaryEntry[] Entries { get; }
+
+    /// <summary>Gets the vectorized multi-string matcher for fast scanning.</summary>
+    public SearchValues<string> SearchValues { get; }
+
+    /// <summary>Gets entries bucketed by uppercased first character in longest-match-first order.</summary>
+    public Dictionary<char, GlossaryEntry[]> BucketsByFirstChar { get; }
+
+    internal CompiledGlossary(
+        GlossaryEntry[] entries,
+        SearchValues<string> searchValues,
+        Dictionary<char, GlossaryEntry[]> bucketsByFirstChar)
+    {
+        Entries = entries;
+        SearchValues = searchValues;
+        BucketsByFirstChar = bucketsByFirstChar;
+    }
+}
 
 /// <summary>
 /// Splits source text into token- and character-bounded chunks while preserving chapter headings,
@@ -54,6 +81,7 @@ internal static partial class TextChunker
         var lines = text.Replace("\r\n", "\n").Replace("\r", "\n").Split('\n');
         var batches = new List<List<SourceChunk>>();
         var pending = new List<SourceChunk>();
+        int pendingCharCount = 0;
 
         void Flush()
         {
@@ -61,6 +89,7 @@ internal static partial class TextChunker
             {
                 batches.Add([.. pending]);
                 pending.Clear();
+                pendingCharCount = 0;
             }
         }
 
@@ -91,15 +120,19 @@ internal static partial class TextChunker
 
             if (pending.Count > 0)
             {
-                var candidate = string.Join("\n", pending.Select(c => c.Text).Append(line));
-                if (pending.Count >= MaxChunkLines ||
-                    candidate.Length > MaxChunkChars ||
-                    tokenizer.CountTokens(candidate) > MaxChunkTokens)
+                if (pending.Count >= MaxChunkLines || pendingCharCount + 1 + line.Length > MaxChunkChars)
                 {
                     Flush();
                 }
+                else
+                {
+                    var candidate = string.Join("\n", pending.Select(static c => c.Text).Append(line));
+                    if (tokenizer.CountTokens(candidate) > MaxChunkTokens)
+                        Flush();
+                }
             }
 
+            pendingCharCount = pending.Count == 0 ? line.Length : pendingCharCount + 1 + line.Length;
             pending.Add(new SourceChunk(line, lineIndex));
         }
 
@@ -150,60 +183,161 @@ internal static partial class TextChunker
     }
 
     /// <summary>
+    /// Compiles enabled glossary entries into a reusable matcher structure, returning <c>null</c>
+    /// if no valid enabled entries are present.
+    /// </summary>
+    public static CompiledGlossary? PrepareGlossary(IReadOnlyList<GlossaryEntry>? glossary)
+    {
+        if (glossary is null || glossary.Count == 0)
+            return null;
+
+        var entries = glossary
+            .Where(static g => g.Enabled && !string.IsNullOrEmpty(g.Source) && !string.IsNullOrEmpty(g.Target))
+            .OrderByDescending(static g => g.Source.Length)
+            .ToArray();
+
+        if (entries.Length == 0)
+            return null;
+
+        var sources = new string[entries.Length];
+        var bucketLists = new Dictionary<char, List<GlossaryEntry>>();
+
+        for (int i = 0; i < entries.Length; i++)
+        {
+            var entry = entries[i];
+            sources[i] = entry.Source;
+            char key = char.ToUpperInvariant(entry.Source[0]);
+            if (!bucketLists.TryGetValue(key, out var list))
+            {
+                list = [];
+                bucketLists[key] = list;
+            }
+            list.Add(entry);
+        }
+
+        var buckets = new Dictionary<char, GlossaryEntry[]>(bucketLists.Count);
+        foreach (var (key, list) in bucketLists)
+            buckets[key] = [.. list];
+
+        var searchValues = SearchValues.Create(sources, StringComparison.OrdinalIgnoreCase);
+        return new CompiledGlossary(entries, searchValues, buckets);
+    }
+
+    /// <summary>
     /// Splits a text segment around enabled glossary entries (longest match first) so matched terms
     /// are replaced directly while remaining segments are sent to the neural translator.
     /// </summary>
     public static List<(string Text, string? Replacement)> SplitByGlossary(
         string text,
-        IReadOnlyList<GlossaryEntry>? glossary)
+        IReadOnlyList<GlossaryEntry>? glossary) =>
+        SplitByGlossary(text, PrepareGlossary(glossary));
+
+    /// <summary>
+    /// Splits a text segment using a pre-compiled glossary matcher (longest match first).
+    /// </summary>
+    public static List<(string Text, string? Replacement)> SplitByGlossary(
+        string text,
+        CompiledGlossary? compiled)
     {
-        if (glossary is null || glossary.Count == 0)
+        if (compiled is null || text.Length == 0)
             return [(text, null)];
 
-        var entries = glossary
-            .Where(g => g.Enabled && !string.IsNullOrEmpty(g.Source) && !string.IsNullOrEmpty(g.Target))
-            .OrderByDescending(g => g.Source.Length)
-            .ToList();
-
-        if (entries.Count == 0)
-            return [(text, null)];
-
-        var parts = new List<(string, string?)>();
-        var untranslated = new StringBuilder();
+        List<(string, string?)>? parts = null;
+        StringBuilder? fallbackBuffer = null;
         int position = 0;
+        int untranslatedStart = 0;
 
         while (position < text.Length)
         {
-            GlossaryEntry? match = null;
-            foreach (var entry in entries)
+            int relIdx = text.AsSpan(position).IndexOfAny(compiled.SearchValues);
+            if (relIdx < 0)
             {
-                if (position + entry.Source.Length <= text.Length &&
-                    text.AsSpan(position, entry.Source.Length).Equals(entry.Source.AsSpan(), StringComparison.OrdinalIgnoreCase))
+                if (parts is null && fallbackBuffer is null)
+                    return [(text, null)];
+
+                parts ??= [];
+                if (fallbackBuffer is not null)
                 {
-                    match = entry;
-                    break;
+                    fallbackBuffer.Append(text, position, text.Length - position);
+                    parts.Add((fallbackBuffer.ToString(), null));
+                }
+                else
+                {
+                    parts.Add((text[untranslatedStart..], null));
+                }
+                break;
+            }
+
+            int matchPos = position + relIdx;
+            GlossaryEntry? match = null;
+            char firstKey = char.ToUpperInvariant(text[matchPos]);
+            if (compiled.BucketsByFirstChar.TryGetValue(firstKey, out var bucket))
+            {
+                foreach (var entry in bucket)
+                {
+                    if (matchPos + entry.Source.Length <= text.Length &&
+                        text.AsSpan(matchPos, entry.Source.Length).Equals(entry.Source.AsSpan(), StringComparison.OrdinalIgnoreCase))
+                    {
+                        match = entry;
+                        break;
+                    }
                 }
             }
 
             if (match is null)
             {
-                untranslated.Append(text[position]);
-                position++;
+                // Fallback for any exotic Unicode case folding under InvariantGlobalization.
+                foreach (var entry in compiled.Entries)
+                {
+                    if (matchPos + entry.Source.Length <= text.Length &&
+                        text.AsSpan(matchPos, entry.Source.Length).Equals(entry.Source.AsSpan(), StringComparison.OrdinalIgnoreCase))
+                    {
+                        match = entry;
+                        break;
+                    }
+                }
+            }
+
+            if (match is null)
+            {
+                fallbackBuffer ??= new StringBuilder();
+                if (matchPos > untranslatedStart)
+                    fallbackBuffer.Append(text, untranslatedStart, matchPos - untranslatedStart);
+                fallbackBuffer.Append(text[matchPos]);
+                position = matchPos + 1;
+                untranslatedStart = position;
                 continue;
             }
 
-            if (untranslated.Length > 0)
+            parts ??= [];
+            if (fallbackBuffer is not null)
             {
-                parts.Add((untranslated.ToString(), null));
-                untranslated.Clear();
+                if (matchPos > untranslatedStart)
+                    fallbackBuffer.Append(text, untranslatedStart, matchPos - untranslatedStart);
+                if (fallbackBuffer.Length > 0)
+                {
+                    parts.Add((fallbackBuffer.ToString(), null));
+                    fallbackBuffer.Clear();
+                }
+            }
+            else if (matchPos > untranslatedStart)
+            {
+                parts.Add((text[untranslatedStart..matchPos], null));
             }
 
             parts.Add((match.Source, match.Target));
-            position += match.Source.Length;
+            position = matchPos + match.Source.Length;
+            untranslatedStart = position;
         }
 
-        if (untranslated.Length > 0)
-            parts.Add((untranslated.ToString(), null));
+        if (fallbackBuffer is { Length: > 0 })
+        {
+            parts ??= [];
+            parts.Add((fallbackBuffer.ToString(), null));
+        }
+
+        if (parts is null)
+            return [(text, null)];
 
         return parts;
     }

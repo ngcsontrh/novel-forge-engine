@@ -115,31 +115,51 @@ internal sealed class MarianTokenizer
 
     private static string NormalizeForSentencePiece(string text)
     {
-        var sb = new StringBuilder(text.Length);
-        foreach (char c in text)
+        bool needsNormalization = false;
+        for (int i = 0; i < text.Length; i++)
         {
-            if (c is >= '\uFF01' and <= '\uFF5E')
+            char c = text[i];
+            if (c is (>= '\uFF01' and <= '\uFF5E') or '\u3000')
             {
-                // Fullwidth ASCII variants (！＂＃...，．...：；...？...～) -> ASCII (!"#...,.:;...?...~)
-                sb.Append((char)(c - 0xFEE0));
-            }
-            else if (c == '\u3000')
-            {
-                // Ideographic space -> ASCII space
-                sb.Append(' ');
-            }
-            else
-            {
-                sb.Append(c);
+                needsNormalization = true;
+                break;
             }
         }
-        return sb.ToString();
+
+        if (!needsNormalization)
+            return text;
+
+        return string.Create(text.Length, text, static (span, src) =>
+        {
+            for (int i = 0; i < src.Length; i++)
+            {
+                char c = src[i];
+                if (c is >= '\uFF01' and <= '\uFF5E')
+                {
+                    // Fullwidth ASCII variants (！＂＃...，．...：；...？...～) -> ASCII (!"#...,.:;...?...~)
+                    span[i] = (char)(c - 0xFEE0);
+                }
+                else if (c == '\u3000')
+                {
+                    // Ideographic space -> ASCII space
+                    span[i] = ' ';
+                }
+                else
+                {
+                    span[i] = c;
+                }
+            }
+        });
     }
 
     /// <summary>
     /// Returns the encoded token count (including special tokens) for chunk-budget checks.
     /// </summary>
-    public int CountTokens(string text) => Encode(text, addSpecialTokens: true).Length;
+    public int CountTokens(string text) =>
+        _sourceSp.CountTokens(
+            NormalizeForSentencePiece(text),
+            addBeginningOfSentence: false,
+            addEndOfSentence: false) + 1;
 
     /// <summary>
     /// Decodes generated token IDs back into target text using the target SentencePiece model.

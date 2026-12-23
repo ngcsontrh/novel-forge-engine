@@ -9,6 +9,7 @@
     <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
     <PackageVersion Include="Microsoft.ML.Tokenizers" Version="3.0.0" />
     <PackageVersion Include="OpenccNetLib" Version="1.8.0" />
+    <PackageVersion Include="System.Numerics.Tensors" Version="11.0.0" />
 
     <!-- ASP.NET Core & DI -->
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />

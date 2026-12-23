@@ -5,8 +5,12 @@ public sealed class TextChunkerTests
     [Fact]
     public void SplitByGlossary_ReturnsOriginalTextWhenGlossaryIsNullOrEmpty()
     {
-        var partsNull = TextChunker.SplitByGlossary("林尘走进青云宗", null);
+        var partsNull = TextChunker.SplitByGlossary("林尘走进青云宗", (IReadOnlyList<GlossaryEntry>?)null);
+        var partsCompiledNull = TextChunker.SplitByGlossary("林尘走进青云宗", (CompiledGlossary?)null);
         var partsEmpty = TextChunker.SplitByGlossary("林尘走进青云宗", []);
+
+        Assert.Single(partsCompiledNull);
+        Assert.Equal(("林尘走进青云宗", (string?)null), partsCompiledNull[0]);
 
         Assert.Single(partsNull);
         Assert.Equal(("林尘走进青云宗", (string?)null), partsNull[0]);
@@ -75,5 +79,63 @@ public sealed class TextChunkerTests
         ]);
 
         Assert.Equal("Xin chào Lâm Trần !", joined);
+    }
+
+    [Fact]
+    public void PrepareGlossary_ReturnsNullWhenAllEntriesDisabledOrInvalid()
+    {
+        GlossaryEntry[] glossary =
+        [
+            new("林尘", "Lâm Trần", Enabled: false),
+            new("", "Empty", Enabled: true),
+            new("青云宗", "", Enabled: true),
+        ];
+
+        Assert.Null(TextChunker.PrepareGlossary(null));
+        Assert.Null(TextChunker.PrepareGlossary([]));
+        Assert.Null(TextChunker.PrepareGlossary(glossary));
+    }
+
+    [Fact]
+    public void SplitByGlossary_Compiled_ReturnsOriginalTextWhenNoMatchFound()
+    {
+        GlossaryEntry[] glossary =
+        [
+            new("青云宗", "Thanh Vân Tông", Enabled: true),
+            new("HP", "Máu", Enabled: true),
+        ];
+        var compiled = TextChunker.PrepareGlossary(glossary);
+        const string text = "天色渐暗，山风呼啸。";
+
+        var parts = TextChunker.SplitByGlossary(text, compiled);
+
+        Assert.Single(parts);
+        Assert.Same(text, parts[0].Text);
+        Assert.Null(parts[0].Replacement);
+    }
+
+    [Fact]
+    public void SplitByGlossary_Compiled_HandlesLargeGlossaryAndOverlappingTerms()
+    {
+        var glossary = new List<GlossaryEntry>(202);
+        for (int i = 0; i < 200; i++)
+            glossary.Add(new($"术语{i}", $"Thuật ngữ {i}", Enabled: i % 2 == 0));
+
+        glossary.Add(new("天剑", "Thiên Kiếm", Enabled: true));
+        glossary.Add(new("天剑宗", "Thiên Kiếm Tông", Enabled: true));
+
+        var compiled = TextChunker.PrepareGlossary(glossary);
+        var parts = TextChunker.SplitByGlossary("林尘加入天剑宗，学习术语42和术语43。", compiled);
+
+        Assert.Equal(
+        [
+            ("林尘加入", null),
+            ("天剑宗", "Thiên Kiếm Tông"),
+            ("，学习", null),
+            ("术语42", "Thuật ngữ 42"),
+            ("和", null),
+            ("术语4", "Thuật ngữ 4"),
+            ("3。", null),
+        ], parts);
     }
 }

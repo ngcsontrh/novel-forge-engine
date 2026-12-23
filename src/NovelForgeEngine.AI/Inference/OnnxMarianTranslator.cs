@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Diagnostics;
 using Microsoft.ML.OnnxRuntime;
 using OpenccNetLib;
@@ -10,6 +11,11 @@ namespace NovelForgeEngine.AI;
 /// </summary>
 internal sealed class OnnxMarianTranslator : IDisposable
 {
+    private static readonly string[] EncoderInputNames = ["input_ids", "attention_mask"];
+    private static readonly string[] DecoderInputNames = ["encoder_attention_mask", "input_ids", "encoder_hidden_states"];
+    private static readonly Comparison<(int BeamOffset, int TokenId, float Score)> CandidateScoreDescending =
+        static (a, b) => b.Score.CompareTo(a.Score);
+
     private readonly TranslationOptions _options;
     private readonly MarianTokenizer _tokenizer;
     private readonly Opencc? _opencc;
@@ -19,6 +25,7 @@ internal sealed class OnnxMarianTranslator : IDisposable
     private readonly InferenceSession _decoderWithPastSession;
     private readonly RunOptions _runOptions = new();
     private readonly int _decoderLayers;
+    private readonly string[] _decoderWithPastInputNames;
 
     /// <summary>
     /// Gets the name of the active ONNX Runtime execution provider.
@@ -45,7 +52,19 @@ internal sealed class OnnxMarianTranslator : IDisposable
         _decoderWithPastSession = CreateSession(Path.Combine(options.ModelDirectory, "decoder_with_past_model.onnx"), options);
 
         _decoderLayers = _decoderWithPastSession.InputMetadata.Keys
-            .Count(k => k.EndsWith(".decoder.key", StringComparison.Ordinal));
+            .Count(static k => k.EndsWith(".decoder.key", StringComparison.Ordinal));
+
+        _decoderWithPastInputNames = new string[2 + _decoderLayers * 4];
+        _decoderWithPastInputNames[0] = "encoder_attention_mask";
+        _decoderWithPastInputNames[1] = "input_ids";
+        for (int l = 0; l < _decoderLayers; l++)
+        {
+            int baseIdx = 2 + l * 4;
+            _decoderWithPastInputNames[baseIdx] = $"past_key_values.{l}.decoder.key";
+            _decoderWithPastInputNames[baseIdx + 1] = $"past_key_values.{l}.decoder.value";
+            _decoderWithPastInputNames[baseIdx + 2] = $"past_key_values.{l}.encoder.key";
+            _decoderWithPastInputNames[baseIdx + 3] = $"past_key_values.{l}.encoder.value";
+        }
     }
 
     private static InferenceSession CreateSession(string modelPath, TranslationOptions options)
@@ -55,12 +74,84 @@ internal sealed class OnnxMarianTranslator : IDisposable
             ExecutionMode = ExecutionMode.ORT_SEQUENTIAL,
             GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL,
             LogSeverityLevel = OrtLoggingLevel.ORT_LOGGING_LEVEL_ERROR,
+            InterOpNumThreads = 1,
         };
 
         if (options.IntraOpNumThreads > 0)
             sessionOptions.IntraOpNumThreads = options.IntraOpNumThreads;
 
         return new InferenceSession(modelPath, sessionOptions);
+    }
+
+    /// <summary>
+    /// Computes a dynamic upper bound on generated tokens based on source length to prevent
+    /// repetition loops on short chunks from stalling an entire batch.
+    /// </summary>
+    internal static int ComputeDynamicMaxNewTokens(int maxSrcLen, int configuredMaxNewTokens)
+    {
+        int dynamicCap = Math.Max(32, maxSrcLen * 3 + 32);
+        return Math.Min(configuredMaxNewTokens, dynamicCap);
+    }
+
+    /// <summary>
+    /// Returns indices ordered by encoded token length descending with stable index tie-breaking.
+    /// </summary>
+    internal static int[] OrderByLengthDescending(int[][] encoded)
+    {
+        var order = new int[encoded.Length];
+        for (int i = 0; i < order.Length; i++)
+            order[i] = i;
+
+        Array.Sort(order, (a, b) =>
+        {
+            int cmp = encoded[b].Length.CompareTo(encoded[a].Length);
+            return cmp != 0 ? cmp : a.CompareTo(b);
+        });
+
+        return order;
+    }
+
+    /// <summary>
+    /// Expands kept batch positions into contiguous beam-row indices for compacting
+    /// encoder attention masks and encoder KV-cache tensors during beam search shrinking.
+    /// </summary>
+    internal static void BuildCompactBeamIndices(
+        ReadOnlySpan<int> keepActivePositions,
+        int numBeams,
+        Span<int> destination)
+    {
+        for (int np = 0; np < keepActivePositions.Length; np++)
+        {
+            int oldBase = keepActivePositions[np] * numBeams;
+            int newBase = np * numBeams;
+            for (int k = 0; k < numBeams; k++)
+                destination[newBase + k] = oldBase + k;
+        }
+    }
+
+    internal readonly record struct BeamNode(int Parent, int Token, int Length);
+
+    internal static int[] ReconstructSequence(List<BeamNode> nodePool, int leafIndex, int? appendedToken = null)
+    {
+        if (leafIndex < 0)
+            return appendedToken.HasValue ? [appendedToken.Value] : [];
+
+        int baseLen = nodePool[leafIndex].Length;
+        int totalLen = appendedToken.HasValue ? baseLen + 1 : baseLen;
+        var result = new int[totalLen];
+
+        if (appendedToken.HasValue)
+            result[^1] = appendedToken.Value;
+
+        int idx = leafIndex;
+        for (int i = baseLen - 1; i >= 0; i--)
+        {
+            var node = nodePool[idx];
+            result[i] = node.Token;
+            idx = node.Parent;
+        }
+
+        return result;
     }
 
     private string ConvertT2S(string text)
@@ -86,7 +177,7 @@ internal sealed class OnnxMarianTranslator : IDisposable
 
         string source = ConvertT2S(text);
         var plan = TextChunker.BuildPlan(source, _tokenizer);
-        var chunks = plan.Batches.SelectMany(b => b).ToList();
+        var chunks = plan.Batches.SelectMany(static b => b).ToList();
 
         var (translatedChunks, totalOutputTokens) = TranslateChunks(chunks, glossary, requestOptions);
 
@@ -97,7 +188,7 @@ internal sealed class OnnxMarianTranslator : IDisposable
         for (int i = 0; i < chunks.Count; i++)
             lines[chunks[i].LineIndex].Add(translatedChunks[i].Trim());
 
-        string rawOutput = string.Join("\n", lines.Select(parts => string.Join(" ", parts)));
+        string rawOutput = string.Join("\n", lines.Select(static parts => string.Join(" ", parts)));
         string finalOutput = _options.EnablePostProcessing
             ? TranslationPostProcessor.Clean(rawOutput, source)
             : rawOutput;
@@ -185,7 +276,7 @@ internal sealed class OnnxMarianTranslator : IDisposable
                 chapterTokens += perChunkTokens[poolIdx];
             }
 
-            string rawOutput = string.Join("\n", lines.Select(parts => string.Join(" ", parts)));
+            string rawOutput = string.Join("\n", lines.Select(static parts => string.Join(" ", parts)));
             string finalOutput = _options.EnablePostProcessing
                 ? TranslationPostProcessor.Clean(rawOutput, chapterSources[c])
                 : rawOutput;
@@ -216,264 +307,500 @@ internal sealed class OnnxMarianTranslator : IDisposable
         IReadOnlyList<GlossaryEntry>? glossary,
         TranslationRequestOptions? requestOptions)
     {
-        var chunkPieces = new List<List<(string? Text, bool IsGlossary)>>(chunks.Count);
-        var requests = new List<(int ChunkIndex, int PieceIndex, string Text)>();
+        var compiledGlossary = TextChunker.PrepareGlossary(glossary);
+        var chunkPieces = new List<(string? Text, bool IsGlossary)>[chunks.Count];
+        var requests = new List<(int ChunkIndex, int PieceIndex, int UniqueId)>(chunks.Count);
+        var uniqueMap = new Dictionary<string, int>(chunks.Count, StringComparer.Ordinal);
+        var uniqueTexts = new List<string>(chunks.Count);
         var perChunkTokens = new int[chunks.Count];
+
+        int RegisterRequest(string text)
+        {
+            if (!uniqueMap.TryGetValue(text, out int uniqueId))
+            {
+                uniqueId = uniqueTexts.Count;
+                uniqueMap[text] = uniqueId;
+                uniqueTexts.Add(text);
+            }
+            return uniqueId;
+        }
 
         for (int chunkIndex = 0; chunkIndex < chunks.Count; chunkIndex++)
         {
-            var pieces = new List<(string? Text, bool IsGlossary)>();
-            foreach (var (part, replacement) in TextChunker.SplitByGlossary(chunks[chunkIndex].Text, glossary))
+            if (compiledGlossary is null)
+            {
+                var pieces = new List<(string? Text, bool IsGlossary)>(1) { (null, false) };
+                chunkPieces[chunkIndex] = pieces;
+                requests.Add((chunkIndex, 0, RegisterRequest(chunks[chunkIndex].Text)));
+                continue;
+            }
+
+            var split = TextChunker.SplitByGlossary(chunks[chunkIndex].Text, compiledGlossary);
+            var pieceList = new List<(string? Text, bool IsGlossary)>(split.Count);
+            foreach (var (part, replacement) in split)
             {
                 if (replacement is not null)
                 {
-                    pieces.Add((replacement, true));
+                    pieceList.Add((replacement, true));
                 }
                 else
                 {
-                    pieces.Add((null, false));
-                    requests.Add((chunkIndex, pieces.Count - 1, part));
+                    pieceList.Add((null, false));
+                    requests.Add((chunkIndex, pieceList.Count - 1, RegisterRequest(part)));
                 }
             }
-            chunkPieces.Add(pieces);
+            chunkPieces[chunkIndex] = pieceList;
+        }
+
+        var uniqueOutputs = new string[uniqueTexts.Count];
+        var uniqueTokenCounts = new int[uniqueTexts.Count];
+
+        if (uniqueTexts.Count > 0)
+        {
+            var encodedUnique = new int[uniqueTexts.Count][];
+            for (int i = 0; i < uniqueTexts.Count; i++)
+                encodedUnique[i] = _tokenizer.Encode(uniqueTexts[i], addSpecialTokens: true);
+
+            var sortedOrder = OrderByLengthDescending(encodedUnique);
+
+            int batchSize = Math.Max(1, requestOptions?.BatchSize ?? _options.BatchSize);
+            int maxNewTokens = Math.Clamp(requestOptions?.MaxNewTokens ?? _options.MaxNewTokens, 1, 1024);
+            int numBeams = Math.Clamp(requestOptions?.NumBeams ?? _options.NumBeams, 1, 16);
+
+            for (int start = 0; start < sortedOrder.Length; start += batchSize)
+            {
+                int count = Math.Min(batchSize, sortedOrder.Length - start);
+                var batchEncoded = new int[count][];
+                for (int i = 0; i < count; i++)
+                    batchEncoded[i] = encodedUnique[sortedOrder[start + i]];
+
+                var (batchOutputs, batchTokenCounts) = GenerateBatchFromEncoded(batchEncoded, maxNewTokens, numBeams);
+
+                for (int i = 0; i < count; i++)
+                {
+                    int uniqueId = sortedOrder[start + i];
+                    uniqueOutputs[uniqueId] = batchOutputs[i];
+                    uniqueTokenCounts[uniqueId] = batchTokenCounts[i];
+                }
+            }
         }
 
         int totalOutputTokens = 0;
-        int batchSize = Math.Max(1, requestOptions?.BatchSize ?? _options.BatchSize);
-        int maxNewTokens = Math.Clamp(requestOptions?.MaxNewTokens ?? _options.MaxNewTokens, 1, 1024);
-        int numBeams = Math.Clamp(requestOptions?.NumBeams ?? _options.NumBeams, 1, 16);
-
-        for (int start = 0; start < requests.Count; start += batchSize)
+        foreach (var (chunkIndex, pieceIndex, uniqueId) in requests)
         {
-            int count = Math.Min(batchSize, requests.Count - start);
-            var batchTexts = new string[count];
-            for (int i = 0; i < count; i++)
-                batchTexts[i] = requests[start + i].Text;
-
-            var (batchOutputs, batchTokenCounts) = GenerateBatch(batchTexts, maxNewTokens, numBeams);
-
-            for (int i = 0; i < count; i++)
-            {
-                var (chunkIndex, pieceIndex, _) = requests[start + i];
-                chunkPieces[chunkIndex][pieceIndex] = (batchOutputs[i], false);
-                perChunkTokens[chunkIndex] += batchTokenCounts[i];
-                totalOutputTokens += batchTokenCounts[i];
-            }
+            chunkPieces[chunkIndex][pieceIndex] = (uniqueOutputs[uniqueId], false);
+            int tokCount = uniqueTokenCounts[uniqueId];
+            perChunkTokens[chunkIndex] += tokCount;
+            totalOutputTokens += tokCount;
         }
 
         var results = new List<string>(chunks.Count);
         foreach (var pieces in chunkPieces)
         {
-            var normalized = pieces.Select(p => (p.Text ?? string.Empty, p.IsGlossary)).ToList();
+            if (pieces.Count == 1)
+            {
+                results.Add(pieces[0].Text ?? string.Empty);
+                continue;
+            }
+
+            var normalized = new List<(string, bool)>(pieces.Count);
+            foreach (var (text, isGlossary) in pieces)
+                normalized.Add((text ?? string.Empty, isGlossary));
+
             results.Add(TextChunker.JoinTranslatedParts(normalized));
         }
 
         return (results, perChunkTokens, totalOutputTokens);
     }
 
-    private (string[] Outputs, int[] TokenCounts) GenerateBatch(string[] texts, int maxNewTokens, int numBeams)
+    private (string[] Outputs, int[] TokenCounts) GenerateBatchFromEncoded(
+        int[][] encodedList,
+        int maxNewTokens,
+        int numBeams)
     {
-        if (texts.Length == 0)
+        if (encodedList.Length == 0)
             return ([], []);
 
-        int batchSize = texts.Length;
-        var encodedList = new int[batchSize][];
+        int batchSize = encodedList.Length;
         int maxSrcLen = 0;
         for (int b = 0; b < batchSize; b++)
         {
-            encodedList[b] = _tokenizer.Encode(texts[b], addSpecialTokens: true);
             if (encodedList[b].Length > maxSrcLen)
                 maxSrcLen = encodedList[b].Length;
         }
 
-        // Pad encoder inputs
-        var encInputIds = new long[batchSize * maxSrcLen];
-        var encAttnMask = new long[batchSize * maxSrcLen];
-        Array.Fill(encInputIds, (long)_tokenizer.PadTokenId);
-        for (int b = 0; b < batchSize; b++)
+        int effectiveMaxNewTokens = ComputeDynamicMaxNewTokens(maxSrcLen, maxNewTokens);
+        int totalEncElems = batchSize * maxSrcLen;
+
+        long[] encInputIds = ArrayPool<long>.Shared.Rent(totalEncElems);
+        long[] encAttnMask = ArrayPool<long>.Shared.Rent(totalEncElems);
+        long[] step0Ids = ArrayPool<long>.Shared.Rent(batchSize);
+
+        try
         {
-            var ids = encodedList[b];
-            for (int i = 0; i < ids.Length; i++)
+            encInputIds.AsSpan(0, totalEncElems).Fill(_tokenizer.PadTokenId);
+            encAttnMask.AsSpan(0, totalEncElems).Clear();
+            step0Ids.AsSpan(0, batchSize).Fill(_tokenizer.DecoderStartTokenId);
+
+            for (int b = 0; b < batchSize; b++)
             {
-                encInputIds[b * maxSrcLen + i] = ids[i];
-                encAttnMask[b * maxSrcLen + i] = 1;
+                var ids = encodedList[b];
+                int rowOffset = b * maxSrcLen;
+                for (int i = 0; i < ids.Length; i++)
+                {
+                    encInputIds[rowOffset + i] = ids[i];
+                    encAttnMask[rowOffset + i] = 1;
+                }
             }
-        }
 
-        // 1. Run encoder
-        float[] encoderHidden;
-        long[] encoderHiddenShape;
-        using (var encInputVal = OrtValue.CreateTensorValueFromMemory(encInputIds, [batchSize, maxSrcLen]))
-        using (var encMaskVal = OrtValue.CreateTensorValueFromMemory(encAttnMask, [batchSize, maxSrcLen]))
-        {
-            var encInputs = new Dictionary<string, OrtValue>
+            // 1. Run encoder and feed encoder hidden states directly into decoder step 0 (zero copy).
+            IDisposableReadOnlyCollection<OrtValue> step0Outputs;
+            using (var encInputVal = OrtValue.CreateTensorValueFromMemory(
+                OrtMemoryInfo.DefaultInstance,
+                encInputIds.AsMemory(0, totalEncElems),
+                [batchSize, maxSrcLen]))
+            using (var encMaskVal = OrtValue.CreateTensorValueFromMemory(
+                OrtMemoryInfo.DefaultInstance,
+                encAttnMask.AsMemory(0, totalEncElems),
+                [batchSize, maxSrcLen]))
+            using (var encOutputs = _encoderSession.Run(
+                _runOptions,
+                EncoderInputNames,
+                [encInputVal, encMaskVal],
+                _encoderSession.OutputNames))
+            using (var decIdVal = OrtValue.CreateTensorValueFromMemory(
+                OrtMemoryInfo.DefaultInstance,
+                step0Ids.AsMemory(0, batchSize),
+                [batchSize, 1]))
             {
-                ["input_ids"] = encInputVal,
-                ["attention_mask"] = encMaskVal,
-            };
-            using var encOutputs = _encoderSession.Run(_runOptions, encInputs, _encoderSession.OutputNames);
-            var hiddenTensor = encOutputs[0];
-            encoderHiddenShape = hiddenTensor.GetTensorTypeAndShape().Shape;
-            encoderHidden = hiddenTensor.GetTensorDataAsSpan<float>().ToArray();
+                step0Outputs = _decoderSession.Run(
+                    _runOptions,
+                    DecoderInputNames,
+                    [encMaskVal, decIdVal, encOutputs[0]],
+                    _decoderSession.OutputNames);
+            }
+
+            ArrayPool<long>.Shared.Return(encInputIds);
+            encInputIds = [];
+            ArrayPool<long>.Shared.Return(step0Ids);
+            step0Ids = [];
+
+            int[][] generatedIds;
+            using (step0Outputs)
+            {
+                generatedIds = numBeams == 1
+                    ? RunGreedyDecode(batchSize, maxSrcLen, effectiveMaxNewTokens, encAttnMask.AsSpan(0, totalEncElems), step0Outputs)
+                    : RunBeamSearchDecode(batchSize, numBeams, maxSrcLen, effectiveMaxNewTokens, encAttnMask.AsSpan(0, totalEncElems), step0Outputs);
+            }
+
+            var decoded = new string[batchSize];
+            var tokenCounts = new int[batchSize];
+            for (int b = 0; b < batchSize; b++)
+            {
+                tokenCounts[b] = generatedIds[b].Length;
+                decoded[b] = _tokenizer.Decode(generatedIds[b], skipSpecialTokens: true);
+            }
+
+            return (decoded, tokenCounts);
         }
-
-        int[][] generatedIds = numBeams == 1
-            ? RunGreedyDecode(batchSize, maxSrcLen, maxNewTokens, encAttnMask, encoderHidden, encoderHiddenShape)
-            : RunBeamSearchDecode(batchSize, numBeams, maxSrcLen, maxNewTokens, encAttnMask, encoderHidden, encoderHiddenShape);
-
-        var decoded = new string[batchSize];
-        var tokenCounts = new int[batchSize];
-        for (int b = 0; b < batchSize; b++)
+        finally
         {
-            tokenCounts[b] = generatedIds[b].Length;
-            decoded[b] = _tokenizer.Decode(generatedIds[b], skipSpecialTokens: true);
+            if (encInputIds.Length > 0)
+                ArrayPool<long>.Shared.Return(encInputIds);
+            if (step0Ids.Length > 0)
+                ArrayPool<long>.Shared.Return(step0Ids);
+            ArrayPool<long>.Shared.Return(encAttnMask);
         }
-
-        return (decoded, tokenCounts);
     }
 
     private int[][] RunGreedyDecode(
         int batchSize,
         int maxSrcLen,
         int maxNewTokens,
-        long[] encAttnMask,
-        float[] encoderHidden,
-        long[] encoderHiddenShape)
+        ReadOnlySpan<long> encAttnMask,
+        IDisposableReadOnlyCollection<OrtValue> step0Outputs)
     {
         int vocabSize = _tokenizer.VocabSize;
         int eosId = _tokenizer.EosTokenId;
-        int padId = _tokenizer.PadTokenId;
+        int? forcedEosId = _tokenizer.ForcedEosTokenId;
 
         var sequences = new List<int>[batchSize];
-        var finished = new bool[batchSize];
         for (int b = 0; b < batchSize; b++)
-            sequences[b] = new List<int>(64);
+            sequences[b] = new List<int>(Math.Min(64, maxNewTokens));
 
-        var decInputIds = new long[batchSize];
-        Array.Fill(decInputIds, (long)_tokenizer.DecoderStartTokenId);
+        var activeOrigIndices = new int[batchSize];
+        var nextOrigIndices = new int[batchSize];
+        var keepPositions = new int[batchSize];
+        var nextDecInputIds = new long[batchSize];
 
-        // Step 0: decoder_model.onnx
-        float[] logits;
-        var encKeys = new float[_decoderLayers][];
-        var encVals = new float[_decoderLayers][];
-        var decKeys = new float[_decoderLayers][];
-        var decVals = new float[_decoderLayers][];
-        long[] encKvShape = [];
-        long[] decKvShape = [];
-
-        using (var maskVal = OrtValue.CreateTensorValueFromMemory(encAttnMask, [batchSize, maxSrcLen]))
-        using (var decIdVal = OrtValue.CreateTensorValueFromMemory(decInputIds, [batchSize, 1]))
-        using (var encHidVal = OrtValue.CreateTensorValueFromMemory(encoderHidden, encoderHiddenShape))
+        int activeBatch = 0;
+        ReadOnlySpan<float> step0Logits = step0Outputs[0].GetTensorDataAsSpan<float>();
+        for (int b = 0; b < batchSize; b++)
         {
-            var inputs = new Dictionary<string, OrtValue>
-            {
-                ["encoder_attention_mask"] = maskVal,
-                ["input_ids"] = decIdVal,
-                ["encoder_hidden_states"] = encHidVal,
-            };
-            using var outputs = _decoderSession.Run(_runOptions, inputs, _decoderSession.OutputNames);
-            logits = outputs[0].GetTensorDataAsSpan<float>().ToArray();
+            int nextToken = (maxNewTokens == 1 && forcedEosId.HasValue)
+                ? forcedEosId.Value
+                : TensorMath.ArgMax(step0Logits.Slice(b * vocabSize, vocabSize));
 
-            for (int l = 0; l < _decoderLayers; l++)
-            {
-                int baseIdx = 1 + l * 4;
-                decKvShape = outputs[baseIdx].GetTensorTypeAndShape().Shape;
-                encKvShape = outputs[baseIdx + 2].GetTensorTypeAndShape().Shape;
-                decKeys[l] = outputs[baseIdx].GetTensorDataAsSpan<float>().ToArray();
-                decVals[l] = outputs[baseIdx + 1].GetTensorDataAsSpan<float>().ToArray();
-                encKeys[l] = outputs[baseIdx + 2].GetTensorDataAsSpan<float>().ToArray();
-                encVals[l] = outputs[baseIdx + 3].GetTensorDataAsSpan<float>().ToArray();
-            }
+            sequences[b].Add(nextToken);
+            if (nextToken == eosId)
+                continue;
+
+            keepPositions[activeBatch] = b;
+            nextOrigIndices[activeBatch] = b;
+            nextDecInputIds[activeBatch] = nextToken;
+            activeBatch++;
         }
 
-        var staticInputs = new List<OrtValue>();
-        var maskOrt = OrtValue.CreateTensorValueFromMemory(encAttnMask, [batchSize, maxSrcLen]);
-        staticInputs.Add(maskOrt);
+        if (activeBatch == 0 || maxNewTokens <= 1)
+            return BuildSequenceArrays(sequences);
 
-        var encKeyOrts = new OrtValue[_decoderLayers];
-        var encValOrts = new OrtValue[_decoderLayers];
-        for (int l = 0; l < _decoderLayers; l++)
-        {
-            encKeyOrts[l] = OrtValue.CreateTensorValueFromMemory(encKeys[l], encKvShape);
-            encValOrts[l] = OrtValue.CreateTensorValueFromMemory(encVals[l], encKvShape);
-            staticInputs.Add(encKeyOrts[l]);
-            staticInputs.Add(encValOrts[l]);
-        }
+        Array.Copy(nextOrigIndices, activeOrigIndices, activeBatch);
+
+        var stepInputValues = new OrtValue[2 + _decoderLayers * 4];
+        var ownedEncKeyOrts = new OrtValue?[_decoderLayers];
+        var ownedEncValOrts = new OrtValue?[_decoderLayers];
+        var ownedEncKeyBufs = new float[_decoderLayers][];
+        var ownedEncValBufs = new float[_decoderLayers][];
+        var ownedDecKeyOrts = new OrtValue?[_decoderLayers];
+        var ownedDecValOrts = new OrtValue?[_decoderLayers];
+        var ownedDecKeyBufs = new float[_decoderLayers][];
+        var ownedDecValBufs = new float[_decoderLayers][];
+
+        long[] decInputIdsBuf = ArrayPool<long>.Shared.Rent(activeBatch);
+        long[] maskBuf = ArrayPool<long>.Shared.Rent(activeBatch * maxSrcLen);
+        OrtValue? maskOrt = null;
+        OrtValue? idOrt = null;
+        IDisposableReadOnlyCollection<OrtValue>? prevStepOutputs = null;
 
         try
         {
-            for (int step = 0; step < maxNewTokens; step++)
+            nextDecInputIds.AsSpan(0, activeBatch).CopyTo(decInputIdsBuf);
+            idOrt = OrtValue.CreateTensorValueFromMemory(
+                OrtMemoryInfo.DefaultInstance,
+                decInputIdsBuf.AsMemory(0, activeBatch),
+                [activeBatch, 1]);
+
+            if (activeBatch == batchSize)
             {
-                bool allFinished = true;
-                for (int b = 0; b < batchSize; b++)
+                encAttnMask.CopyTo(maskBuf);
+                maskOrt = OrtValue.CreateTensorValueFromMemory(
+                    OrtMemoryInfo.DefaultInstance,
+                    maskBuf.AsMemory(0, activeBatch * maxSrcLen),
+                    [activeBatch, maxSrcLen]);
+
+                // Zero-copy initial wire directly from step0Outputs.
+                for (int l = 0; l < _decoderLayers; l++)
                 {
-                    if (finished[b])
-                    {
-                        decInputIds[b] = padId;
-                        continue;
-                    }
-
-                    int nextToken = (step == maxNewTokens - 1 && _tokenizer.ForcedEosTokenId.HasValue)
-                        ? _tokenizer.ForcedEosTokenId.Value
-                        : TensorMath.ArgMax(logits.AsSpan(b * vocabSize, vocabSize));
-
-                    sequences[b].Add(nextToken);
-                    decInputIds[b] = nextToken;
-                    if (nextToken == eosId)
-                        finished[b] = true;
-                    else
-                        allFinished = false;
+                    int srcBase = 1 + l * 4;
+                    int dstBase = 2 + l * 4;
+                    stepInputValues[dstBase] = step0Outputs[srcBase];
+                    stepInputValues[dstBase + 1] = step0Outputs[srcBase + 1];
+                    stepInputValues[dstBase + 2] = step0Outputs[srcBase + 2];
+                    stepInputValues[dstBase + 3] = step0Outputs[srcBase + 3];
                 }
+            }
+            else
+            {
+                ReadOnlySpan<int> keepSpan = keepPositions.AsSpan(0, activeBatch);
+                TensorMath.GatherBatchRows(encAttnMask, batchSize, keepSpan, maskBuf.AsSpan(0, activeBatch * maxSrcLen));
+                maskOrt = OrtValue.CreateTensorValueFromMemory(
+                    OrtMemoryInfo.DefaultInstance,
+                    maskBuf.AsMemory(0, activeBatch * maxSrcLen),
+                    [activeBatch, maxSrcLen]);
 
-                if (allFinished || step == maxNewTokens - 1)
-                    break;
-
-                var stepInputs = new Dictionary<string, OrtValue>
+                for (int l = 0; l < _decoderLayers; l++)
                 {
-                    ["encoder_attention_mask"] = maskOrt,
-                };
-                var tempOrts = new List<OrtValue>();
+                    int srcBase = 1 + l * 4;
+                    int dstBase = 2 + l * 4;
+
+                    var (dkOrt, dkBuf) = GatherOrtTensor(step0Outputs[srcBase], batchSize, keepSpan);
+                    var (dvOrt, dvBuf) = GatherOrtTensor(step0Outputs[srcBase + 1], batchSize, keepSpan);
+                    var (ekOrt, ekBuf) = GatherOrtTensor(step0Outputs[srcBase + 2], batchSize, keepSpan);
+                    var (evOrt, evBuf) = GatherOrtTensor(step0Outputs[srcBase + 3], batchSize, keepSpan);
+
+                    ownedDecKeyOrts[l] = dkOrt;
+                    ownedDecKeyBufs[l] = dkBuf;
+                    ownedDecValOrts[l] = dvOrt;
+                    ownedDecValBufs[l] = dvBuf;
+                    ownedEncKeyOrts[l] = ekOrt;
+                    ownedEncKeyBufs[l] = ekBuf;
+                    ownedEncValOrts[l] = evOrt;
+                    ownedEncValBufs[l] = evBuf;
+
+                    stepInputValues[dstBase] = dkOrt;
+                    stepInputValues[dstBase + 1] = dvOrt;
+                    stepInputValues[dstBase + 2] = ekOrt;
+                    stepInputValues[dstBase + 3] = evOrt;
+                }
+            }
+
+            stepInputValues[0] = maskOrt;
+            stepInputValues[1] = idOrt;
+
+            for (int step = 1; step < maxNewTokens; step++)
+            {
+                var currentOutputs = _decoderWithPastSession.Run(
+                    _runOptions,
+                    _decoderWithPastInputNames,
+                    stepInputValues,
+                    _decoderWithPastSession.OutputNames);
+
+                bool disposeCurrent = true;
                 try
                 {
-                    var idOrt = OrtValue.CreateTensorValueFromMemory(decInputIds, [batchSize, 1]);
-                    tempOrts.Add(idOrt);
-                    stepInputs["input_ids"] = idOrt;
+                    bool isLastStep = step == maxNewTokens - 1;
+                    int newActive = 0;
+                    ReadOnlySpan<float> stepLogits = currentOutputs[0].GetTensorDataAsSpan<float>();
 
-                    for (int l = 0; l < _decoderLayers; l++)
+                    for (int pos = 0; pos < activeBatch; pos++)
                     {
-                        var dkOrt = OrtValue.CreateTensorValueFromMemory(decKeys[l], decKvShape);
-                        var dvOrt = OrtValue.CreateTensorValueFromMemory(decVals[l], decKvShape);
-                        tempOrts.Add(dkOrt);
-                        tempOrts.Add(dvOrt);
+                        int origB = activeOrigIndices[pos];
+                        int nextToken = (isLastStep && forcedEosId.HasValue)
+                            ? forcedEosId.Value
+                            : TensorMath.ArgMax(stepLogits.Slice(pos * vocabSize, vocabSize));
 
-                        stepInputs[$"past_key_values.{l}.decoder.key"] = dkOrt;
-                        stepInputs[$"past_key_values.{l}.decoder.value"] = dvOrt;
-                        stepInputs[$"past_key_values.{l}.encoder.key"] = encKeyOrts[l];
-                        stepInputs[$"past_key_values.{l}.encoder.value"] = encValOrts[l];
+                        sequences[origB].Add(nextToken);
+                        if (nextToken == eosId)
+                            continue;
+
+                        keepPositions[newActive] = pos;
+                        nextOrigIndices[newActive] = origB;
+                        nextDecInputIds[newActive] = nextToken;
+                        newActive++;
                     }
 
-                    using var outputs = _decoderWithPastSession.Run(_runOptions, stepInputs, _decoderWithPastSession.OutputNames);
-                    logits = outputs[0].GetTensorDataAsSpan<float>().ToArray();
-                    for (int l = 0; l < _decoderLayers; l++)
+                    if (newActive == 0 || isLastStep)
+                        break;
+
+                    if (newActive == activeBatch)
                     {
-                        int baseIdx = 1 + l * 2;
-                        decKvShape = outputs[baseIdx].GetTensorTypeAndShape().Shape;
-                        decKeys[l] = outputs[baseIdx].GetTensorDataAsSpan<float>().ToArray();
-                        decVals[l] = outputs[baseIdx + 1].GetTensorDataAsSpan<float>().ToArray();
+                        // Zero-copy KV-cache chaining when active batch size is unchanged.
+                        nextDecInputIds.AsSpan(0, activeBatch).CopyTo(decInputIdsBuf);
+                        DisposeAndReturnLayerBuffers(ownedDecKeyOrts, ownedDecValOrts, ownedDecKeyBufs, ownedDecValBufs);
+
+                        for (int l = 0; l < _decoderLayers; l++)
+                        {
+                            int srcBase = 1 + l * 2;
+                            int dstBase = 2 + l * 4;
+                            stepInputValues[dstBase] = currentOutputs[srcBase];
+                            stepInputValues[dstBase + 1] = currentOutputs[srcBase + 1];
+                        }
+
+                        prevStepOutputs?.Dispose();
+                        prevStepOutputs = currentOutputs;
+                        disposeCurrent = false;
+                    }
+                    else
+                    {
+                        // Shrink active batch by compacting mask, encoder KV, and decoder KV.
+                        ReadOnlySpan<int> keepSpan = keepPositions.AsSpan(0, newActive);
+                        long[] newMaskBuf = ArrayPool<long>.Shared.Rent(newActive * maxSrcLen);
+                        TensorMath.GatherBatchRows(
+                            maskBuf.AsSpan(0, activeBatch * maxSrcLen),
+                            activeBatch,
+                            keepSpan,
+                            newMaskBuf.AsSpan(0, newActive * maxSrcLen));
+
+                        var newEncKeyBufs = new float[_decoderLayers][];
+                        var newEncValBufs = new float[_decoderLayers][];
+                        var newEncKeyShapes = new long[_decoderLayers][];
+                        var newEncValShapes = new long[_decoderLayers][];
+                        var newDecKeyBufs = new float[_decoderLayers][];
+                        var newDecValBufs = new float[_decoderLayers][];
+                        var newDecKeyShapes = new long[_decoderLayers][];
+                        var newDecValShapes = new long[_decoderLayers][];
+
+                        for (int l = 0; l < _decoderLayers; l++)
+                        {
+                            int srcDecBase = 1 + l * 2;
+                            int srcEncBase = 2 + l * 4 + 2;
+
+                            (newEncKeyBufs[l], newEncKeyShapes[l]) = GatherToPooledArray(stepInputValues[srcEncBase], activeBatch, keepSpan);
+                            (newEncValBufs[l], newEncValShapes[l]) = GatherToPooledArray(stepInputValues[srcEncBase + 1], activeBatch, keepSpan);
+                            (newDecKeyBufs[l], newDecKeyShapes[l]) = GatherToPooledArray(currentOutputs[srcDecBase], activeBatch, keepSpan);
+                            (newDecValBufs[l], newDecValShapes[l]) = GatherToPooledArray(currentOutputs[srcDecBase + 1], activeBatch, keepSpan);
+                        }
+
+                        // Dispose all existing OrtValues before returning pooled backing arrays.
+                        maskOrt.Dispose();
+                        maskOrt = null;
+                        idOrt.Dispose();
+                        idOrt = null;
+                        DisposeAndReturnLayerBuffers(ownedEncKeyOrts, ownedEncValOrts, ownedEncKeyBufs, ownedEncValBufs);
+                        DisposeAndReturnLayerBuffers(ownedDecKeyOrts, ownedDecValOrts, ownedDecKeyBufs, ownedDecValBufs);
+                        prevStepOutputs?.Dispose();
+                        prevStepOutputs = null;
+                        currentOutputs.Dispose();
+                        disposeCurrent = false;
+
+                        ArrayPool<long>.Shared.Return(maskBuf);
+                        maskBuf = newMaskBuf;
+                        nextDecInputIds.AsSpan(0, newActive).CopyTo(decInputIdsBuf);
+
+                        maskOrt = OrtValue.CreateTensorValueFromMemory(
+                            OrtMemoryInfo.DefaultInstance,
+                            maskBuf.AsMemory(0, newActive * maxSrcLen),
+                            [newActive, maxSrcLen]);
+                        idOrt = OrtValue.CreateTensorValueFromMemory(
+                            OrtMemoryInfo.DefaultInstance,
+                            decInputIdsBuf.AsMemory(0, newActive),
+                            [newActive, 1]);
+
+                        stepInputValues[0] = maskOrt;
+                        stepInputValues[1] = idOrt;
+
+                        for (int l = 0; l < _decoderLayers; l++)
+                        {
+                            ownedEncKeyBufs[l] = newEncKeyBufs[l];
+                            ownedEncValBufs[l] = newEncValBufs[l];
+                            ownedDecKeyBufs[l] = newDecKeyBufs[l];
+                            ownedDecValBufs[l] = newDecValBufs[l];
+
+                            int ekLen = ComputeElementCount(newEncKeyShapes[l]);
+                            int evLen = ComputeElementCount(newEncValShapes[l]);
+                            int dkLen = ComputeElementCount(newDecKeyShapes[l]);
+                            int dvLen = ComputeElementCount(newDecValShapes[l]);
+
+                            var ekOrt = OrtValue.CreateTensorValueFromMemory(OrtMemoryInfo.DefaultInstance, newEncKeyBufs[l].AsMemory(0, ekLen), newEncKeyShapes[l]);
+                            var evOrt = OrtValue.CreateTensorValueFromMemory(OrtMemoryInfo.DefaultInstance, newEncValBufs[l].AsMemory(0, evLen), newEncValShapes[l]);
+                            var dkOrt = OrtValue.CreateTensorValueFromMemory(OrtMemoryInfo.DefaultInstance, newDecKeyBufs[l].AsMemory(0, dkLen), newDecKeyShapes[l]);
+                            var dvOrt = OrtValue.CreateTensorValueFromMemory(OrtMemoryInfo.DefaultInstance, newDecValBufs[l].AsMemory(0, dvLen), newDecValShapes[l]);
+
+                            ownedEncKeyOrts[l] = ekOrt;
+                            ownedEncValOrts[l] = evOrt;
+                            ownedDecKeyOrts[l] = dkOrt;
+                            ownedDecValOrts[l] = dvOrt;
+
+                            int dstBase = 2 + l * 4;
+                            stepInputValues[dstBase] = dkOrt;
+                            stepInputValues[dstBase + 1] = dvOrt;
+                            stepInputValues[dstBase + 2] = ekOrt;
+                            stepInputValues[dstBase + 3] = evOrt;
+                        }
+
+                        activeBatch = newActive;
+                        Array.Copy(nextOrigIndices, activeOrigIndices, activeBatch);
                     }
                 }
                 finally
                 {
-                    foreach (var o in tempOrts) o.Dispose();
+                    if (disposeCurrent)
+                        currentOutputs.Dispose();
                 }
             }
         }
         finally
         {
-            foreach (var o in staticInputs) o.Dispose();
+            maskOrt?.Dispose();
+            idOrt?.Dispose();
+            DisposeAndReturnLayerBuffers(ownedEncKeyOrts, ownedEncValOrts, ownedEncKeyBufs, ownedEncValBufs);
+            DisposeAndReturnLayerBuffers(ownedDecKeyOrts, ownedDecValOrts, ownedDecKeyBufs, ownedDecValBufs);
+            prevStepOutputs?.Dispose();
+            ArrayPool<long>.Shared.Return(decInputIdsBuf);
+            ArrayPool<long>.Shared.Return(maskBuf);
         }
 
-        return sequences.Select(s => s.ToArray()).ToArray();
+        return BuildSequenceArrays(sequences);
     }
 
     private int[][] RunBeamSearchDecode(
@@ -481,296 +808,597 @@ internal sealed class OnnxMarianTranslator : IDisposable
         int numBeams,
         int maxSrcLen,
         int maxNewTokens,
-        long[] encAttnMask,
-        float[] encoderHidden,
-        long[] encoderHiddenShape)
+        ReadOnlySpan<long> encAttnMask,
+        IDisposableReadOnlyCollection<OrtValue> step0Outputs)
     {
         int vocabSize = _tokenizer.VocabSize;
         int eosId = _tokenizer.EosTokenId;
         int padId = _tokenizer.PadTokenId;
+        int? forcedEosId = _tokenizer.ForcedEosTokenId;
         float lengthPenalty = _options.LengthPenalty;
         int batchBeams = batchSize * numBeams;
+        int topKCount = 2 * numBeams;
 
-        var step0Ids = new long[batchSize];
-        Array.Fill(step0Ids, (long)_tokenizer.DecoderStartTokenId);
-
-        float[] step0Logits;
-        var encKeys0 = new float[_decoderLayers][];
-        var encVals0 = new float[_decoderLayers][];
-        var decKeys0 = new float[_decoderLayers][];
-        var decVals0 = new float[_decoderLayers][];
-        long[] encKvShape0 = [];
-        long[] decKvShape0 = [];
-
-        using (var maskVal = OrtValue.CreateTensorValueFromMemory(encAttnMask, [batchSize, maxSrcLen]))
-        using (var decIdVal = OrtValue.CreateTensorValueFromMemory(step0Ids, [batchSize, 1]))
-        using (var encHidVal = OrtValue.CreateTensorValueFromMemory(encoderHidden, encoderHiddenShape))
-        {
-            var inputs = new Dictionary<string, OrtValue>
-            {
-                ["encoder_attention_mask"] = maskVal,
-                ["input_ids"] = decIdVal,
-                ["encoder_hidden_states"] = encHidVal,
-            };
-            using var outputs = _decoderSession.Run(_runOptions, inputs, _decoderSession.OutputNames);
-            step0Logits = outputs[0].GetTensorDataAsSpan<float>().ToArray();
-
-            for (int l = 0; l < _decoderLayers; l++)
-            {
-                int baseIdx = 1 + l * 4;
-                decKvShape0 = outputs[baseIdx].GetTensorTypeAndShape().Shape;
-                encKvShape0 = outputs[baseIdx + 2].GetTensorTypeAndShape().Shape;
-                decKeys0[l] = outputs[baseIdx].GetTensorDataAsSpan<float>().ToArray();
-                decVals0[l] = outputs[baseIdx + 1].GetTensorDataAsSpan<float>().ToArray();
-                encKeys0[l] = outputs[baseIdx + 2].GetTensorDataAsSpan<float>().ToArray();
-                encVals0[l] = outputs[baseIdx + 3].GetTensorDataAsSpan<float>().ToArray();
-            }
-        }
-
-        var beamScores = new float[batchBeams];
-        var beamTokens = new List<int>[batchBeams];
         var hypotheses = new BeamHypotheses[batchSize];
         var batchDone = new bool[batchSize];
         for (int b = 0; b < batchSize; b++)
             hypotheses[b] = new BeamHypotheses(numBeams, lengthPenalty);
 
+        var nodePool = new List<BeamNode>(batchBeams * Math.Min(32, maxNewTokens));
+        var beamNodeIds = new int[batchBeams];
+        var nextBeamNodeIds = new int[batchBeams];
+        var beamScores = new float[batchBeams];
+        var nextBeamScores = new float[batchBeams];
         var nextInputIds = new long[batchBeams];
-        var logProbsBuf = new float[vocabSize];
-
-        int topKCount = 2 * numBeams;
-        for (int b = 0; b < batchSize; b++)
-        {
-            TensorMath.LogSoftmax(step0Logits.AsSpan(b * vocabSize, vocabSize), logProbsBuf);
-            var topCandidates = TensorMath.TopK(logProbsBuf, topKCount);
-
-            int beamIdx = 0;
-            foreach (var (tokenId, score) in topCandidates)
-            {
-                if (tokenId == eosId)
-                {
-                    if (beamIdx < numBeams)
-                        hypotheses[b].Add([eosId], score);
-                    continue;
-                }
-
-                int row = b * numBeams + beamIdx;
-                beamScores[row] = score;
-                beamTokens[row] = [tokenId];
-                nextInputIds[row] = tokenId;
-                beamIdx++;
-                if (beamIdx == numBeams)
-                    break;
-            }
-
-            while (beamIdx < numBeams)
-            {
-                int row = b * numBeams + beamIdx;
-                beamScores[row] = -1e9f;
-                beamTokens[row] = [padId];
-                nextInputIds[row] = padId;
-                beamIdx++;
-            }
-
-            if (hypotheses[b].IsDone(beamScores[b * numBeams], curLen: 2))
-                batchDone[b] = true;
-        }
-
-        var expandedMask = TensorMath.RepeatInterleave(encAttnMask, batchSize, numBeams);
-        long[] expandedEncKvShape = [batchBeams, encKvShape0[1], encKvShape0[2], encKvShape0[3]];
-        long[] decKvShape = [batchBeams, decKvShape0[1], decKvShape0[2], decKvShape0[3]];
-
-        var decKeys = new float[_decoderLayers][];
-        var decVals = new float[_decoderLayers][];
-        var encKeyOrts = new OrtValue[_decoderLayers];
-        var encValOrts = new OrtValue[_decoderLayers];
-        var staticInputs = new List<OrtValue>();
-
-        var maskOrt = OrtValue.CreateTensorValueFromMemory(expandedMask, [batchBeams, maxSrcLen]);
-        staticInputs.Add(maskOrt);
-
-        for (int l = 0; l < _decoderLayers; l++)
-        {
-            decKeys[l] = TensorMath.RepeatInterleave(decKeys0[l], batchSize, numBeams);
-            decVals[l] = TensorMath.RepeatInterleave(decVals0[l], batchSize, numBeams);
-            var ek = TensorMath.RepeatInterleave(encKeys0[l], batchSize, numBeams);
-            var ev = TensorMath.RepeatInterleave(encVals0[l], batchSize, numBeams);
-            encKeyOrts[l] = OrtValue.CreateTensorValueFromMemory(ek, expandedEncKvShape);
-            encValOrts[l] = OrtValue.CreateTensorValueFromMemory(ev, expandedEncKvShape);
-            staticInputs.Add(encKeyOrts[l]);
-            staticInputs.Add(encValOrts[l]);
-        }
-
+        var activeOrigIndices = new int[batchSize];
+        var nextOrigIndices = new int[batchSize];
+        var keepActivePositions = new int[batchSize];
         var parentBeamIndices = new int[batchBeams];
+        var selectedBeamRows = new int[batchBeams];
+        var candidates = new List<(int BeamOffset, int TokenId, float Score)>(numBeams * topKCount);
+
+        float[] scratchLogits = ArrayPool<float>.Shared.Rent(vocabSize);
+        long[]? maskBuf = null;
+        long[]? decInputIdsBuf = null;
+        OrtValue? maskOrt = null;
+        OrtValue? idOrt = null;
+        var ownedEncKeyOrts = new OrtValue?[_decoderLayers];
+        var ownedEncValOrts = new OrtValue?[_decoderLayers];
+        var ownedEncKeyBufs = new float[_decoderLayers][];
+        var ownedEncValBufs = new float[_decoderLayers][];
+        var ownedDecKeyOrts = new OrtValue?[_decoderLayers];
+        var ownedDecValOrts = new OrtValue?[_decoderLayers];
+        var ownedDecKeyBufs = new float[_decoderLayers][];
+        var ownedDecValBufs = new float[_decoderLayers][];
+        IDisposableReadOnlyCollection<OrtValue>? prevStepOutputs = null;
 
         try
         {
-            for (int step = 1; step < maxNewTokens; step++)
+            Span<(int Index, float Value)> topBuf = topKCount <= 64
+                ? stackalloc (int Index, float Value)[topKCount]
+                : new (int Index, float Value)[topKCount];
+
+            ReadOnlySpan<float> step0Logits = step0Outputs[0].GetTensorDataAsSpan<float>();
+            int activeBatch = 0;
+
+            for (int b = 0; b < batchSize; b++)
             {
-                if (batchDone.All(d => d))
-                    break;
+                var rowLogits = step0Logits.Slice(b * vocabSize, vocabSize);
+                float logSumExp = TensorMath.LogSumExp(rowLogits, scratchLogits.AsSpan(0, vocabSize));
+                TensorMath.TopK(rowLogits, topBuf);
 
-                float[] stepLogits;
-                var newDecKeys = new float[_decoderLayers][];
-                var newDecVals = new float[_decoderLayers][];
-                long[] newDecKvShape = decKvShape;
-
-                var stepInputs = new Dictionary<string, OrtValue>
+                int beamIdx = 0;
+                for (int t = 0; t < topKCount; t++)
                 {
-                    ["encoder_attention_mask"] = maskOrt,
-                };
-                var tempOrts = new List<OrtValue>();
-                try
-                {
-                    var idOrt = OrtValue.CreateTensorValueFromMemory(nextInputIds, [batchBeams, 1]);
-                    tempOrts.Add(idOrt);
-                    stepInputs["input_ids"] = idOrt;
+                    var (tokenId, logit) = topBuf[t];
+                    if (tokenId < 0)
+                        break;
 
-                    for (int l = 0; l < _decoderLayers; l++)
+                    float score = logit - logSumExp;
+                    if (tokenId == eosId)
                     {
-                        var dkOrt = OrtValue.CreateTensorValueFromMemory(decKeys[l], decKvShape);
-                        var dvOrt = OrtValue.CreateTensorValueFromMemory(decVals[l], decKvShape);
-                        tempOrts.Add(dkOrt);
-                        tempOrts.Add(dvOrt);
-
-                        stepInputs[$"past_key_values.{l}.decoder.key"] = dkOrt;
-                        stepInputs[$"past_key_values.{l}.decoder.value"] = dvOrt;
-                        stepInputs[$"past_key_values.{l}.encoder.key"] = encKeyOrts[l];
-                        stepInputs[$"past_key_values.{l}.encoder.value"] = encValOrts[l];
+                        if (beamIdx < numBeams)
+                            hypotheses[b].Add([eosId], score);
+                        continue;
                     }
 
-                    using var outputs = _decoderWithPastSession.Run(_runOptions, stepInputs, _decoderWithPastSession.OutputNames);
-                    stepLogits = outputs[0].GetTensorDataAsSpan<float>().ToArray();
-                    for (int l = 0; l < _decoderLayers; l++)
+                    int row = activeBatch * numBeams + beamIdx;
+                    beamScores[row] = score;
+                    beamNodeIds[row] = nodePool.Count;
+                    nodePool.Add(new BeamNode(-1, tokenId, 1));
+                    nextInputIds[row] = tokenId;
+                    beamIdx++;
+                    if (beamIdx == numBeams)
+                        break;
+                }
+
+                while (beamIdx < numBeams)
+                {
+                    int row = activeBatch * numBeams + beamIdx;
+                    beamScores[row] = -1e9f;
+                    beamNodeIds[row] = nodePool.Count;
+                    nodePool.Add(new BeamNode(-1, padId, 1));
+                    nextInputIds[row] = padId;
+                    beamIdx++;
+                }
+
+                if (hypotheses[b].IsDone(beamScores[activeBatch * numBeams], curLen: 2))
+                    batchDone[b] = true;
+
+                if (!batchDone[b])
+                {
+                    activeOrigIndices[activeBatch] = b;
+                    activeBatch++;
+                }
+            }
+
+            if (activeBatch == 0 || maxNewTokens <= 1)
+            {
+                return FinalizeBeamResults(batchSize, numBeams, activeBatch, activeOrigIndices, batchDone, hypotheses, nodePool, beamNodeIds, beamScores);
+            }
+
+            int activeRows = activeBatch * numBeams;
+            var expandIndices = new int[batchBeams];
+            for (int p = 0; p < activeBatch; p++)
+            {
+                int origB = activeOrigIndices[p];
+                int rowBase = p * numBeams;
+                for (int k = 0; k < numBeams; k++)
+                    expandIndices[rowBase + k] = origB;
+            }
+            ReadOnlySpan<int> expandSpan = expandIndices.AsSpan(0, activeRows);
+
+            maskBuf = ArrayPool<long>.Shared.Rent(activeRows * maxSrcLen);
+            decInputIdsBuf = ArrayPool<long>.Shared.Rent(activeRows);
+
+            TensorMath.GatherBatchRows(encAttnMask, batchSize, expandSpan, maskBuf.AsSpan(0, activeRows * maxSrcLen));
+            nextInputIds.AsSpan(0, activeRows).CopyTo(decInputIdsBuf);
+
+            maskOrt = OrtValue.CreateTensorValueFromMemory(
+                OrtMemoryInfo.DefaultInstance,
+                maskBuf.AsMemory(0, activeRows * maxSrcLen),
+                [activeRows, maxSrcLen]);
+            idOrt = OrtValue.CreateTensorValueFromMemory(
+                OrtMemoryInfo.DefaultInstance,
+                decInputIdsBuf.AsMemory(0, activeRows),
+                [activeRows, 1]);
+
+            var stepInputValues = new OrtValue[2 + _decoderLayers * 4];
+            stepInputValues[0] = maskOrt;
+            stepInputValues[1] = idOrt;
+
+            for (int l = 0; l < _decoderLayers; l++)
+            {
+                int srcBase = 1 + l * 4;
+                int dstBase = 2 + l * 4;
+
+                var (dkOrt, dkBuf) = GatherOrtTensor(step0Outputs[srcBase], batchSize, expandSpan);
+                var (dvOrt, dvBuf) = GatherOrtTensor(step0Outputs[srcBase + 1], batchSize, expandSpan);
+                var (ekOrt, ekBuf) = GatherOrtTensor(step0Outputs[srcBase + 2], batchSize, expandSpan);
+                var (evOrt, evBuf) = GatherOrtTensor(step0Outputs[srcBase + 3], batchSize, expandSpan);
+
+                ownedDecKeyOrts[l] = dkOrt;
+                ownedDecKeyBufs[l] = dkBuf;
+                ownedDecValOrts[l] = dvOrt;
+                ownedDecValBufs[l] = dvBuf;
+                ownedEncKeyOrts[l] = ekOrt;
+                ownedEncKeyBufs[l] = ekBuf;
+                ownedEncValOrts[l] = evOrt;
+                ownedEncValBufs[l] = evBuf;
+
+                stepInputValues[dstBase] = dkOrt;
+                stepInputValues[dstBase + 1] = dvOrt;
+                stepInputValues[dstBase + 2] = ekOrt;
+                stepInputValues[dstBase + 3] = evOrt;
+            }
+
+            for (int step = 1; step < maxNewTokens; step++)
+            {
+                var currentOutputs = _decoderWithPastSession.Run(
+                    _runOptions,
+                    _decoderWithPastInputNames,
+                    stepInputValues,
+                    _decoderWithPastSession.OutputNames);
+
+                bool disposeCurrent = true;
+                try
+                {
+                    bool isLastStep = step == maxNewTokens - 1;
+                    ReadOnlySpan<float> stepLogits = currentOutputs[0].GetTensorDataAsSpan<float>();
+                    int newActive = 0;
+
+                    for (int pos = 0; pos < activeBatch; pos++)
                     {
-                        int baseIdx = 1 + l * 2;
-                        newDecKvShape = outputs[baseIdx].GetTensorTypeAndShape().Shape;
-                        newDecKeys[l] = outputs[baseIdx].GetTensorDataAsSpan<float>().ToArray();
-                        newDecVals[l] = outputs[baseIdx + 1].GetTensorDataAsSpan<float>().ToArray();
+                        int origB = activeOrigIndices[pos];
+                        int rowBase = pos * numBeams;
+                        candidates.Clear();
+
+                        for (int k = 0; k < numBeams; k++)
+                        {
+                            int row = rowBase + k;
+                            var rowLogits = stepLogits.Slice(row * vocabSize, vocabSize);
+                            float logSumExp = TensorMath.LogSumExp(rowLogits, scratchLogits.AsSpan(0, vocabSize));
+
+                            if (isLastStep && forcedEosId.HasValue)
+                            {
+                                int forcedId = forcedEosId.Value;
+                                candidates.Add((k, forcedId, beamScores[row] + (rowLogits[forcedId] - logSumExp)));
+                            }
+                            else
+                            {
+                                TensorMath.TopK(rowLogits, topBuf);
+                                for (int t = 0; t < topKCount; t++)
+                                {
+                                    var (tok, logit) = topBuf[t];
+                                    if (tok < 0)
+                                        break;
+                                    candidates.Add((k, tok, beamScores[row] + (logit - logSumExp)));
+                                }
+                            }
+                        }
+
+                        candidates.Sort(CandidateScoreDescending);
+
+                        int nextIdx = 0;
+                        int seenCount = 0;
+                        for (int c = 0; c < candidates.Count; c++)
+                        {
+                            var (beamOffset, tokenId, score) = candidates[c];
+                            int parentRow = rowBase + beamOffset;
+                            int parentNodeId = beamNodeIds[parentRow];
+
+                            if (tokenId == eosId)
+                            {
+                                if (seenCount < numBeams)
+                                {
+                                    var finishedSeq = ReconstructSequence(nodePool, parentNodeId, eosId);
+                                    hypotheses[origB].Add(finishedSeq, score);
+                                }
+                                seenCount++;
+                                continue;
+                            }
+
+                            int outRow = rowBase + nextIdx;
+                            parentBeamIndices[outRow] = parentRow;
+                            nextBeamNodeIds[outRow] = nodePool.Count;
+                            nodePool.Add(new BeamNode(parentNodeId, tokenId, nodePool[parentNodeId].Length + 1));
+                            nextBeamScores[outRow] = score;
+                            nextInputIds[outRow] = tokenId;
+
+                            nextIdx++;
+                            seenCount++;
+                            if (nextIdx == numBeams)
+                                break;
+                        }
+
+                        while (nextIdx < numBeams)
+                        {
+                            int outRow = rowBase + nextIdx;
+                            parentBeamIndices[outRow] = rowBase;
+                            nextBeamNodeIds[outRow] = beamNodeIds[rowBase];
+                            nextBeamScores[outRow] = -1e9f;
+                            nextInputIds[outRow] = padId;
+                            nextIdx++;
+                        }
+
+                        if (hypotheses[origB].IsDone(nextBeamScores[rowBase], curLen: step + 2))
+                            batchDone[origB] = true;
+
+                        if (!batchDone[origB])
+                        {
+                            keepActivePositions[newActive] = pos;
+                            nextOrigIndices[newActive] = origB;
+                            newActive++;
+                        }
+                    }
+
+                    if (newActive == 0 || isLastStep)
+                    {
+                        (beamNodeIds, nextBeamNodeIds) = (nextBeamNodeIds, beamNodeIds);
+                        (beamScores, nextBeamScores) = (nextBeamScores, beamScores);
+                        break;
+                    }
+
+                    int newActiveRows = newActive * numBeams;
+                    bool shrunk = newActive < activeBatch;
+                    bool isIdentity = !shrunk;
+
+                    if (!shrunk)
+                    {
+                        for (int i = 0; i < activeRows; i++)
+                        {
+                            selectedBeamRows[i] = parentBeamIndices[i];
+                            if (parentBeamIndices[i] != i)
+                                isIdentity = false;
+                        }
+
+                        (beamNodeIds, nextBeamNodeIds) = (nextBeamNodeIds, beamNodeIds);
+                        (beamScores, nextBeamScores) = (nextBeamScores, beamScores);
+                        nextInputIds.AsSpan(0, activeRows).CopyTo(decInputIdsBuf);
+                    }
+                    else
+                    {
+                        for (int np = 0; np < newActive; np++)
+                        {
+                            int oldBase = keepActivePositions[np] * numBeams;
+                            int newBase = np * numBeams;
+                            for (int k = 0; k < numBeams; k++)
+                            {
+                                selectedBeamRows[newBase + k] = parentBeamIndices[oldBase + k];
+                                beamNodeIds[newBase + k] = nextBeamNodeIds[oldBase + k];
+                                beamScores[newBase + k] = nextBeamScores[oldBase + k];
+                                decInputIdsBuf[newBase + k] = nextInputIds[oldBase + k];
+                            }
+                        }
+
+                        Array.Copy(nextOrigIndices, activeOrigIndices, newActive);
+                    }
+
+                    ReadOnlySpan<int> selectedSpan = selectedBeamRows.AsSpan(0, newActiveRows);
+
+                    if (!shrunk && isIdentity)
+                    {
+                        // Zero-copy KV-cache chaining when every beam stayed in its own slot.
+                        DisposeAndReturnLayerBuffers(ownedDecKeyOrts, ownedDecValOrts, ownedDecKeyBufs, ownedDecValBufs);
+
+                        for (int l = 0; l < _decoderLayers; l++)
+                        {
+                            int srcBase = 1 + l * 2;
+                            int dstBase = 2 + l * 4;
+                            stepInputValues[dstBase] = currentOutputs[srcBase];
+                            stepInputValues[dstBase + 1] = currentOutputs[srcBase + 1];
+                        }
+
+                        prevStepOutputs?.Dispose();
+                        prevStepOutputs = currentOutputs;
+                        disposeCurrent = false;
+                    }
+                    else if (!shrunk)
+                    {
+                        // Single-pass pooled reorder directly from ONNX output spans.
+                        var newDecKeyBufs = new float[_decoderLayers][];
+                        var newDecValBufs = new float[_decoderLayers][];
+                        var newDecKeyShapes = new long[_decoderLayers][];
+                        var newDecValShapes = new long[_decoderLayers][];
+
+                        for (int l = 0; l < _decoderLayers; l++)
+                        {
+                            int srcDecBase = 1 + l * 2;
+                            (newDecKeyBufs[l], newDecKeyShapes[l]) = GatherToPooledArray(currentOutputs[srcDecBase], activeRows, selectedSpan);
+                            (newDecValBufs[l], newDecValShapes[l]) = GatherToPooledArray(currentOutputs[srcDecBase + 1], activeRows, selectedSpan);
+                        }
+
+                        DisposeAndReturnLayerBuffers(ownedDecKeyOrts, ownedDecValOrts, ownedDecKeyBufs, ownedDecValBufs);
+                        prevStepOutputs?.Dispose();
+                        prevStepOutputs = null;
+                        currentOutputs.Dispose();
+                        disposeCurrent = false;
+
+                        for (int l = 0; l < _decoderLayers; l++)
+                        {
+                            ownedDecKeyBufs[l] = newDecKeyBufs[l];
+                            ownedDecValBufs[l] = newDecValBufs[l];
+
+                            int dkLen = ComputeElementCount(newDecKeyShapes[l]);
+                            int dvLen = ComputeElementCount(newDecValShapes[l]);
+
+                            var dkOrt = OrtValue.CreateTensorValueFromMemory(OrtMemoryInfo.DefaultInstance, newDecKeyBufs[l].AsMemory(0, dkLen), newDecKeyShapes[l]);
+                            var dvOrt = OrtValue.CreateTensorValueFromMemory(OrtMemoryInfo.DefaultInstance, newDecValBufs[l].AsMemory(0, dvLen), newDecValShapes[l]);
+
+                            ownedDecKeyOrts[l] = dkOrt;
+                            ownedDecValOrts[l] = dvOrt;
+
+                            int dstBase = 2 + l * 4;
+                            stepInputValues[dstBase] = dkOrt;
+                            stepInputValues[dstBase + 1] = dvOrt;
+                        }
+                    }
+                    else
+                    {
+                        // Compact mask + encoder KV and compact/reorder decoder KV in one pass.
+                        BuildCompactBeamIndices(keepActivePositions.AsSpan(0, newActive), numBeams, expandIndices.AsSpan(0, newActiveRows));
+                        ReadOnlySpan<int> encCompactSpan = expandIndices.AsSpan(0, newActiveRows);
+
+                        long[] newMaskBuf = ArrayPool<long>.Shared.Rent(newActiveRows * maxSrcLen);
+                        TensorMath.GatherBatchRows(
+                            maskBuf.AsSpan(0, activeRows * maxSrcLen),
+                            activeRows,
+                            encCompactSpan,
+                            newMaskBuf.AsSpan(0, newActiveRows * maxSrcLen));
+
+                        var newEncKeyBufs = new float[_decoderLayers][];
+                        var newEncValBufs = new float[_decoderLayers][];
+                        var newEncKeyShapes = new long[_decoderLayers][];
+                        var newEncValShapes = new long[_decoderLayers][];
+                        var newDecKeyBufs = new float[_decoderLayers][];
+                        var newDecValBufs = new float[_decoderLayers][];
+                        var newDecKeyShapes = new long[_decoderLayers][];
+                        var newDecValShapes = new long[_decoderLayers][];
+
+                        for (int l = 0; l < _decoderLayers; l++)
+                        {
+                            int srcDecBase = 1 + l * 2;
+                            int srcEncBase = 2 + l * 4 + 2;
+
+                            (newEncKeyBufs[l], newEncKeyShapes[l]) = GatherToPooledArray(stepInputValues[srcEncBase], activeRows, encCompactSpan);
+                            (newEncValBufs[l], newEncValShapes[l]) = GatherToPooledArray(stepInputValues[srcEncBase + 1], activeRows, encCompactSpan);
+                            (newDecKeyBufs[l], newDecKeyShapes[l]) = GatherToPooledArray(currentOutputs[srcDecBase], activeRows, selectedSpan);
+                            (newDecValBufs[l], newDecValShapes[l]) = GatherToPooledArray(currentOutputs[srcDecBase + 1], activeRows, selectedSpan);
+                        }
+
+                        maskOrt.Dispose();
+                        maskOrt = null;
+                        idOrt.Dispose();
+                        idOrt = null;
+                        DisposeAndReturnLayerBuffers(ownedEncKeyOrts, ownedEncValOrts, ownedEncKeyBufs, ownedEncValBufs);
+                        DisposeAndReturnLayerBuffers(ownedDecKeyOrts, ownedDecValOrts, ownedDecKeyBufs, ownedDecValBufs);
+                        prevStepOutputs?.Dispose();
+                        prevStepOutputs = null;
+                        currentOutputs.Dispose();
+                        disposeCurrent = false;
+
+                        ArrayPool<long>.Shared.Return(maskBuf);
+                        maskBuf = newMaskBuf;
+
+                        maskOrt = OrtValue.CreateTensorValueFromMemory(
+                            OrtMemoryInfo.DefaultInstance,
+                            maskBuf.AsMemory(0, newActiveRows * maxSrcLen),
+                            [newActiveRows, maxSrcLen]);
+                        idOrt = OrtValue.CreateTensorValueFromMemory(
+                            OrtMemoryInfo.DefaultInstance,
+                            decInputIdsBuf.AsMemory(0, newActiveRows),
+                            [newActiveRows, 1]);
+
+                        stepInputValues[0] = maskOrt;
+                        stepInputValues[1] = idOrt;
+
+                        for (int l = 0; l < _decoderLayers; l++)
+                        {
+                            ownedEncKeyBufs[l] = newEncKeyBufs[l];
+                            ownedEncValBufs[l] = newEncValBufs[l];
+                            ownedDecKeyBufs[l] = newDecKeyBufs[l];
+                            ownedDecValBufs[l] = newDecValBufs[l];
+
+                            int ekLen = ComputeElementCount(newEncKeyShapes[l]);
+                            int evLen = ComputeElementCount(newEncValShapes[l]);
+                            int dkLen = ComputeElementCount(newDecKeyShapes[l]);
+                            int dvLen = ComputeElementCount(newDecValShapes[l]);
+
+                            var ekOrt = OrtValue.CreateTensorValueFromMemory(OrtMemoryInfo.DefaultInstance, newEncKeyBufs[l].AsMemory(0, ekLen), newEncKeyShapes[l]);
+                            var evOrt = OrtValue.CreateTensorValueFromMemory(OrtMemoryInfo.DefaultInstance, newEncValBufs[l].AsMemory(0, evLen), newEncValShapes[l]);
+                            var dkOrt = OrtValue.CreateTensorValueFromMemory(OrtMemoryInfo.DefaultInstance, newDecKeyBufs[l].AsMemory(0, dkLen), newDecKeyShapes[l]);
+                            var dvOrt = OrtValue.CreateTensorValueFromMemory(OrtMemoryInfo.DefaultInstance, newDecValBufs[l].AsMemory(0, dvLen), newDecValShapes[l]);
+
+                            ownedEncKeyOrts[l] = ekOrt;
+                            ownedEncValOrts[l] = evOrt;
+                            ownedDecKeyOrts[l] = dkOrt;
+                            ownedDecValOrts[l] = dvOrt;
+
+                            int dstBase = 2 + l * 4;
+                            stepInputValues[dstBase] = dkOrt;
+                            stepInputValues[dstBase + 1] = dvOrt;
+                            stepInputValues[dstBase + 2] = ekOrt;
+                            stepInputValues[dstBase + 3] = evOrt;
+                        }
+
+                        activeBatch = newActive;
+                        activeRows = newActiveRows;
                     }
                 }
                 finally
                 {
-                    foreach (var o in tempOrts) o.Dispose();
-                }
-
-                var nextBeamTokens = new List<int>[batchBeams];
-                var nextBeamScores = new float[batchBeams];
-                bool isLastStep = step == maxNewTokens - 1;
-
-                for (int b = 0; b < batchSize; b++)
-                {
-                    if (batchDone[b])
-                    {
-                        for (int k = 0; k < numBeams; k++)
-                        {
-                            int row = b * numBeams + k;
-                            parentBeamIndices[row] = row;
-                            nextBeamTokens[row] = beamTokens[row];
-                            nextBeamScores[row] = beamScores[row];
-                            nextInputIds[row] = padId;
-                        }
-                        continue;
-                    }
-
-                    var candidates = new List<(int BeamOffset, int TokenId, float Score)>(numBeams * topKCount);
-                    for (int k = 0; k < numBeams; k++)
-                    {
-                        int row = b * numBeams + k;
-                        TensorMath.LogSoftmax(stepLogits.AsSpan(row * vocabSize, vocabSize), logProbsBuf);
-
-                        if (isLastStep && _tokenizer.ForcedEosTokenId.HasValue)
-                        {
-                            int forcedId = _tokenizer.ForcedEosTokenId.Value;
-                            candidates.Add((k, forcedId, beamScores[row] + logProbsBuf[forcedId]));
-                        }
-                        else
-                        {
-                            var beamTop = TensorMath.TopK(logProbsBuf, topKCount);
-                            foreach (var (tok, lp) in beamTop)
-                                candidates.Add((k, tok, beamScores[row] + lp));
-                        }
-                    }
-
-                    candidates.Sort((a, c) => c.Score.CompareTo(a.Score));
-
-                    int nextIdx = 0;
-                    int seenCount = 0;
-                    foreach (var (beamOffset, tokenId, score) in candidates)
-                    {
-                        int parentRow = b * numBeams + beamOffset;
-                        if (tokenId == eosId)
-                        {
-                            if (seenCount < numBeams)
-                            {
-                                var finishedSeq = new int[beamTokens[parentRow].Count + 1];
-                                beamTokens[parentRow].CopyTo(finishedSeq);
-                                finishedSeq[^1] = eosId;
-                                hypotheses[b].Add(finishedSeq, score);
-                            }
-                            seenCount++;
-                            continue;
-                        }
-
-                        int outRow = b * numBeams + nextIdx;
-                        parentBeamIndices[outRow] = parentRow;
-                        var seq = new List<int>(beamTokens[parentRow].Count + 1);
-                        seq.AddRange(beamTokens[parentRow]);
-                        seq.Add(tokenId);
-                        nextBeamTokens[outRow] = seq;
-                        nextBeamScores[outRow] = score;
-                        nextInputIds[outRow] = tokenId;
-
-                        nextIdx++;
-                        seenCount++;
-                        if (nextIdx == numBeams)
-                            break;
-                    }
-
-                    while (nextIdx < numBeams)
-                    {
-                        int outRow = b * numBeams + nextIdx;
-                        parentBeamIndices[outRow] = b * numBeams;
-                        nextBeamTokens[outRow] = beamTokens[b * numBeams];
-                        nextBeamScores[outRow] = -1e9f;
-                        nextInputIds[outRow] = padId;
-                        nextIdx++;
-                    }
-
-                    if (hypotheses[b].IsDone(nextBeamScores[b * numBeams], curLen: step + 2))
-                        batchDone[b] = true;
-                }
-
-                beamTokens = nextBeamTokens;
-                beamScores = nextBeamScores;
-                decKvShape = newDecKvShape;
-
-                for (int l = 0; l < _decoderLayers; l++)
-                {
-                    decKeys[l] = TensorMath.ReorderBatchRows(newDecKeys[l], batchBeams, parentBeamIndices);
-                    decVals[l] = TensorMath.ReorderBatchRows(newDecVals[l], batchBeams, parentBeamIndices);
+                    if (disposeCurrent)
+                        currentOutputs.Dispose();
                 }
             }
+
+            return FinalizeBeamResults(batchSize, numBeams, activeBatch, activeOrigIndices, batchDone, hypotheses, nodePool, beamNodeIds, beamScores);
         }
         finally
         {
-            foreach (var o in staticInputs) o.Dispose();
+            maskOrt?.Dispose();
+            idOrt?.Dispose();
+            DisposeAndReturnLayerBuffers(ownedEncKeyOrts, ownedEncValOrts, ownedEncKeyBufs, ownedEncValBufs);
+            DisposeAndReturnLayerBuffers(ownedDecKeyOrts, ownedDecValOrts, ownedDecKeyBufs, ownedDecValBufs);
+            prevStepOutputs?.Dispose();
+            if (maskBuf is not null)
+                ArrayPool<long>.Shared.Return(maskBuf);
+            if (decInputIdsBuf is not null)
+                ArrayPool<long>.Shared.Return(decInputIdsBuf);
+            ArrayPool<float>.Shared.Return(scratchLogits);
+        }
+    }
+
+    private static int[][] FinalizeBeamResults(
+        int batchSize,
+        int numBeams,
+        int activeBatch,
+        int[] activeOrigIndices,
+        bool[] batchDone,
+        BeamHypotheses[] hypotheses,
+        List<BeamNode> nodePool,
+        int[] beamNodeIds,
+        float[] beamScores)
+    {
+        for (int pos = 0; pos < activeBatch; pos++)
+        {
+            int origB = activeOrigIndices[pos];
+            if (batchDone[origB])
+                continue;
+
+            int rowBase = pos * numBeams;
+            for (int k = 0; k < numBeams; k++)
+            {
+                int row = rowBase + k;
+                hypotheses[origB].Add(ReconstructSequence(nodePool, beamNodeIds[row]), beamScores[row]);
+            }
         }
 
         var results = new int[batchSize][];
         for (int b = 0; b < batchSize; b++)
-        {
-            if (!batchDone[b])
-            {
-                for (int k = 0; k < numBeams; k++)
-                {
-                    int row = b * numBeams + k;
-                    hypotheses[b].Add(beamTokens[row].ToArray(), beamScores[row]);
-                }
-            }
             results[b] = hypotheses[b].BestSequence();
-        }
-
         return results;
+    }
+
+    private static int[][] BuildSequenceArrays(List<int>[] sequences)
+    {
+        var results = new int[sequences.Length][];
+        for (int i = 0; i < sequences.Length; i++)
+            results[i] = [.. sequences[i]];
+        return results;
+    }
+
+    private static (float[] Buffer, long[] Shape) GatherToPooledArray(
+        OrtValue source,
+        int sourceBatchCount,
+        ReadOnlySpan<int> selectedIndices)
+    {
+        var shape = source.GetTensorTypeAndShape().Shape;
+        shape[0] = selectedIndices.Length;
+        int elemCount = ComputeElementCount(shape);
+        float[] buffer = ArrayPool<float>.Shared.Rent(elemCount);
+        TensorMath.GatherBatchRows(
+            source.GetTensorDataAsSpan<float>(),
+            sourceBatchCount,
+            selectedIndices,
+            buffer.AsSpan(0, elemCount));
+        return (buffer, shape);
+    }
+
+    private static (OrtValue Tensor, float[] Buffer) GatherOrtTensor(
+        OrtValue source,
+        int sourceBatchCount,
+        ReadOnlySpan<int> selectedIndices)
+    {
+        var (buffer, shape) = GatherToPooledArray(source, sourceBatchCount, selectedIndices);
+        int elemCount = ComputeElementCount(shape);
+        try
+        {
+            var ort = OrtValue.CreateTensorValueFromMemory(
+                OrtMemoryInfo.DefaultInstance,
+                buffer.AsMemory(0, elemCount),
+                shape);
+            return (ort, buffer);
+        }
+        catch
+        {
+            ArrayPool<float>.Shared.Return(buffer);
+            throw;
+        }
+    }
+
+    private static int ComputeElementCount(long[] shape)
+    {
+        long total = 1;
+        for (int i = 0; i < shape.Length; i++)
+            total *= shape[i];
+        return checked((int)total);
+    }
+
+    private static void DisposeAndReturnLayerBuffers(
+        OrtValue?[] keyOrts,
+        OrtValue?[] valOrts,
+        float[][] keyBufs,
+        float[][] valBufs)
+    {
+        for (int l = 0; l < keyOrts.Length; l++)
+        {
+            keyOrts[l]?.Dispose();
+            keyOrts[l] = null;
+            valOrts[l]?.Dispose();
+            valOrts[l] = null;
+
+            if (keyBufs[l] is { Length: > 0 } kb)
+            {
+                ArrayPool<float>.Shared.Return(kb);
+                keyBufs[l] = [];
+            }
+            if (valBufs[l] is { Length: > 0 } vb)
+            {
+                ArrayPool<float>.Shared.Return(vb);
+                valBufs[l] = [];
+            }
+        }
     }
 
     /// <inheritdoc />

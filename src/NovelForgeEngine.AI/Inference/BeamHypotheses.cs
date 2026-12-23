@@ -29,10 +29,20 @@ internal sealed class BeamHypotheses(int numBeams, float lengthPenalty)
                 _beams.RemoveAt(worstIdx);
             }
 
-            _worstScore = _beams.Min(b => b.Score);
+            float worst = _beams[0].Score;
+            for (int i = 1; i < _beams.Count; i++)
+            {
+                if (_beams[i].Score < worst)
+                    worst = _beams[i].Score;
+            }
+            _worstScore = worst;
         }
     }
 
+    /// <summary>
+    /// Determines whether enough finished hypotheses exist that the best attainable score
+    /// can no longer exceed the worst tracked hypothesis.
+    /// </summary>
     public bool IsDone(float bestSumLogProbs, int curLen)
     {
         if (_beams.Count < numBeams)
@@ -42,10 +52,24 @@ internal sealed class BeamHypotheses(int numBeams, float lengthPenalty)
         return _worstScore >= highestAttainable;
     }
 
+    /// <summary>
+    /// Returns the token sequence with the highest length-penalized score.
+    /// </summary>
     public int[] BestSequence()
     {
         if (_beams.Count == 0)
             return [];
-        return _beams.OrderByDescending(b => b.Score).First().Tokens;
+
+        int bestIdx = 0;
+        float bestScore = _beams[0].Score;
+        for (int i = 1; i < _beams.Count; i++)
+        {
+            if (_beams[i].Score > bestScore)
+            {
+                bestScore = _beams[i].Score;
+                bestIdx = i;
+            }
+        }
+        return _beams[bestIdx].Tokens;
     }
 }

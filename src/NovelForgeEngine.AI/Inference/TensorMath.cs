@@ -1,3 +1,6 @@
+using System.Numerics;
+using System.Numerics.Tensors;
+
 namespace NovelForgeEngine.AI;
 
 /// <summary>
@@ -10,72 +13,123 @@ internal static class TensorMath
     /// </summary>
     public static int ArgMax(ReadOnlySpan<float> values)
     {
-        int bestIdx = 0;
-        float bestVal = values[0];
-        for (int i = 1; i < values.Length; i++)
-        {
-            if (values[i] > bestVal)
-            {
-                bestVal = values[i];
-                bestIdx = i;
-            }
-        }
-        return bestIdx;
+        if (values.IsEmpty)
+            throw new ArgumentException("Span must not be empty.", nameof(values));
+
+        return TensorPrimitives.IndexOfMax(values);
+    }
+
+    /// <summary>
+    /// Computes numerically stable <c>log(sum(exp(logits)))</c> using SIMD primitives and
+    /// <paramref name="scratch"/> as temporary storage.
+    /// </summary>
+    public static float LogSumExp(ReadOnlySpan<float> logits, Span<float> scratch)
+    {
+        float max = TensorPrimitives.Max(logits);
+        TensorPrimitives.Subtract(logits, max, scratch);
+        TensorPrimitives.Exp(scratch, scratch);
+        float sumExp = TensorPrimitives.Sum(scratch);
+        return max + MathF.Log(sumExp);
     }
 
     /// <summary>
     /// Computes numerically stable log-softmax probabilities from raw logits into <paramref name="output"/>.
     /// </summary>
-    public static void LogSoftmax(ReadOnlySpan<float> logits, float[] output)
+    public static void LogSoftmax(ReadOnlySpan<float> logits, Span<float> output)
     {
-        float max = float.NegativeInfinity;
-        for (int i = 0; i < logits.Length; i++)
+        float logSumExp = LogSumExp(logits, output);
+        TensorPrimitives.Subtract(logits, logSumExp, output);
+    }
+
+    /// <summary>
+    /// Selects the top <paramref name="destination"/>.Length highest-scoring elements in descending order
+    /// without allocating.
+    /// </summary>
+    public static void TopK(ReadOnlySpan<float> values, Span<(int Index, float Value)> destination)
+    {
+        if (destination.IsEmpty)
+            return;
+
+        destination.Fill((-1, float.NegativeInfinity));
+
+        float minVal = float.NegativeInfinity;
+        int minPos = 0;
+        int i = 0;
+
+        if (Vector.IsHardwareAccelerated && values.Length >= Vector<float>.Count * 4)
         {
-            if (logits[i] > max) max = logits[i];
+            int vecLen = Vector<float>.Count;
+            var minVec = new Vector<float>(minVal);
+
+            for (; i <= values.Length - vecLen; i += vecLen)
+            {
+                var v = new Vector<float>(values.Slice(i, vecLen));
+                if (!Vector.GreaterThanAny(v, minVec))
+                    continue;
+
+                for (int lane = 0; lane < vecLen; lane++)
+                {
+                    float val = values[i + lane];
+                    if (val <= minVal)
+                        continue;
+
+                    destination[minPos] = (i + lane, val);
+                    FindMin(destination, out minVal, out minPos);
+                    minVec = new Vector<float>(minVal);
+                }
+            }
         }
 
-        double sumExp = 0;
-        for (int i = 0; i < logits.Length; i++)
-            sumExp += Math.Exp(logits[i] - max);
+        for (; i < values.Length; i++)
+        {
+            float val = values[i];
+            if (val <= minVal)
+                continue;
 
-        float logSumExp = max + (float)Math.Log(sumExp);
-        for (int i = 0; i < logits.Length; i++)
-            output[i] = logits[i] - logSumExp;
+            destination[minPos] = (i, val);
+            FindMin(destination, out minVal, out minPos);
+        }
+
+        // Insertion sort descending by Value (stable for ties, zero delegate allocations).
+        for (int a = 1; a < destination.Length; a++)
+        {
+            var key = destination[a];
+            int b = a - 1;
+            while (b >= 0 && destination[b].Value < key.Value)
+            {
+                destination[b + 1] = destination[b];
+                b--;
+            }
+            destination[b + 1] = key;
+        }
     }
 
     /// <summary>
     /// Selects the top <paramref name="k"/> highest-scoring elements in descending order.
     /// </summary>
-    public static (int Index, float Value)[] TopK(float[] values, int k)
+    public static (int Index, float Value)[] TopK(ReadOnlySpan<float> values, int k)
     {
         var top = new (int Index, float Value)[k];
-        for (int i = 0; i < k; i++)
-            top[i] = (-1, float.NegativeInfinity);
-
-        float minVal = float.NegativeInfinity;
-        int minPos = 0;
-
-        for (int i = 0; i < values.Length; i++)
-        {
-            float v = values[i];
-            if (v <= minVal)
-                continue;
-
-            top[minPos] = (i, v);
-            minVal = top[0].Value;
-            minPos = 0;
-            for (int j = 1; j < k; j++)
-            {
-                if (top[j].Value < minVal)
-                {
-                    minVal = top[j].Value;
-                    minPos = j;
-                }
-            }
-        }
-
-        Array.Sort(top, (a, b) => b.Value.CompareTo(a.Value));
+        TopK(values, top);
         return top;
+    }
+
+    /// <summary>
+    /// Copies batch rows selected by <paramref name="selectedIndices"/> from <paramref name="source"/>
+    /// into <paramref name="destination"/>, supporting reordering, shrinking, and expansion.
+    /// </summary>
+    public static void GatherBatchRows<T>(
+        ReadOnlySpan<T> source,
+        int sourceBatchCount,
+        ReadOnlySpan<int> selectedIndices,
+        Span<T> destination)
+    {
+        int rowStride = source.Length / sourceBatchCount;
+        for (int i = 0; i < selectedIndices.Length; i++)
+        {
+            source.Slice(selectedIndices[i] * rowStride, rowStride)
+                .CopyTo(destination.Slice(i * rowStride, rowStride));
+        }
     }
 
     /// <summary>
@@ -102,12 +156,22 @@ internal static class TensorMath
     /// </summary>
     public static float[] ReorderBatchRows(float[] source, int batchCount, int[] parentIndices)
     {
-        int rowStride = source.Length / batchCount;
         var dest = new float[source.Length];
-        for (int i = 0; i < batchCount; i++)
-        {
-            Array.Copy(source, parentIndices[i] * rowStride, dest, i * rowStride, rowStride);
-        }
+        GatherBatchRows<float>(source, batchCount, parentIndices, dest);
         return dest;
+    }
+
+    private static void FindMin(ReadOnlySpan<(int Index, float Value)> items, out float minVal, out int minPos)
+    {
+        minVal = items[0].Value;
+        minPos = 0;
+        for (int j = 1; j < items.Length; j++)
+        {
+            if (items[j].Value < minVal)
+            {
+                minVal = items[j].Value;
+                minPos = j;
+            }
+        }
     }
 }
