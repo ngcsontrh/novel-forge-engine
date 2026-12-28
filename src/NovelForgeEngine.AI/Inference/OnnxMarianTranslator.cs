@@ -348,12 +348,32 @@ internal sealed class OnnxMarianTranslator : IDisposable
         return (outputs, totalTokens);
     }
 
+    private IReadOnlyList<GlossaryEntry>? NormalizeGlossary(IReadOnlyList<GlossaryEntry>? glossary)
+    {
+        if (glossary is null || glossary.Count == 0 || _opencc is null)
+            return glossary;
+
+        var normalized = new List<GlossaryEntry>(glossary.Count);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var entry in glossary)
+        {
+            if (string.IsNullOrEmpty(entry.Source))
+                continue;
+
+            string source = ConvertT2S(entry.Source);
+            if (seen.Add(source))
+                normalized.Add(entry with { Source = source });
+        }
+
+        return normalized;
+    }
+
     private (List<string> Outputs, int[] PerChunkTokens, int TotalTokens) TranslateChunksWithTokenCounts(
         List<SourceChunk> chunks,
         IReadOnlyList<GlossaryEntry>? glossary,
         TranslationRequestOptions? requestOptions)
     {
-        var compiledGlossary = TextChunker.PrepareGlossary(glossary);
+        var compiledGlossary = TextChunker.PrepareGlossary(NormalizeGlossary(glossary));
         var chunkPieces = new List<(string? Text, bool IsGlossary)>[chunks.Count];
         var requests = new List<(int ChunkIndex, int PieceIndex, int UniqueId)>(chunks.Count);
         var uniqueMap = new Dictionary<string, int>(chunks.Count, StringComparer.Ordinal);
@@ -388,6 +408,10 @@ internal sealed class OnnxMarianTranslator : IDisposable
                 if (replacement is not null)
                 {
                     pieceList.Add((replacement, true));
+                }
+                else if (TextChunker.TryTranslatePunctuationOnly(part, out string mappedPunct))
+                {
+                    pieceList.Add((mappedPunct, false));
                 }
                 else
                 {

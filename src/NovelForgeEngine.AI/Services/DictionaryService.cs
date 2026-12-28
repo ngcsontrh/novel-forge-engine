@@ -135,7 +135,11 @@ internal sealed partial class DictionaryService : IDictionaryService
         string[] paths;
         try
         {
-            paths = Directory.GetFiles(directory, "names*.txt", SearchOption.TopDirectoryOnly);
+            paths = Directory.GetFiles(directory, "names*.txt", new EnumerationOptions
+            {
+                MatchCasing = MatchCasing.CaseInsensitive,
+                RecurseSubdirectories = false,
+            });
         }
         catch (IOException)
         {

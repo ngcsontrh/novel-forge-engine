@@ -343,7 +343,55 @@ internal static partial class TextChunker
     }
 
     /// <summary>
-    /// Joins translated segments and glossary replacements with natural spacing around ASCII boundaries.
+    /// Checks whether <paramref name="text"/> contains only whitespace and punctuation/symbols (no letters or digits),
+    /// and if so maps common fullwidth CJK punctuation to standard Vietnamese/Latin punctuation so the segment
+    /// does not need to be sent to the neural translator.
+    /// </summary>
+    public static bool TryTranslatePunctuationOnly(string text, out string mapped)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            mapped = string.Empty;
+            return true;
+        }
+
+        foreach (char c in text)
+        {
+            if (char.IsLetterOrDigit(c))
+            {
+                mapped = string.Empty;
+                return false;
+            }
+        }
+
+        var sb = new StringBuilder(text.Length);
+        foreach (char c in text)
+        {
+            sb.Append(c switch
+            {
+                '。' => '.',
+                '，' => ',',
+                '、' => ',',
+                '；' => ';',
+                '：' => ':',
+                '！' => '!',
+                '？' => '?',
+                '（' => '(',
+                '）' => ')',
+                '【' => '[',
+                '】' => ']',
+                '\u3000' => ' ',
+                _ => c,
+            });
+        }
+
+        mapped = sb.ToString();
+        return true;
+    }
+
+    /// <summary>
+    /// Joins translated segments and glossary replacements with natural spacing around word and punctuation boundaries,
+    /// including non-ASCII Vietnamese accented characters.
     /// </summary>
     public static string JoinTranslatedParts(IReadOnlyList<(string Value, bool IsGlossary)> parts)
     {
@@ -354,9 +402,7 @@ internal static partial class TextChunker
             if ((previousWasGlossary || isGlossary) &&
                 value.Length > 0 &&
                 sb.Length > 0 &&
-                !char.IsWhiteSpace(sb[^1]) &&
-                !char.IsWhiteSpace(value[0]) &&
-                (char.IsAscii(sb[^1]) || char.IsAscii(value[0])))
+                NeedsSpaceBetween(sb[^1], value[0]))
             {
                 sb.Append(' ');
             }
@@ -364,5 +410,24 @@ internal static partial class TextChunker
             previousWasGlossary = isGlossary;
         }
         return sb.ToString();
+    }
+
+    private static bool NeedsSpaceBetween(char prev, char next)
+    {
+        if (char.IsWhiteSpace(prev) || char.IsWhiteSpace(next))
+            return false;
+
+        bool prevWord = char.IsLetterOrDigit(prev);
+        bool nextWord = char.IsLetterOrDigit(next);
+        if (prevWord && nextWord)
+            return true;
+
+        if (nextWord && prev is ',' or '.' or '!' or '?' or ';' or ':' or '”' or '’' or ')' or ']' or '»')
+            return true;
+
+        if (prevWord && next is '“' or '‘' or '(' or '[' or '«')
+            return true;
+
+        return false;
     }
 }

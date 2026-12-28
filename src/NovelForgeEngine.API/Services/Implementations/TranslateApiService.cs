@@ -8,6 +8,7 @@ namespace NovelForgeEngine.API.Services;
 /// <inheritdoc cref="ITranslateApiService" />
 internal sealed class TranslateApiService(
     ITranslationService translationService,
+    IDictionaryService dictionaryService,
     ModelSelectionOptions selectionOptions) : ITranslateApiService
 {
     private const int MaxTextBytes = 20 * 1024 * 1024;
@@ -30,7 +31,7 @@ internal sealed class TranslateApiService(
         if (!translationService.HasModel(modelKey))
             return TypedResults.UnprocessableEntity(new ApiError($"Unknown model or dtype: model='{modelName}', dtype='{dtype}'."));
 
-        var glossary = MapGlossary(request.Glossary);
+        var glossary = BuildEffectiveGlossary(request.Glossary, [request.Text, request.Title]);
 
         try
         {
@@ -90,7 +91,14 @@ internal sealed class TranslateApiService(
         var inputs = request.Chapters
             .Select(c => new ChapterInput(c.Id, c.Text, c.Title))
             .ToList();
-        var glossary = MapGlossary(request.Glossary);
+        var textsToScan = new List<string?>(request.Chapters.Count * 2);
+        foreach (var ch in request.Chapters)
+        {
+            textsToScan.Add(ch.Text);
+            if (!string.IsNullOrWhiteSpace(ch.Title))
+                textsToScan.Add(ch.Title);
+        }
+        var glossary = BuildEffectiveGlossary(request.Glossary, textsToScan);
 
         try
         {
@@ -110,14 +118,42 @@ internal sealed class TranslateApiService(
         }
     }
 
-    private static List<GlossaryEntry>? MapGlossary(IReadOnlyList<GlossaryItemDto>? items)
+    private List<GlossaryEntry>? BuildEffectiveGlossary(
+        IReadOnlyList<GlossaryItemDto>? requestItems,
+        IReadOnlyList<string?> texts)
     {
-        if (items is null || items.Count == 0)
-            return null;
+        List<GlossaryEntry>? merged = null;
+        HashSet<string>? seenSources = null;
 
-        var list = new List<GlossaryEntry>(items.Count);
-        foreach (var item in items)
-            list.Add(new GlossaryEntry(item.Source, item.Target, item.Enabled));
-        return list;
+        if (requestItems is { Count: > 0 })
+        {
+            merged = new List<GlossaryEntry>(requestItems.Count);
+            seenSources = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var item in requestItems)
+            {
+                merged.Add(new GlossaryEntry(item.Source, item.Target, item.Enabled));
+                seenSources.Add(item.Source);
+            }
+        }
+
+        foreach (string? text in texts)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                continue;
+
+            var matches = dictionaryService.ExtractMatches(text);
+            if (matches.Count == 0)
+                continue;
+
+            merged ??= new List<GlossaryEntry>(matches.Count);
+            seenSources ??= new HashSet<string>(StringComparer.Ordinal);
+            foreach (var match in matches)
+            {
+                if (seenSources.Add(match.Source))
+                    merged.Add(match);
+            }
+        }
+
+        return merged;
     }
 }

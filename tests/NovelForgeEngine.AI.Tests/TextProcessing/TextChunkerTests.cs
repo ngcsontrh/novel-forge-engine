@@ -69,7 +69,7 @@ public sealed class TextChunkerTests
     }
 
     [Fact]
-    public void JoinTranslatedParts_DoesNotInsertExtraSpaceWhenWhitespaceAlreadyPresent()
+    public void JoinTranslatedParts_DoesNotInsertExtraSpaceWhenWhitespaceOrClosingPunctuationPresent()
     {
         var joined = TextChunker.JoinTranslatedParts(
         [
@@ -78,7 +78,53 @@ public sealed class TextChunkerTests
             ("!", false),
         ]);
 
-        Assert.Equal("Xin chào Lâm Trần !", joined);
+        Assert.Equal("Xin chào Lâm Trần!", joined);
+    }
+
+    [Fact]
+    public void JoinTranslatedParts_InsertsSpaceAroundVietnameseAccentedBoundaries()
+    {
+        var joined = TextChunker.JoinTranslatedParts(
+        [
+            ("Hắn là", false),
+            ("Độc Cô", true),
+            ("đã đến", false),
+            ("Ô Thản Thành", true),
+            (".", false),
+        ]);
+
+        Assert.Equal("Hắn là Độc Cô đã đến Ô Thản Thành.", joined);
+    }
+
+    [Fact]
+    public void JoinTranslatedParts_FormatsAdjacentNamesWithCommaAndQuotes()
+    {
+        var joined = TextChunker.JoinTranslatedParts(
+        [
+            ("“", false),
+            ("Dương Kế Dũng", true),
+            (",", false),
+            ("Lục Minh", true),
+            ("!”", false),
+        ]);
+
+        Assert.Equal("“Dương Kế Dũng, Lục Minh!”", joined);
+    }
+
+    [Fact]
+    public void TryTranslatePunctuationOnly_MapsCjkPunctuationAndSkipsWords()
+    {
+        Assert.True(TextChunker.TryTranslatePunctuationOnly("、", out string comma));
+        Assert.Equal(",", comma);
+
+        Assert.True(TextChunker.TryTranslatePunctuationOnly("！”", out string exclaimQuote));
+        Assert.Equal("!”", exclaimQuote);
+
+        Assert.True(TextChunker.TryTranslatePunctuationOnly("　（……）", out string parens));
+        Assert.Equal(" (……)", parens);
+
+        Assert.False(TextChunker.TryTranslatePunctuationOnly("走了进来。", out _));
+        Assert.False(TextChunker.TryTranslatePunctuationOnly("123", out _));
     }
 
     [Fact]

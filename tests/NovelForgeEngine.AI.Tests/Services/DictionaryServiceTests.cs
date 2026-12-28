@@ -76,6 +76,22 @@ public sealed class DictionaryServiceTests : IDisposable
         ], matches);
     }
 
+    [Fact]
+    public void ExtractMatches_LoadsUppercaseNamesFilesCaseInsensitively()
+    {
+        Directory.CreateDirectory(_tempDir);
+        string namesFile = Path.Combine(_tempDir, "Names_Fin.txt");
+        File.WriteAllText(namesFile, "林尘=Lâm Trần\n", Encoding.UTF8);
+
+        var service = new DictionaryService([_tempDir]);
+
+        var status = service.GetStatus();
+        Assert.True(status.Available);
+        Assert.Equal(1, status.EntryCount);
+        Assert.Equal(["Names_Fin.txt"], status.Files);
+        Assert.Equal([new GlossaryEntry("林尘", "Lâm Trần")], service.ExtractMatches("林尘拔剑。"));
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {
