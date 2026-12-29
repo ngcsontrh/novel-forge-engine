@@ -44,11 +44,6 @@ internal sealed record TranslationOptions
     /// Enables dialogue quote normalization, balancing, and spacing post-processing.
     /// </summary>
     public bool EnablePostProcessing { get; init; } = true;
-
-    /// <summary>
-    /// Execution provider and hardware accelerator configuration.
-    /// </summary>
-    public ExecutionProviderOptions ExecutionProvider { get; init; } = new();
 }
 
 /// <summary>
@@ -101,11 +96,6 @@ public sealed class NovelForgeAIServiceOptions
     /// Maximum number of concurrent translation operations allowed at once.
     /// </summary>
     public int MaxConcurrentInferences { get; set; } = 1;
-
-    /// <summary>
-    /// Execution provider and hardware accelerator configuration.
-    /// </summary>
-    public ExecutionProviderOptions ExecutionProvider { get; set; } = new();
 
     /// <summary>
     /// Candidate directories searched in order for external <c>names*.txt</c> proper-noun dictionary files.

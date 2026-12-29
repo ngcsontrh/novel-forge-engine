@@ -16,7 +16,7 @@
 - **优化小说对话格式**：自动规范引号，保留章节标题与段落结构。
 - **支持自定义词表（`glossary`）**：保持人名、宗门、境界等专有名词一致。
 - **高效批量翻译**：支持一次提交多个章节。
-- **适配大多数电脑**：开箱即支持 CPU，也可选 GPU 加速（NVIDIA、AMD、Intel、Apple）。
+- **适配大多数电脑**：轻量纯 CPU 镜像，开箱即用。
 
 ---
 
@@ -40,8 +40,8 @@
 | :--- | :--- |
 | **`hachimi60`** *（推荐）* | 翻译质量最佳。 |
 | **`hachimi40`** | 体积更小，在老旧电脑上略快。 |
-| **`fp32`** *（推荐）* | 质量与 GPU 兼容性最佳。 |
-| **`int8`** | 下载更小、内存占用更低（适合纯 CPU 电脑）。 |
+| **`fp32`** *（推荐）* | 翻译质量最佳。 |
+| **`int8`** | 下载更小、内存占用更低（适合纯 CPU 运行）。 |
 
 下载完成后的目录结构如下：
 
@@ -62,60 +62,17 @@ models/
 
 ### 第 2 步：启动引擎
 
-根据你的硬件选择对应的镜像标签：
-
-| 你的硬件 | 镜像标签 | 说明 |
-| :--- | :--- | :--- |
-| 任意电脑（纯 CPU） | `:latest` | 最简单，通用所有设备。 |
-| NVIDIA 显卡 | `:cuda` | NVIDIA 显卡上速度最快。 |
-| AMD / Intel / Apple GPU | `:webgpu` | 通过 Vulkan / D3D12 / Metal 加速。 |
-| Intel CPU / GPU / NPU | `:openvino` | 针对 Intel 硬件优化。 |
-
 #### 方式 A：使用 Docker（推荐）
 
 在包含 `models/` 文件夹的目录下执行：
 
 ```bash
-# 任意电脑（CPU）
 docker run -d --name novelforge-engine -p 8080:8080 \
   -e NOVELFORGE_MODEL=hachimi60 \
   -e NOVELFORGE_DTYPE=fp32 \
   -v ./models:/app/models:ro \
   ghcr.io/ngcsontrh/novel-forge-engine-api:latest
 ```
-
-<details>
-<summary><strong>GPU 启动命令（NVIDIA / AMD / Intel）</strong></summary>
-
-```bash
-# NVIDIA GPU (CUDA)
-docker run -d --name novelforge-engine -p 8080:8080 --gpus all \
-  -e NOVELFORGE_EXECUTION_PROVIDER=cuda \
-  -e NOVELFORGE_MODEL=hachimi60 \
-  -e NOVELFORGE_DTYPE=fp32 \
-  -v ./models:/app/models:ro \
-  ghcr.io/ngcsontrh/novel-forge-engine-api:cuda
-
-# AMD / Intel / NVIDIA GPU (WebGPU / Vulkan)
-docker run -d --name novelforge-engine -p 8080:8080 \
-  --device=/dev/dri --group-add video --group-add render \
-  -e NOVELFORGE_EXECUTION_PROVIDER=webgpu \
-  -e NOVELFORGE_MODEL=hachimi60 \
-  -e NOVELFORGE_DTYPE=fp32 \
-  -v ./models:/app/models:ro \
-  ghcr.io/ngcsontrh/novel-forge-engine-api:webgpu
-
-# Intel CPU / GPU / NPU (OpenVINO)
-docker run -d --name novelforge-engine -p 8080:8080 --device=/dev/dri \
-  -e NOVELFORGE_EXECUTION_PROVIDER=openvino \
-  -e NOVELFORGE_GPU_DEVICE_TYPE=AUTO \
-  -e NOVELFORGE_MODEL=hachimi60 \
-  -e NOVELFORGE_DTYPE=fp32 \
-  -v ./models:/app/models:ro \
-  ghcr.io/ngcsontrh/novel-forge-engine-api:openvino
-```
-
-</details>
 
 <details>
 <summary><strong>使用 docker-compose.yml</strong></summary>
@@ -173,16 +130,12 @@ wslc container remove novelforge-engine   # 删除
 | :--- | :--- | :--- |
 | `NOVELFORGE_MODEL` | `hachimi60` | 默认模型（`hachimi60` 或 `hachimi40`）。 |
 | `NOVELFORGE_DTYPE` | `fp32` | 模型精度（`fp32` 或 `int8`）。 |
-| `NOVELFORGE_EXECUTION_PROVIDER` | `auto` | 硬件模式：`auto`、`cpu`、`cuda`、`webgpu` 或 `openvino`。 |
-| `NOVELFORGE_FALLBACK_TO_CPU` | `true` | GPU 初始化失败时自动回退到 CPU。 |
-| `NOVELFORGE_GPU_DEVICE_ID` | `0` | 多显卡环境下指定使用的 GPU 编号。 |
 
 ---
 
 ## 常见问题排查
 
 - **报错 `503 Service Unavailable` / 找不到模型**：请确认挂载到 `/app/models` 的是*包含* `HachimiMT-60-QT-ONNX/...` 的目录，且 `NOVELFORGE_MODEL`、`NOVELFORGE_DTYPE` 与已下载的模型一致。
-- **没有使用 GPU**：确认已拉取对应的 GPU 标签（`:cuda`、`:webgpu` 或 `:openvino`），并传入了 GPU 参数（`--gpus all` 或 `--device=/dev/dri`）。推荐使用 `fp32` 模型以获得最佳兼容性。
 - **想更换端口？** 把 `-p 8080:8080` 改为例如 `-p 9000:8080`，然后访问 `http://localhost:9000`。
 - **内存不足？** 改用 `int8` 精度模型（或 `hachimi40`）。
 

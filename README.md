@@ -16,7 +16,7 @@ It translates **Chinese web novels into Vietnamese** right on your own computer 
 - **Cleaner novel dialogue**: Automatically fixes quotation marks and preserves chapter headings and paragraph breaks.
 - **Custom glossary support**: Keep character names, sects, and cultivation terms consistent.
 - **Fast batch translation**: Translate many chapters at once.
-- **Runs on almost any PC**: Works on CPU out of the box, with optional GPU acceleration (NVIDIA, AMD, Intel, Apple).
+- **Runs on almost any PC**: Lightweight CPU-only image that works out of the box everywhere.
 
 ---
 
@@ -40,8 +40,8 @@ This repository does **not** include the model files to keep the download small.
 | :--- | :--- |
 | **`hachimi60`** *(recommended)* | Best translation quality. |
 | **`hachimi40`** | Lighter and slightly faster on older PCs. |
-| **`fp32`** *(recommended)* | Best quality and GPU compatibility. |
-| **`int8`** | Smaller download and lower RAM usage (good for CPU-only PCs). |
+| **`fp32`** *(recommended)* | Best translation quality. |
+| **`int8`** | Smaller download and lower RAM usage (great for CPU). |
 
 Your folder should look like this:
 
@@ -62,60 +62,17 @@ models/
 
 ### Step 2: Run the Engine
 
-Pick the image that matches your hardware:
-
-| Your Computer | Image Tag | Notes |
-| :--- | :--- | :--- |
-| Any PC (CPU only) | `:latest` | Easiest option, works everywhere. |
-| NVIDIA GPU | `:cuda` | Fastest on NVIDIA graphics cards. |
-| AMD / Intel / Apple GPU | `:webgpu` | Hardware acceleration via Vulkan / D3D12 / Metal. |
-| Intel CPU / GPU / NPU | `:openvino` | Optimized for Intel hardware. |
-
 #### Option A: Docker (Recommended)
 
-Run the command for your hardware from the folder containing `models/`:
+Run this command from the folder containing `models/`:
 
 ```bash
-# Any PC (CPU)
 docker run -d --name novelforge-engine -p 8080:8080 \
   -e NOVELFORGE_MODEL=hachimi60 \
   -e NOVELFORGE_DTYPE=fp32 \
   -v ./models:/app/models:ro \
   ghcr.io/ngcsontrh/novel-forge-engine-api:latest
 ```
-
-<details>
-<summary><strong>GPU commands (NVIDIA / AMD / Intel)</strong></summary>
-
-```bash
-# NVIDIA GPU (CUDA)
-docker run -d --name novelforge-engine -p 8080:8080 --gpus all \
-  -e NOVELFORGE_EXECUTION_PROVIDER=cuda \
-  -e NOVELFORGE_MODEL=hachimi60 \
-  -e NOVELFORGE_DTYPE=fp32 \
-  -v ./models:/app/models:ro \
-  ghcr.io/ngcsontrh/novel-forge-engine-api:cuda
-
-# AMD / Intel / NVIDIA GPU (WebGPU / Vulkan)
-docker run -d --name novelforge-engine -p 8080:8080 \
-  --device=/dev/dri --group-add video --group-add render \
-  -e NOVELFORGE_EXECUTION_PROVIDER=webgpu \
-  -e NOVELFORGE_MODEL=hachimi60 \
-  -e NOVELFORGE_DTYPE=fp32 \
-  -v ./models:/app/models:ro \
-  ghcr.io/ngcsontrh/novel-forge-engine-api:webgpu
-
-# Intel CPU / GPU / NPU (OpenVINO)
-docker run -d --name novelforge-engine -p 8080:8080 --device=/dev/dri \
-  -e NOVELFORGE_EXECUTION_PROVIDER=openvino \
-  -e NOVELFORGE_GPU_DEVICE_TYPE=AUTO \
-  -e NOVELFORGE_MODEL=hachimi60 \
-  -e NOVELFORGE_DTYPE=fp32 \
-  -v ./models:/app/models:ro \
-  ghcr.io/ngcsontrh/novel-forge-engine-api:openvino
-```
-
-</details>
 
 <details>
 <summary><strong>Using docker-compose.yml</strong></summary>
@@ -173,16 +130,12 @@ You only need these environment variables for normal use:
 | :--- | :--- | :--- |
 | `NOVELFORGE_MODEL` | `hachimi60` | Default model (`hachimi60` or `hachimi40`). |
 | `NOVELFORGE_DTYPE` | `fp32` | Model precision (`fp32` or `int8`). |
-| `NOVELFORGE_EXECUTION_PROVIDER` | `auto` | Hardware mode: `auto`, `cpu`, `cuda`, `webgpu`, or `openvino`. |
-| `NOVELFORGE_FALLBACK_TO_CPU` | `true` | Automatically switch to CPU if GPU setup fails. |
-| `NOVELFORGE_GPU_DEVICE_ID` | `0` | Which GPU to use if you have more than one. |
 
 ---
 
 ## Quick Troubleshooting
 
 - **Error `503 Service Unavailable` / model not found**: Make sure you mounted the folder that *contains* `HachimiMT-60-QT-ONNX/...` to `/app/models`, and that `NOVELFORGE_MODEL` and `NOVELFORGE_DTYPE` match the files you downloaded.
-- **GPU isn't being used**: Check that you pulled the matching GPU image tag (`:cuda`, `:webgpu`, or `:openvino`) and passed the GPU flag (`--gpus all` or `--device=/dev/dri`). Use `fp32` models for best GPU compatibility.
 - **Want to use a different port?** Change `-p 8080:8080` to e.g. `-p 9000:8080`, then use `http://localhost:9000`.
 - **Running low on RAM?** Switch to the `int8` version of the model (or `hachimi40`).
 

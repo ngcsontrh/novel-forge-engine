@@ -7,8 +7,7 @@
 #>
 [CmdletBinding()]
 param(
-    [switch]$SkipAot,
-    [string]$Backend = 'cpu'
+    [switch]$SkipAot
 )
 
 $ErrorActionPreference = 'Stop'
@@ -16,8 +15,8 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 Push-Location $repoRoot
 
 try {
-    Write-Host "`n[1/3] Building solution (Release + Roslyn analyzers, backend=$Backend)..." -ForegroundColor Cyan
-    dotnet build NovelForgeEngine.slnx -c Release --no-incremental -p:OnnxRuntimeBackend=$Backend -warnaserror
+    Write-Host "`n[1/3] Building solution (Release + Roslyn analyzers)..." -ForegroundColor Cyan
+    dotnet build NovelForgeEngine.slnx -c Release --no-incremental -warnaserror
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     Write-Host "`n[2/3] Running xUnit v3 test suite..." -ForegroundColor Cyan
@@ -25,10 +24,10 @@ try {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     if (-not $SkipAot) {
-        Write-Host "`n[3/3] Verifying NativeAOT publish (backend=$Backend)..." -ForegroundColor Cyan
+        Write-Host "`n[3/3] Verifying NativeAOT publish..." -ForegroundColor Cyan
         $aotOut = Join-Path ([System.IO.Path]::GetTempPath()) "novelforge-aot-check"
         if (Test-Path $aotOut) { Remove-Item -Recurse -Force $aotOut }
-        dotnet publish src/NovelForgeEngine.API/NovelForgeEngine.API.csproj -c Release -p:OnnxRuntimeBackend=$Backend -o $aotOut -warnaserror
+        dotnet publish src/NovelForgeEngine.API/NovelForgeEngine.API.csproj -c Release -o $aotOut -warnaserror
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         Remove-Item -Recurse -Force $aotOut
     }

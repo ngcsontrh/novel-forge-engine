@@ -37,7 +37,6 @@ public static class ServiceCollectionExtensions
                 defaultBatchSize: opts.DefaultBatchSize,
                 defaultNumBeams: opts.DefaultNumBeams,
                 defaultMaxNewTokens: opts.DefaultMaxNewTokens,
-                executionProvider: opts.ExecutionProvider,
                 logger: sp.GetService<ILogger<TranslatorManager>>());
         });
 

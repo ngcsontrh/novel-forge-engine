@@ -16,7 +16,7 @@ Giúp bạn dịch **truyện chữ Trung → Việt** ngay trên máy tính cá
 - **Xử lý thoại truyện gọn gàng**: Tự chuẩn hóa dấu ngoặc kép/thoại và giữ nguyên tiêu đề chương, ngắt đoạn.
 - **Hỗ trợ từ điển riêng (`glossary`)**: Giữ nhất quán tên nhân vật, tông môn, cảnh giới, thuật ngữ.
 - **Dịch hàng loạt nhanh**: Hỗ trợ dịch nhiều chương cùng lúc.
-- **Chạy được trên hầu hết mọi máy**: Mặc định chạy CPU, hỗ trợ tăng tốc GPU (NVIDIA, AMD, Intel, Apple).
+- **Chạy được trên hầu hết mọi máy**: Image gọn nhẹ chỉ dùng CPU, cài là chạy ngay ở mọi nơi.
 
 ---
 
@@ -40,8 +40,8 @@ Repo này **không đính kèm sẵn file model** để tránh nặng dung lư�
 | :--- | :--- |
 | **`hachimi60`** *(khuyên dùng)* | Chất lượng dịch tốt nhất. |
 | **`hachimi40`** | Nhẹ hơn và nhanh hơn một chút trên máy cấu hình thấp. |
-| **`fp32`** *(khuyên dùng)* | Chất lượng và tương thích GPU tốt nhất. |
-| **`int8`** | Dung lượng nhẹ, ít tốn RAM (phù hợp máy chỉ chạy CPU). |
+| **`fp32`** *(khuyên dùng)* | Chất lượng dịch tốt nhất. |
+| **`int8`** | Dung lượng nhẹ, ít tốn RAM (rất hợp khi chạy CPU). |
 
 Sau khi tải xong, thư mục sẽ trông như sau:
 
@@ -62,60 +62,17 @@ models/
 
 ### Bước 2: Chạy Engine
 
-Chọn đúng phiên bản theo phần cứng máy bạn:
-
-| Máy của bạn | Tag image | Ghi chú |
-| :--- | :--- | :--- |
-| Mọi máy (chỉ CPU) | `:latest` | Dễ dùng nhất, chạy được ở mọi nơi. |
-| Card NVIDIA | `:cuda` | Nhanh nhất trên GPU NVIDIA. |
-| Card AMD / Intel / Apple | `:webgpu` | Tăng tốc qua Vulkan / D3D12 / Metal. |
-| Intel CPU / GPU / NPU | `:openvino` | Tối ưu cho phần cứng Intel. |
-
 #### Cách A: Dùng Docker (Khuyên dùng)
 
-Mở terminal tại thư mục chứa `models/` và chạy lệnh phù hợp:
+Mở terminal tại thư mục chứa `models/` và chạy lệnh:
 
 ```bash
-# Mọi máy (CPU)
 docker run -d --name novelforge-engine -p 8080:8080 \
   -e NOVELFORGE_MODEL=hachimi60 \
   -e NOVELFORGE_DTYPE=fp32 \
   -v ./models:/app/models:ro \
   ghcr.io/ngcsontrh/novel-forge-engine-api:latest
 ```
-
-<details>
-<summary><strong>Lệnh cho GPU (NVIDIA / AMD / Intel)</strong></summary>
-
-```bash
-# GPU NVIDIA (CUDA)
-docker run -d --name novelforge-engine -p 8080:8080 --gpus all \
-  -e NOVELFORGE_EXECUTION_PROVIDER=cuda \
-  -e NOVELFORGE_MODEL=hachimi60 \
-  -e NOVELFORGE_DTYPE=fp32 \
-  -v ./models:/app/models:ro \
-  ghcr.io/ngcsontrh/novel-forge-engine-api:cuda
-
-# GPU AMD / Intel / NVIDIA (WebGPU / Vulkan)
-docker run -d --name novelforge-engine -p 8080:8080 \
-  --device=/dev/dri --group-add video --group-add render \
-  -e NOVELFORGE_EXECUTION_PROVIDER=webgpu \
-  -e NOVELFORGE_MODEL=hachimi60 \
-  -e NOVELFORGE_DTYPE=fp32 \
-  -v ./models:/app/models:ro \
-  ghcr.io/ngcsontrh/novel-forge-engine-api:webgpu
-
-# Intel CPU / GPU / NPU (OpenVINO)
-docker run -d --name novelforge-engine -p 8080:8080 --device=/dev/dri \
-  -e NOVELFORGE_EXECUTION_PROVIDER=openvino \
-  -e NOVELFORGE_GPU_DEVICE_TYPE=AUTO \
-  -e NOVELFORGE_MODEL=hachimi60 \
-  -e NOVELFORGE_DTYPE=fp32 \
-  -v ./models:/app/models:ro \
-  ghcr.io/ngcsontrh/novel-forge-engine-api:openvino
-```
-
-</details>
 
 <details>
 <summary><strong>Dùng docker-compose.yml</strong></summary>
@@ -173,16 +130,12 @@ Khi sử dụng bình thường bạn chỉ cần quan tâm vài biến sau:
 | :--- | :--- | :--- |
 | `NOVELFORGE_MODEL` | `hachimi60` | Model mặc định (`hachimi60` hoặc `hachimi40`). |
 | `NOVELFORGE_DTYPE` | `fp32` | Độ chính xác model (`fp32` hoặc `int8`). |
-| `NOVELFORGE_EXECUTION_PROVIDER` | `auto` | Chế độ phần cứng: `auto`, `cpu`, `cuda`, `webgpu`, `openvino`. |
-| `NOVELFORGE_FALLBACK_TO_CPU` | `true` | Tự chuyển về CPU nếu khởi tạo GPU thất bại. |
-| `NOVELFORGE_GPU_DEVICE_ID` | `0` | Chọn số thứ tự GPU nếu máy có nhiều GPU. |
 
 ---
 
 ## Khắc phục lỗi nhanh
 
 - **Lỗi `503 Service Unavailable` / không tìm thấy model**: Kiểm tra lại bạn đã mount đúng thư mục *chứa* `HachimiMT-60-QT-ONNX/...` vào `/app/models`, và `NOVELFORGE_MODEL` / `NOVELFORGE_DTYPE` khớp với bản đã tải.
-- **Không thấy dùng GPU**: Đảm bảo bạn kéo đúng tag GPU (`:cuda`, `:webgpu`, `:openvino`) và đã thêm cờ GPU (`--gpus all` hoặc `--device=/dev/dri`). Nên dùng bản `fp32` để tương thích GPU tốt nhất.
 - **Muốn đổi cổng (port)?** Đổi `-p 8080:8080` thành ví dụ `-p 9000:8080`, sau đó dùng `http://localhost:9000`.
 - **Máy ít RAM?** Chuyển sang tải bản `int8` (hoặc `hachimi40`).
 

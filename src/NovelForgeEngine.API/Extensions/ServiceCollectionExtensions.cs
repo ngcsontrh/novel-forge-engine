@@ -39,8 +39,7 @@ internal static class ServiceCollectionExtensions
                 document.Info.Title = "NovelForge Engine API";
                 document.Info.Version = "v1";
                 document.Info.Description =
-                    "Offline Chinese -> Vietnamese novel translation engine powered by ONNX Runtime " +
-                    "(cross-platform CPU and GPU acceleration via CUDA, TensorRT, WebGPU [Vulkan/D3D12/Metal], and OpenVINO) on .NET NativeAOT.";
+                    "Offline Chinese -> Vietnamese novel translation engine powered by ONNX Runtime (.NET NativeAOT).";
                 return Task.CompletedTask;
             });
         });
@@ -57,7 +56,6 @@ internal static class ServiceCollectionExtensions
 
         var (_, _, defaultKey) = selectionOptions.Resolve(defaultModel, defaultDtype);
         var modelDefinitions = BuildModelDefinitions(configuration, defaultKey);
-        var executionProviderOptions = BuildExecutionProviderOptions(configuration);
         var dictionaryRoots = ResolveDictionaryRoots(configuration);
 
         services.AddNovelForgeAI(options =>
@@ -74,7 +72,6 @@ internal static class ServiceCollectionExtensions
             options.DefaultNumBeams = int.TryParse(configuration["Translation:DefaultNumBeams"], NumberStyles.Integer, CultureInfo.InvariantCulture, out var nb) ? nb : 4;
             options.DefaultMaxNewTokens = int.TryParse(configuration["Translation:DefaultMaxNewTokens"], NumberStyles.Integer, CultureInfo.InvariantCulture, out var mnt) ? mnt : 512;
             options.MaxConcurrentInferences = int.TryParse(configuration["Translation:MaxConcurrentInferences"], NumberStyles.Integer, CultureInfo.InvariantCulture, out var mc) ? mc : 1;
-            options.ExecutionProvider = executionProviderOptions;
         });
 
         services.AddSingleton<ISystemApiService, SystemApiService>();
@@ -87,73 +84,6 @@ internal static class ServiceCollectionExtensions
         }
 
         return services;
-    }
-
-    private static ExecutionProviderOptions BuildExecutionProviderOptions(IConfiguration configuration)
-    {
-        string? rawProvider = GetFirstNonWhitespace(
-            Environment.GetEnvironmentVariable("NOVELFORGE_EXECUTION_PROVIDER"),
-            Environment.GetEnvironmentVariable("NOVELFORGE_DEVICE"),
-            configuration["Translation:ExecutionProvider"]);
-        var provider = ExecutionProviderParser.ParseOrThrow(rawProvider ?? "auto");
-
-        string? rawDeviceId = GetFirstNonWhitespace(
-            Environment.GetEnvironmentVariable("NOVELFORGE_GPU_DEVICE_ID"),
-            configuration["Translation:GpuDeviceId"]);
-        int deviceId = 0;
-        if (rawDeviceId is not null)
-        {
-            if (!int.TryParse(rawDeviceId, NumberStyles.Integer, CultureInfo.InvariantCulture, out deviceId) || deviceId < 0)
-                throw new ArgumentOutOfRangeException(nameof(configuration), rawDeviceId, "GPU device ID must be a non-negative integer.");
-        }
-
-        string? deviceType = GetFirstNonWhitespace(
-            Environment.GetEnvironmentVariable("NOVELFORGE_GPU_DEVICE_TYPE"),
-            configuration["Translation:GpuDeviceType"]);
-
-        string? rawMemLimit = GetFirstNonWhitespace(
-            Environment.GetEnvironmentVariable("NOVELFORGE_GPU_MEMORY_LIMIT_MB"),
-            configuration["Translation:GpuMemoryLimitMb"]);
-        long? gpuMemoryLimitMb = null;
-        if (rawMemLimit is not null)
-        {
-            if (!long.TryParse(rawMemLimit, NumberStyles.Integer, CultureInfo.InvariantCulture, out long parsedMemLimit) || parsedMemLimit <= 0)
-                throw new ArgumentOutOfRangeException(nameof(configuration), rawMemLimit, "GPU memory limit (MB) must be a positive integer.");
-            gpuMemoryLimitMb = parsedMemLimit;
-        }
-
-        string? rawFallback = GetFirstNonWhitespace(
-            Environment.GetEnvironmentVariable("NOVELFORGE_FALLBACK_TO_CPU"),
-            configuration["Translation:FallbackToCpu"]);
-        bool fallbackToCpu = rawFallback is null || !bool.TryParse(rawFallback, out bool parsedFallback) || parsedFallback;
-        if (rawFallback is not null && !bool.TryParse(rawFallback, out _))
-            throw new FormatException($"Invalid boolean value '{rawFallback}' for FallbackToCpu.");
-
-        string? rawProviderOptions = GetFirstNonWhitespace(
-            Environment.GetEnvironmentVariable("NOVELFORGE_EP_OPTIONS"),
-            configuration["Translation:ExecutionProviderOptions"]);
-        var providerOptions = ExecutionProviderParser.ParseProviderOptions(rawProviderOptions);
-
-        return new ExecutionProviderOptions
-        {
-            Provider = provider,
-            DeviceId = deviceId,
-            DeviceType = deviceType,
-            GpuMemoryLimitMb = gpuMemoryLimitMb,
-            FallbackToCpu = fallbackToCpu,
-            ProviderOptions = providerOptions,
-        };
-    }
-
-    private static string? GetFirstNonWhitespace(params ReadOnlySpan<string?> values)
-    {
-        foreach (string? value in values)
-        {
-            if (!string.IsNullOrWhiteSpace(value))
-                return value.Trim();
-        }
-
-        return null;
     }
 
     private static List<ModelDefinition> BuildModelDefinitions(IConfiguration config, string defaultKey)

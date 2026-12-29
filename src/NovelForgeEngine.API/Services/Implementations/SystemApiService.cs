@@ -14,9 +14,6 @@ internal sealed class SystemApiService(
             true,
             selectionOptions.DefaultModel,
             selectionOptions.DefaultDtype,
-            ExecutionProviderParser.ToCanonicalName(manager.ExecutionProviderOptions.Provider),
-            manager.ExecutionProviderOptions.DeviceId,
-            manager.AvailableExecutionProviders,
             manager.LoadedModels,
             GetAvailableModelDtos());
 
@@ -33,7 +30,7 @@ internal sealed class SystemApiService(
                 var pairs = m.SupportedPairs
                     .Select(static p => new LanguagePairDto(p.Source, p.Target))
                     .ToList();
-                return new ModelInfoDto(id, dtype, m.Name, m.Available, m.Loaded, pairs, m.ExecutionProvider);
+                return new ModelInfoDto(id, dtype, m.Name, m.Available, m.Loaded, pairs);
             })
             .ToList();
 }
