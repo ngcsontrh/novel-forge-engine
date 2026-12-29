@@ -399,17 +399,74 @@ internal static partial class TextChunker
         bool previousWasGlossary = false;
         foreach (var (value, isGlossary) in parts)
         {
+            if (value.Length == 0)
+            {
+                previousWasGlossary = isGlossary;
+                continue;
+            }
+
             if ((previousWasGlossary || isGlossary) &&
-                value.Length > 0 &&
                 sb.Length > 0 &&
                 NeedsSpaceBetween(sb[^1], value[0]))
             {
                 sb.Append(' ');
             }
-            sb.Append(value);
+
+            string partToAppend = previousWasGlossary && !isGlossary
+                ? LowercaseContinuationIfNeeded(sb, value)
+                : value;
+
+            sb.Append(partToAppend);
             previousWasGlossary = isGlossary;
         }
         return sb.ToString();
+    }
+
+    private static string LowercaseContinuationIfNeeded(StringBuilder previousText, string segment)
+    {
+        if (segment.Length == 0 || !char.IsUpper(segment[0]))
+            return segment;
+
+        // Keep casing if the previous text ends at a sentence or dialogue boundary.
+        char lastNonSpace = GetLastNonWhitespaceChar(previousText);
+        if (lastNonSpace is '\0' or '.' or '!' or '?' or ':' or ';' or '…' or '“' or '‘' or '«' or '\n' or '\r')
+            return segment;
+
+        // Keep acronyms (e.g., "AI", "HP").
+        if (segment.Length > 1 && char.IsUpper(segment[1]))
+            return segment;
+
+        // Keep likely multi-word proper nouns (e.g., "Trung Quốc", "Bắc Kinh").
+        if (SecondWordStartsWithUpper(segment))
+            return segment;
+
+        return string.Create(segment.Length, segment, static (span, src) =>
+        {
+            src.AsSpan().CopyTo(span);
+            span[0] = char.ToLowerInvariant(src[0]);
+        });
+    }
+
+    private static char GetLastNonWhitespaceChar(StringBuilder sb)
+    {
+        for (int i = sb.Length - 1; i >= 0; i--)
+        {
+            if (!char.IsWhiteSpace(sb[i]))
+                return sb[i];
+        }
+        return '\0';
+    }
+
+    private static bool SecondWordStartsWithUpper(string segment)
+    {
+        int i = 0;
+        while (i < segment.Length && char.IsLetterOrDigit(segment[i]))
+            i++;
+
+        while (i < segment.Length && segment[i] == ' ')
+            i++;
+
+        return i < segment.Length && char.IsUpper(segment[i]);
     }
 
     private static bool NeedsSpaceBetween(char prev, char next)

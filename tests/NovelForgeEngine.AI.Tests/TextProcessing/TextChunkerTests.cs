@@ -112,6 +112,50 @@ public sealed class TextChunkerTests
     }
 
     [Fact]
+    public void JoinTranslatedParts_LowercasesLeadingWordAfterGlossaryMidSentence()
+    {
+        var joined = TextChunker.JoinTranslatedParts(
+        [
+            ("Chu Bạch", true),
+            ("Lúc này một thân đồ ngủ", false),
+        ]);
+
+        Assert.Equal("Chu Bạch lúc này một thân đồ ngủ", joined);
+    }
+
+    [Fact]
+    public void JoinTranslatedParts_PreservesCasingAfterSentenceBoundaryAcronymOrMultiWordProperNoun()
+    {
+        var afterPeriod = TextChunker.JoinTranslatedParts(
+        [
+            ("Chu Bạch.", true),
+            ("Lúc này hắn chạy.", false),
+        ]);
+        Assert.Equal("Chu Bạch. Lúc này hắn chạy.", afterPeriod);
+
+        var acronym = TextChunker.JoinTranslatedParts(
+        [
+            ("Chu Bạch", true),
+            ("HP giảm mạnh.", false),
+        ]);
+        Assert.Equal("Chu Bạch HP giảm mạnh.", acronym);
+
+        var properNoun = TextChunker.JoinTranslatedParts(
+        [
+            ("Chu Bạch", true),
+            ("Trung Quốc rất rộng.", false),
+        ]);
+        Assert.Equal("Chu Bạch Trung Quốc rất rộng.", properNoun);
+
+        var dialogue = TextChunker.JoinTranslatedParts(
+        [
+            ("Chu Bạch", true),
+            ("“Ai?”", false),
+        ]);
+        Assert.Equal("Chu Bạch “Ai?”", dialogue);
+    }
+
+    [Fact]
     public void TryTranslatePunctuationOnly_MapsCjkPunctuationAndSkipsWords()
     {
         Assert.True(TextChunker.TryTranslatePunctuationOnly("、", out string comma));
