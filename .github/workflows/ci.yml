@@ -56,7 +56,7 @@ jobs:
         run: dotnet build src/NovelForgeEngine.API/NovelForgeEngine.API.csproj -c Release --no-restore -warnaserror
 
       - name: Verify API NativeAOT publish (linux-x64)
-        run: dotnet publish src/NovelForgeEngine.API/NovelForgeEngine.API.csproj -c Release -r linux-x64 -o ./publish-check-api /p:StripSymbols=true -warnaserror
+        run: dotnet publish src/NovelForgeEngine.API/NovelForgeEngine.API.csproj -c Release -r linux-x64 -o ./publish-check-api -p:StripSymbols=true -warnaserror
 
   cli:
     name: CLI (Build, Test & NativeAOT)
@@ -84,7 +84,7 @@ jobs:
         run: dotnet test --project tests/NovelForgeEngine.Cli.Tests/NovelForgeEngine.Cli.Tests.csproj -c Release --no-build
 
       - name: Verify CLI NativeAOT publish (linux-x64)
-        run: dotnet publish src/NovelForgeEngine.Cli/NovelForgeEngine.Cli.csproj -c Release -r linux-x64 -o ./publish-check-cli /p:StripSymbols=true -warnaserror
+        run: dotnet publish src/NovelForgeEngine.Cli/NovelForgeEngine.Cli.csproj -c Release -r linux-x64 -o ./publish-check-cli -p:StripSymbols=true -warnaserror
 
   desktop:
     name: Desktop (Build & Test)
@@ -137,5 +137,5 @@ jobs:
         run: dotnet test --project tests/NovelForgeEngine.Updater.Tests/NovelForgeEngine.Updater.Tests.csproj -c Release --no-build
 
       - name: Verify Updater NativeAOT publish (linux-x64)
-        run: dotnet publish src/NovelForgeEngine.Updater/NovelForgeEngine.Updater.csproj -c Release -r linux-x64 -o ./publish-check-updater /p:StripSymbols=true -warnaserror
+        run: dotnet publish src/NovelForgeEngine.Updater/NovelForgeEngine.Updater.csproj -c Release -r linux-x64 -o ./publish-check-updater -p:StripSymbols=true -warnaserror
 

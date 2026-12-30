@@ -1,9 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <OutputType Condition="'$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">WinExe</OutputType>
-    <OutputType Condition="'$(RuntimeIdentifier)' != '' and $(RuntimeIdentifier.StartsWith('win-'))">WinExe</OutputType>
-    <OutputType Condition="'$(OutputType)' == ''">Exe</OutputType>
+    <OutputType>Exe</OutputType>
+    <OutputType Condition="('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows'))) or ($(RuntimeIdentifier.StartsWith('win-')))">WinExe</OutputType>
     <AssemblyName>NovelForgeEngine.Updater</AssemblyName>
     <RootNamespace>NovelForgeEngine.Updater</RootNamespace>
     <IsAotCompatible>true</IsAotCompatible>

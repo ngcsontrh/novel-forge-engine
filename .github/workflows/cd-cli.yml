@@ -60,9 +60,9 @@ jobs:
             -c Release \
             -r "${{ matrix.rid }}" \
             -o dist/cli \
-            /p:DebugType=None \
-            /p:DebugSymbols=false \
-            /p:StripSymbols=true \
+            -p:DebugType=None \
+            -p:DebugSymbols=false \
+            -p:StripSymbols=true \
             -warnaserror
           rm -rf dist/cli/*.pdb dist/cli/*.dbg dist/cli/*.lib dist/cli/*.a dist/cli/*.dSYM
 

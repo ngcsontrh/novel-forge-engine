@@ -63,9 +63,9 @@ jobs:
             -c Release \
             -r "${{ matrix.rid }}" \
             -o dist/desktop/sidecar \
-            /p:DebugType=None \
-            /p:DebugSymbols=false \
-            /p:StripSymbols=true \
+            -p:DebugType=None \
+            -p:DebugSymbols=false \
+            -p:StripSymbols=true \
             -warnaserror
           rm -rf dist/desktop/sidecar/*.pdb dist/desktop/sidecar/*.dbg dist/desktop/sidecar/*.lib dist/desktop/sidecar/*.a dist/desktop/sidecar/*.dSYM
 
@@ -77,9 +77,9 @@ jobs:
             -r "${{ matrix.rid }}" \
             --self-contained true \
             -o dist/desktop \
-            /p:Version="${{ steps.version.outputs.semver }}" \
-            /p:DebugType=None \
-            /p:DebugSymbols=false \
+            -p:Version="${{ steps.version.outputs.semver }}" \
+            -p:DebugType=None \
+            -p:DebugSymbols=false \
             -warnaserror
           rm -rf dist/desktop/*.pdb dist/desktop/*.dbg dist/desktop/*.dSYM
 
@@ -90,9 +90,9 @@ jobs:
             -c Release \
             -r "${{ matrix.rid }}" \
             -o dist/desktop \
-            /p:DebugType=None \
-            /p:DebugSymbols=false \
-            /p:StripSymbols=true \
+            -p:DebugType=None \
+            -p:DebugSymbols=false \
+            -p:StripSymbols=true \
             -warnaserror
           rm -rf dist/desktop/*.pdb dist/desktop/*.dbg dist/desktop/*.lib dist/desktop/*.a dist/desktop/*.dSYM
 
