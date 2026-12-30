@@ -6,8 +6,35 @@ on:
   pull_request:
     branches: [ main ]
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
-  build-test-aot:
+  ai:
+    name: AI (Build & Test)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore AI tests
+        run: dotnet restore tests/NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj
+
+      - name: Build AI & tests (Release + analyzers as errors)
+        run: dotnet build tests/NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj -c Release --no-restore -warnaserror
+
+      - name: Run AI unit tests
+        run: dotnet test --project tests/NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj -c Release --no-build
+
+  api:
+    name: API (Build & NativeAOT)
     runs-on: ubuntu-latest
 
     steps:
@@ -22,14 +49,64 @@ jobs:
         with:
           dotnet-version: '11.0.x'
 
-      - name: Restore dependencies
-        run: dotnet restore NovelForgeEngine.slnx
+      - name: Restore API
+        run: dotnet restore src/NovelForgeEngine.API/NovelForgeEngine.API.csproj
 
-      - name: Build (Release + analyzers as errors)
-        run: dotnet build NovelForgeEngine.slnx -c Release --no-restore -warnaserror
+      - name: Build API (Release + analyzers as errors)
+        run: dotnet build src/NovelForgeEngine.API/NovelForgeEngine.API.csproj -c Release --no-restore -warnaserror
 
-      - name: Run unit tests
-        run: dotnet test --project tests/NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj -c Release --no-build
+      - name: Verify API NativeAOT publish (linux-x64)
+        run: dotnet publish src/NovelForgeEngine.API/NovelForgeEngine.API.csproj -c Release -r linux-x64 -o ./publish-check-api /p:StripSymbols=true -warnaserror
 
-      - name: Verify NativeAOT publish (Linux x64)
-        run: dotnet publish src/NovelForgeEngine.API/NovelForgeEngine.API.csproj -c Release -o ./publish-check /p:StripSymbols=true -warnaserror
+  cli:
+    name: CLI (Build, Test & NativeAOT)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install NativeAOT native dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang zlib1g-dev
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore CLI tests
+        run: dotnet restore tests/NovelForgeEngine.Cli.Tests/NovelForgeEngine.Cli.Tests.csproj
+
+      - name: Build CLI & tests (Release + analyzers as errors)
+        run: dotnet build tests/NovelForgeEngine.Cli.Tests/NovelForgeEngine.Cli.Tests.csproj -c Release --no-restore -warnaserror
+
+      - name: Run CLI unit tests
+        run: dotnet test --project tests/NovelForgeEngine.Cli.Tests/NovelForgeEngine.Cli.Tests.csproj -c Release --no-build
+
+      - name: Verify CLI NativeAOT publish (linux-x64)
+        run: dotnet publish src/NovelForgeEngine.Cli/NovelForgeEngine.Cli.csproj -c Release -r linux-x64 -o ./publish-check-cli /p:StripSymbols=true -warnaserror
+
+  desktop:
+    name: Desktop (Build & Test)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore Desktop tests
+        run: dotnet restore tests/NovelForgeEngine.Desktop.Tests/NovelForgeEngine.Desktop.Tests.csproj
+
+      - name: Build Desktop (Debug + analyzers as errors)
+        run: dotnet build src/NovelForgeEngine.Desktop/NovelForgeEngine.Desktop.csproj -c Debug --no-restore -warnaserror
+
+      - name: Build Desktop & tests (Release + analyzers as errors)
+        run: dotnet build tests/NovelForgeEngine.Desktop.Tests/NovelForgeEngine.Desktop.Tests.csproj -c Release --no-restore -warnaserror
+
+      - name: Run Desktop unit tests
+        run: dotnet test --project tests/NovelForgeEngine.Desktop.Tests/NovelForgeEngine.Desktop.Tests.csproj -c Release --no-build

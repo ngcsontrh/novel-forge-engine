@@ -15,9 +15,14 @@ Run these checks after code changes to guarantee zero warnings, passing tests, a
 .\scripts\verify.ps1
 ```
 This runs in order with `-warnaserror`:
-1. `dotnet build NovelForgeEngine.slnx -c Release --no-incremental -warnaserror` (analyzers enforced via `Directory.Build.props`)
-2. `dotnet test --project tests/NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj -c Release --no-build`
-3. `dotnet publish src/NovelForgeEngine.API/NovelForgeEngine.API.csproj -c Release -warnaserror` (NativeAOT check)
+1. `dotnet build NovelForgeEngine.slnx -c Release --no-incremental -warnaserror` and `dotnet build src/NovelForgeEngine.Desktop/NovelForgeEngine.Desktop.csproj -c Debug --no-incremental -warnaserror` (analyzers enforced via `Directory.Build.props`)
+2. Unit tests:
+   - `dotnet test --project tests/NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj -c Release --no-build`
+   - `dotnet test --project tests/NovelForgeEngine.Cli.Tests/NovelForgeEngine.Cli.Tests.csproj -c Release --no-build`
+   - `dotnet test --project tests/NovelForgeEngine.Desktop.Tests/NovelForgeEngine.Desktop.Tests.csproj -c Release --no-build`
+3. NativeAOT publish checks:
+   - `dotnet publish src/NovelForgeEngine.API/NovelForgeEngine.API.csproj -c Release -warnaserror`
+   - `dotnet publish src/NovelForgeEngine.Cli/NovelForgeEngine.Cli.csproj -c Release -warnaserror`
 
 Use `.\scripts\verify.ps1 -SkipAot` during rapid iteration.
 
