@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NovelForgeEngine.Desktop.ViewModels"
+             xmlns:m="using:NovelForgeEngine.Desktop.Models"
+             x:Class="NovelForgeEngine.Desktop.Views.HistoryView"
+             x:DataType="vm:MainViewModel">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="26,20,26,26" Spacing="18">
+
+            <!-- Page Header -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Loc.HistoryPageTitle}" Classes="page-title" />
+                <TextBlock Text="{Binding Loc.HistoryPageSubtitle}"
+                           Classes="page-subtitle" />
+            </StackPanel>
+
+            <!-- History Table Card -->
+            <Border Classes="card" Padding="6,4">
+                <StackPanel>
+                    <!-- Table Header -->
+                    <Border BorderBrush="{DynamicResource DividerBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="12,10">
+                        <Grid ColumnDefinitions="2.5*,0.8*,0.9*,1.2*,220">
+                            <TextBlock Grid.Column="0" Text="{Binding Loc.HistoryColTitle}" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Loc.HistoryColSource}" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Grid.Column="2" Text="{Binding Loc.HistoryColChapters}" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Grid.Column="3" Text="{Binding Loc.HistoryColDate}" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Grid.Column="4" Text="{Binding Loc.HistoryColActions}" FontSize="12" FontWeight="SemiBold"
+                                       TextAlignment="Right" Padding="0,0,8,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Table Rows -->
+                    <ItemsControl ItemsSource="{Binding HistoryEntries}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="m:HistoryEntry">
+                                <Border BorderBrush="{DynamicResource DividerBrush}"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="12,10">
+                                    <Grid ColumnDefinitions="2.5*,0.8*,0.9*,1.2*,220">
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding Title}"
+                                                   FontSize="12.5" FontWeight="Medium"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <Border Grid.Column="1" Classes="badge badge-neutral"
+                                                HorizontalAlignment="Left" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Source}"
+                                                       FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        </Border>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Chapters}"
+                                                       FontSize="12.5" />
+                                            <TextBlock Text="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Loc.ChapterUnit}"
+                                                       FontSize="12.5"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="3"
+                                                   Text="{Binding Date}"
+                                                   FontSize="12.5"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6"
+                                                    HorizontalAlignment="Right">
+                                            <Button Content="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Loc.HistoryReopen}"
+                                                    Classes="fluent-btn btn-sm"
+                                                    Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).OpenHistoryCommand}"
+                                                    CommandParameter="{Binding}" />
+                                            <Button Content="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Loc.HistoryOverwrite}"
+                                                    Classes="fluent-btn btn-sm"
+                                                    Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).RequestOverwriteHistoryCommand}"
+                                                    CommandParameter="{Binding}" />
+                                            <Button Content="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Loc.Delete}"
+                                                    Classes="btn-subtle btn-sm"
+                                                    Foreground="{DynamicResource DangerFgBrush}"
+                                                    Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).RequestDeleteHistoryCommand}"
+                                                    CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using NovelForgeEngine.Desktop.Models;
 
 namespace NovelForgeEngine.Desktop.Services.Sidecar;
 
@@ -33,4 +34,9 @@ namespace NovelForgeEngine.Desktop.Services.Sidecar;
 [JsonSerializable(typeof(DownloadModelParamsDto))]
 [JsonSerializable(typeof(DownloadProgressEventDto))]
 [JsonSerializable(typeof(DownloadModelResultDto))]
+// History Snapshots
+[JsonSerializable(typeof(BookSnapshotDto))]
+[JsonSerializable(typeof(VolumeSnapshotDto))]
+[JsonSerializable(typeof(ChapterSnapshotDto))]
+[JsonSerializable(typeof(DictionaryEntrySnapshotDto))]
 internal sealed partial class DesktopJsonSerializerContext : JsonSerializerContext;

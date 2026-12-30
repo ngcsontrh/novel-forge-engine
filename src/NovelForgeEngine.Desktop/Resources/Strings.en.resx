@@ -1,0 +1,430 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Common & Shell (MainWindow) -->
+  <data name="ThemeToggleTooltip" xml:space="preserve"><value>Toggle Light / Dark theme</value></data>
+  <data name="ThemeLightShort" xml:space="preserve"><value>Light</value></data>
+  <data name="ThemeDarkShort" xml:space="preserve"><value>Dark</value></data>
+  <data name="WindowMinimizeTooltip" xml:space="preserve"><value>Minimize</value></data>
+  <data name="WindowMaximizeTooltip" xml:space="preserve"><value>Maximize / Restore</value></data>
+  <data name="WindowCloseTooltip" xml:space="preserve"><value>Close</value></data>
+  <data name="NavCollapseTooltip" xml:space="preserve"><value>Collapse / expand menu</value></data>
+  <data name="NavSectionProject" xml:space="preserve"><value>Project &amp; Editing</value></data>
+  <data name="NavSectionPipeline" xml:space="preserve"><value>Process &amp; Export</value></data>
+  <data name="NavImport" xml:space="preserve"><value>Library</value></data>
+  <data name="NavWorkspace" xml:space="preserve"><value>Workspace</value></data>
+  <data name="NavTranslation" xml:space="preserve"><value>AI Translation</value></data>
+  <data name="NavExport" xml:space="preserve"><value>Export EPUB &amp; ZIP</value></data>
+  <data name="NavHistory" xml:space="preserve"><value>History</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="UnsavedBannerMessage" xml:space="preserve"><value>You have unsaved changes. Save your edition to update snapshots before exporting EPUB / ZIP.</value></data>
+  <data name="FinishEditing" xml:space="preserve"><value>Save edition</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ConfirmTitle" xml:space="preserve"><value>Confirm</value></data>
+  <data name="Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="NoBookSelected" xml:space="preserve"><value>No book selected</value></data>
+  <data name="ReadyStatus" xml:space="preserve"><value>Ready</value></data>
+  <data name="StatusBarEngineOnline" xml:space="preserve"><value>Engine: Online</value></data>
+  <data name="StatusBarEngineOffline" xml:space="preserve"><value>Engine: Disconnected</value></data>
+  <data name="EditionDirty" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="EditionSaved" xml:space="preserve"><value>Saved locally</value></data>
+
+  <!-- Import & Library View -->
+  <data name="ImportPageTitle" xml:space="preserve"><value>Import Ebook &amp; Library</value></data>
+  <data name="ImportPageSubtitle" xml:space="preserve"><value>Import ebook files (EPUB, MOBI, AZW3, AZW, PRC) from disk; plain text is extracted for editing and AI translation.</value></data>
+  <data name="DropzoneTitle" xml:space="preserve"><value>Drop an ebook file here</value></data>
+  <data name="DropzoneDescription" xml:space="preserve"><value>Supports EPUB, MOBI, AZW3, AZW, PRC (via OxyMobi). Images and styling are stripped on import, keeping plain text split into volumes and chapters ready for editing or AI translation.</value></data>
+  <data name="PickEbookButton" xml:space="preserve"><value>Browse computer</value></data>
+  <data name="StatLoadedChapters" xml:space="preserve"><value>Loaded chapters</value></data>
+  <data name="StatTranslationProgress" xml:space="preserve"><value>AI translation progress</value></data>
+  <data name="StatEditionState" xml:space="preserve"><value>Edition status</value></data>
+  <data name="AllBooks" xml:space="preserve"><value>All books</value></data>
+  <data name="LibrarySearchPlaceholder" xml:space="preserve"><value>Search title, author...</value></data>
+  <data name="SortLabel" xml:space="preserve"><value>Sort:</value></data>
+  <data name="SortNewest" xml:space="preserve"><value>Recently updated</value></data>
+  <data name="SortTitleAsc" xml:space="preserve"><value>Title (A → Z)</value></data>
+  <data name="SortTitleDesc" xml:space="preserve"><value>Title (Z → A)</value></data>
+  <data name="SortChaptersDesc" xml:space="preserve"><value>Chapters (Most)</value></data>
+  <data name="SortChaptersAsc" xml:space="preserve"><value>Chapters (Fewest)</value></data>
+  <data name="SortAuthorAsc" xml:space="preserve"><value>Author (A → Z)</value></data>
+  <data name="DeleteBookTooltip" xml:space="preserve"><value>Delete book</value></data>
+
+  <!-- Workspace View -->
+  <data name="ToggleSidebarTooltip" xml:space="preserve"><value>Show / hide Contents &amp; Book info panel</value></data>
+  <data name="FormatSelected" xml:space="preserve"><value>Format selected</value></data>
+  <data name="FormatSelectedTooltip" xml:space="preserve"><value>Normalize quotes, spacing, and breaks for all selected chapters</value></data>
+  <data name="DeleteSelectedTooltip" xml:space="preserve"><value>Delete all selected chapters</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="TabMetadata" xml:space="preserve"><value>Info &amp; Cover</value></data>
+  <data name="TabDictionary" xml:space="preserve"><value>Dictionary</value></data>
+  <data name="ChapterSearchPlaceholder" xml:space="preserve"><value>Search chapters...</value></data>
+  <data name="SelectAllTooltip" xml:space="preserve"><value>Select all / Deselect all</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="FilterTranslated" xml:space="preserve"><value>Translated</value></data>
+  <data name="FilterUntranslated" xml:space="preserve"><value>Untranslated</value></data>
+  <data name="FilterEdited" xml:space="preserve"><value>Edited</value></data>
+  <data name="NoMatchingChapters" xml:space="preserve"><value>No chapters match the filter.</value></data>
+  <data name="LegendEdited" xml:space="preserve"><value>Edit</value></data>
+  <data name="LegendTranslated" xml:space="preserve"><value>Trans</value></data>
+  <data name="LegendUntranslated" xml:space="preserve"><value>Raw</value></data>
+  <data name="NoCoverPlaceholder" xml:space="preserve"><value>No
+cover</value></data>
+  <data name="CoverImageLabel" xml:space="preserve"><value>Cover image</value></data>
+  <data name="PickCoverTooltip" xml:space="preserve"><value>Choose new cover</value></data>
+  <data name="FitCoverTooltip" xml:space="preserve"><value>Crop cover to Kindle aspect ratio (1:1.6)</value></data>
+  <data name="RestoreCoverTooltip" xml:space="preserve"><value>Restore original cover</value></data>
+  <data name="RemoveCoverTooltip" xml:space="preserve"><value>Remove cover</value></data>
+  <data name="KindleRatioHint" xml:space="preserve"><value>Kindle standard ratio: 1:1.6</value></data>
+  <data name="BookTitleLabel" xml:space="preserve"><value>Title</value></data>
+  <data name="BookAuthorLabel" xml:space="preserve"><value>Author</value></data>
+  <data name="BookLanguageLabel" xml:space="preserve"><value>Book language (dc:language)</value></data>
+  <data name="LangViFull" xml:space="preserve"><value>Vietnamese (vi)</value></data>
+  <data name="LangZhFull" xml:space="preserve"><value>Chinese (zh)</value></data>
+  <data name="LangEnFull" xml:space="preserve"><value>English (en)</value></data>
+  <data name="TagsLabel" xml:space="preserve"><value>Tags</value></data>
+  <data name="TagsHint" xml:space="preserve"><value>comma-separated</value></data>
+  <data name="DescriptionLabel" xml:space="preserve"><value>Description</value></data>
+  <data name="DictTableMode" xml:space="preserve"><value>Table (2-col)</value></data>
+  <data name="DictRawMode" xml:space="preserve"><value>Raw (source=target)</value></data>
+  <data name="DictSearchPlaceholder" xml:space="preserve"><value>Search source or target...</value></data>
+  <data name="DictAddTooltip" xml:space="preserve"><value>Add dictionary entry</value></data>
+  <data name="DictRawHint" xml:space="preserve"><value>One entry per line: source=target (auto-saved)</value></data>
+  <data name="DictDeleteTooltip" xml:space="preserve"><value>Delete entry</value></data>
+  <data name="DictRawPlaceholder" xml:space="preserve"><value>No entries yet. Enter one source=target per line (lines starting with # are ignored)...</value></data>
+  <data name="DictImportTxt" xml:space="preserve"><value>Import .txt</value></data>
+  <data name="DictImportTxtTooltip" xml:space="preserve"><value>Import and merge one or more .txt dictionary files (source=target)</value></data>
+  <data name="PrevChapterTooltip" xml:space="preserve"><value>Previous chapter</value></data>
+  <data name="NextChapterTooltip" xml:space="preserve"><value>Next chapter</value></data>
+  <data name="TranslateThisChapter" xml:space="preserve"><value>Translate chapter</value></data>
+  <data name="Format" xml:space="preserve"><value>Format</value></data>
+  <data name="FormatChapterTooltip" xml:space="preserve"><value>Normalize quotation marks, whitespace, and line breaks</value></data>
+  <data name="Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="DeleteChapter" xml:space="preserve"><value>Delete chapter</value></data>
+  <data name="SaveChapter" xml:space="preserve"><value>Save chapter</value></data>
+  <data name="OriginalTextHeader" xml:space="preserve"><value>Original text (Read-only)</value></data>
+  <data name="SideBySideFooter" xml:space="preserve"><value>Side-by-side view</value></data>
+  <data name="EditableTextHeader" xml:space="preserve"><value>Working copy (Edit / Translate)</value></data>
+  <data name="TransTitlePlaceholder" xml:space="preserve"><value>Enter chapter title...</value></data>
+  <data name="TransContentPlaceholder" xml:space="preserve"><value>Pre-filled from source on import. Edit directly or click 'Translate chapter' to run AI...</value></data>
+  <data name="EditorSynced" xml:space="preserve"><value>Synced</value></data>
+  <data name="EditorSaved" xml:space="preserve"><value>Saved</value></data>
+  <data name="EditorUnsavedChapter" xml:space="preserve"><value>Unsaved chapter</value></data>
+  <data name="EditorFormattedUnsaved" xml:space="preserve"><value>Formatted (unsaved)</value></data>
+  <data name="EditorRestoredUnsaved" xml:space="preserve"><value>Restored (unsaved)</value></data>
+  <data name="EditorAiTranslatedUnsaved" xml:space="preserve"><value>AI translated (click Save)</value></data>
+
+  <!-- Translation View -->
+  <data name="TranslationPageTitle" xml:space="preserve"><value>AI Translation</value></data>
+  <data name="TranslationPageSubtitle" xml:space="preserve"><value>Configure local Novel Forge Engine, download models from Hugging Face, and tune batch size.</value></data>
+  <data name="CheckEngine" xml:space="preserve"><value>Check Engine</value></data>
+  <data name="LocalProtocolLabel" xml:space="preserve"><value>Local IPC protocol</value></data>
+  <data name="SourceLanguage" xml:space="preserve"><value>Source language</value></data>
+  <data name="TargetLanguage" xml:space="preserve"><value>Target language</value></data>
+  <data name="AvailableAiModelLabel" xml:space="preserve"><value>Available AI model</value></data>
+  <data name="ModelAndBatchTitle" xml:space="preserve"><value>Models &amp; Batch</value></data>
+  <data name="BatchSizeLabel" xml:space="preserve"><value>Chapters per batch</value></data>
+  <data name="BatchSizeHint" xml:space="preserve"><value>Number of chapters processed per batch run. Lower this on weaker CPUs.</value></data>
+  <data name="LogConsoleTitle" xml:space="preserve"><value>Translation log</value></data>
+  <data name="ClearLogs" xml:space="preserve"><value>Clear logs</value></data>
+  <data name="ModelInstalled" xml:space="preserve"><value>Installed</value></data>
+  <data name="ModelNotInstalled" xml:space="preserve"><value>Not installed</value></data>
+  <data name="ModelRedownload" xml:space="preserve"><value>Re-download</value></data>
+  <data name="ModelDownload" xml:space="preserve"><value>Download</value></data>
+  <data name="ModelHint_hachimi60_int8" xml:space="preserve"><value>Light, fast</value></data>
+  <data name="ModelHint_hachimi60_fp32" xml:space="preserve"><value>High quality</value></data>
+  <data name="ModelHint_hachimi40_int8" xml:space="preserve"><value>Ultra light</value></data>
+  <data name="ModelHint_hachimi40_fp32" xml:space="preserve"><value>Balanced</value></data>
+  <data name="EngineNotChecked" xml:space="preserve"><value>Not checked</value></data>
+  <data name="EngineChecking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="EngineReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="EngineUnhealthy" xml:space="preserve"><value>Unhealthy</value></data>
+  <data name="EngineError" xml:space="preserve"><value>Connection error</value></data>
+  <data name="EngineDisconnected" xml:space="preserve"><value>Disconnected</value></data>
+
+  <!-- Export View -->
+  <data name="ExportPageTitle" xml:space="preserve"><value>Export EPUB 3 &amp; ZIP</value></data>
+  <data name="ExportPageSubtitle" xml:space="preserve"><value>Clean EPUB 3 (nav.xhtml) without embedded CSS so e-readers (Kindle, Kobo, Boox, KOReader) control styling.</value></data>
+  <data name="ExportBookLabel" xml:space="preserve"><value>Book:</value></data>
+  <data name="IncludeCoverTitle" xml:space="preserve"><value>Embed cover image</value></data>
+  <data name="IncludeCoverDesc" xml:space="preserve"><value>Turn off for an ultra-light text-only ebook</value></data>
+  <data name="CompressCoverTitle" xml:space="preserve"><value>Compress cover to JPEG</value></data>
+  <data name="CompressCoverDesc" xml:space="preserve"><value>Resize and convert to JPEG for broad e-reader compatibility</value></data>
+  <data name="MaxWidthLabel" xml:space="preserve"><value>Max width</value></data>
+  <data name="MaxWidth400" xml:space="preserve"><value>400px (Ultra light)</value></data>
+  <data name="MaxWidth600" xml:space="preserve"><value>600px (E-Ink standard)</value></data>
+  <data name="MaxWidth800" xml:space="preserve"><value>800px (Sharp)</value></data>
+  <data name="MaxWidth1000" xml:space="preserve"><value>1000px (Large)</value></data>
+  <data name="JpegQualityLabel" xml:space="preserve"><value>JPEG quality</value></data>
+  <data name="Jpeg55" xml:space="preserve"><value>55% (Light)</value></data>
+  <data name="Jpeg70" xml:space="preserve"><value>70% (Balanced)</value></data>
+  <data name="Jpeg85" xml:space="preserve"><value>85% (High)</value></data>
+  <data name="ZipCompressionLabel" xml:space="preserve"><value>EPUB compression</value></data>
+  <data name="Zip9" xml:space="preserve"><value>Level 9 — Max (Smallest)</value></data>
+  <data name="Zip6" xml:space="preserve"><value>Level 6 — Standard</value></data>
+  <data name="Zip1" xml:space="preserve"><value>Level 1 — Fast</value></data>
+  <data name="SplitSectionTitle" xml:space="preserve"><value>Split into multiple EPUB parts</value></data>
+  <data name="SplitSectionDesc" xml:space="preserve"><value>Useful for long novels on older e-readers (Kindle, Kobo).</value></data>
+  <data name="SplitModeLabel" xml:space="preserve"><value>Split mode</value></data>
+  <data name="SplitNone" xml:space="preserve"><value>Single file (no split)</value></data>
+  <data name="SplitByChapters" xml:space="preserve"><value>By chapters per part</value></data>
+  <data name="SplitByParts" xml:space="preserve"><value>By total part count</value></data>
+  <data name="ExportSummaryTitle" xml:space="preserve"><value>Export summary</value></data>
+  <data name="SummaryBook" xml:space="preserve"><value>Book</value></data>
+  <data name="SummaryChapters" xml:space="preserve"><value>Chapters</value></data>
+  <data name="SummaryTranslated" xml:space="preserve"><value>Translated</value></data>
+  <data name="SummaryCover" xml:space="preserve"><value>Cover</value></data>
+  <data name="SummaryZip" xml:space="preserve"><value>ZIP level</value></data>
+  <data name="SummaryFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="ExportEpubButton" xml:space="preserve"><value>Build &amp; Save EPUB</value></data>
+  <data name="ExportZipButton" xml:space="preserve"><value>Export chapters ZIP (.txt)</value></data>
+  <data name="SaveToHistoryButton" xml:space="preserve"><value>Save edition to History</value></data>
+
+  <!-- History View -->
+  <data name="HistoryPageTitle" xml:space="preserve"><value>Edit History</value></data>
+  <data name="HistoryPageSubtitle" xml:space="preserve"><value>Edition snapshots are stored locally in SQLite so you can reopen, restore, overwrite, or manage versions.</value></data>
+  <data name="HistoryColTitle" xml:space="preserve"><value>Snapshot name</value></data>
+  <data name="HistoryColSource" xml:space="preserve"><value>Source</value></data>
+  <data name="HistoryColChapters" xml:space="preserve"><value>Chapters</value></data>
+  <data name="HistoryColDate" xml:space="preserve"><value>Updated</value></data>
+  <data name="HistoryColActions" xml:space="preserve"><value>Actions</value></data>
+  <data name="HistoryReopen" xml:space="preserve"><value>Reopen</value></data>
+  <data name="HistoryOverwrite" xml:space="preserve"><value>Overwrite</value></data>
+
+  <!-- Settings View -->
+  <data name="SettingsPageTitle" xml:space="preserve"><value>Application Settings</value></data>
+  <data name="SettingsPageSubtitle" xml:space="preserve"><value>Customize the Fluent UI 2 appearance, language, and editor preferences.</value></data>
+  <data name="SettingThemeTitle" xml:space="preserve"><value>Theme mode</value></data>
+  <data name="SettingThemeDesc" xml:space="preserve"><value>Applies instantly to the Mica backdrop and all controls</value></data>
+  <data name="ThemeLightOption" xml:space="preserve"><value>Light</value></data>
+  <data name="ThemeDarkOption" xml:space="preserve"><value>Dark</value></data>
+  <data name="SettingFontSizeTitle" xml:space="preserve"><value>Editor font size</value></data>
+  <data name="SettingFontSizeDesc" xml:space="preserve"><value>Adjust display size for both original and working-copy panes</value></data>
+  <data name="SettingLineHeightTitle" xml:space="preserve"><value>Editor line height</value></data>
+  <data name="SettingLineHeightDesc" xml:space="preserve"><value>Vertical breathing room between lines while proofreading</value></data>
+  <data name="SettingVersionTitle" xml:space="preserve"><value>Version</value></data>
+
+  <!-- Dynamic & Formatted Strings -->
+  <data name="LanguageChangedFormat" xml:space="preserve"><value>Switched interface language to: {0}.</value></data>
+  <data name="TocPivotFormat" xml:space="preserve"><value>Contents ({0})</value></data>
+  <data name="BatchTranslateFormat" xml:space="preserve"><value>Batch translate ({0})</value></data>
+  <data name="DeleteSelectedCountFormat" xml:space="preserve"><value>Delete selected ({0})</value></data>
+  <data name="DeleteSelectedEmpty" xml:space="preserve"><value>Delete selected</value></data>
+  <data name="BatchUntranslatedFormat" xml:space="preserve"><value>Batch translate ({0} untranslated)</value></data>
+  <data name="BatchSelectedFormat" xml:space="preserve"><value>Translate all selected ({0})</value></data>
+  <data name="VolumesCountEmpty" xml:space="preserve"><value>No volumes yet</value></data>
+  <data name="VolumesCountFormat" xml:space="preserve"><value>Split into {0} volumes</value></data>
+  <data name="SelectedHintFormat" xml:space="preserve"><value>{0}/{1} chapters selected for export</value></data>
+  <data name="ChaptersSummaryFormat" xml:space="preserve"><value>{0}/{1} selected</value></data>
+  <data name="StatusBarChaptersFormat" xml:space="preserve"><value>{0}/{1} chapters</value></data>
+  <data name="WorkspaceStripEmpty" xml:space="preserve"><value>No book loaded — import an ebook to start</value></data>
+  <data name="UnknownAuthor" xml:space="preserve"><value>Unknown</value></data>
+  <data name="WorkspaceStripMetaFormat" xml:space="preserve"><value>{0} · {1}/{2} selected · Source: {3}</value></data>
+  <data name="MetaSourceFormat" xml:space="preserve"><value>Source: {0}</value></data>
+  <data name="CoverDimEmpty" xml:space="preserve"><value>Empty</value></data>
+  <data name="BookBadgeActive" xml:space="preserve"><value>Open</value></data>
+  <data name="BookBadgeSaved" xml:space="preserve"><value>Saved</value></data>
+  <data name="ChapterUnit" xml:space="preserve"><value>chapters</value></data>
+  <data name="CharCountFormat" xml:space="preserve"><value>{0} chars</value></data>
+  <data name="WordCountFormat" xml:space="preserve"><value>{0} words</value></data>
+  <data name="DictionaryCountFilteredFormat" xml:space="preserve"><value>{0}/{1} entries</value></data>
+  <data name="DictionaryCountFormat" xml:space="preserve"><value>{0} entries</value></data>
+  <data name="BatchSizeFormat" xml:space="preserve"><value>{0} chapters / batch</value></data>
+  <data name="ExportCoverNone" xml:space="preserve"><value>None</value></data>
+  <data name="ExportCoverOriginal" xml:space="preserve"><value>Original</value></data>
+  <data name="ExportZipLevelFormat" xml:space="preserve"><value>Level {0}</value></data>
+  <data name="ExportCountFormat" xml:space="preserve"><value>{0} chapters</value></data>
+  <data name="SplitValueLabelParts" xml:space="preserve"><value>Number of parts</value></data>
+  <data name="SplitValueLabelChapters" xml:space="preserve"><value>Chapters per part</value></data>
+  <data name="SplitSingleFormat" xml:space="preserve"><value>{0} selected chapters will be exported as a single EPUB file.</value></data>
+  <data name="SplitMultipleFormat" xml:space="preserve"><value>Will export {0} EPUB files (~{1} chapters/part).</value></data>
+  <data name="ToastNoBookToSave" xml:space="preserve"><value>No active book to save.</value></data>
+  <data name="ToastSaved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="HistoryRestoredStatusFormat" xml:space="preserve"><value>Restored snapshot "{0}".</value></data>
+  <data name="HistoryRestoredToastFormat" xml:space="preserve"><value>Restored snapshot: {0}</value></data>
+  <data name="HistoryLegacyOpenedFormat" xml:space="preserve"><value>Legacy entry has no snapshot — opened the current version of "{0}".</value></data>
+  <data name="ToastHistoryUnavailable" xml:space="preserve"><value>This history entry has no snapshot data to restore.</value></data>
+  <data name="ToastHistoryOverwritten" xml:space="preserve"><value>Overwrote snapshot.</value></data>
+  <data name="ToastHistoryDeleted" xml:space="preserve"><value>Removed from history.</value></data>
+  <data name="DialogOverwriteHistoryTitle" xml:space="preserve"><value>Overwrite snapshot</value></data>
+  <data name="DialogOverwriteHistoryMessage" xml:space="preserve"><value>Overwrite this snapshot with the current book content?</value></data>
+  <data name="DialogDeleteHistoryTitle" xml:space="preserve"><value>Delete snapshot</value></data>
+  <data name="DialogDeleteHistoryMessage" xml:space="preserve"><value>Delete this snapshot from local history?</value></data>
+  <data name="StatusEmptyLibrary" xml:space="preserve"><value>Library is empty. Import an ebook to get started.</value></data>
+  <data name="LoadedBooksStatusFormat" xml:space="preserve"><value>Loaded {0} books from SQLite.</value></data>
+  <data name="ChapterStatusUntranslated" xml:space="preserve"><value>Untranslated</value></data>
+  <data name="ChapterStatusTranslated" xml:space="preserve"><value>Translated</value></data>
+  <data name="ChapterStatusEdited" xml:space="preserve"><value>Edited</value></data>
+  <data name="BatchReadyLabel" xml:space="preserve"><value>Ready to start</value></data>
+
+  <!-- Additional Workspace, Library, Dictionary, Export, Engine & Picker Strings -->
+  <data name="EinkPreviewLabel" xml:space="preserve"><value>E-Ink preview</value></data>
+  <data name="SaveSqliteErrorStatusFormat" xml:space="preserve"><value>SQLite save error: {0}</value></data>
+  <data name="SaveErrorToastFormat" xml:space="preserve"><value>Could not save: {0}</value></data>
+  <data name="LoadSqliteErrorStatusFormat" xml:space="preserve"><value>SQLite read error: {0}</value></data>
+  <data name="LoadSqliteErrorToastFormat" xml:space="preserve"><value>Could not load SQLite library: {0}</value></data>
+
+  <!-- Dictionary -->
+  <data name="DictEmptySourceToast" xml:space="preserve"><value>Please enter a source term.</value></data>
+  <data name="DictAddedStatusFormat" xml:space="preserve"><value>Added "{0}={1}" to dictionary.</value></data>
+  <data name="DictAddedToastFormat" xml:space="preserve"><value>Added dictionary entry: {0}={1}</value></data>
+  <data name="DictDeletedStatusFormat" xml:space="preserve"><value>Removed "{0}" from dictionary.</value></data>
+  <data name="DictUpdatedStatusFormat" xml:space="preserve"><value>Updated {0} dictionary entries.</value></data>
+  <data name="DictUpdatedRawToastFormat" xml:space="preserve"><value>Updated {0} dictionary entries from Raw mode.</value></data>
+  <data name="DictAutoSavedStatus" xml:space="preserve"><value>Dictionary auto-saved.</value></data>
+  <data name="DictOpenBookFirstToast" xml:space="preserve"><value>Please open a book before importing dictionary files.</value></data>
+  <data name="DictMergedStatusFormat" xml:space="preserve"><value>Merged {0} entries from {1} dictionary files.</value></data>
+  <data name="DictMergedToastFormat" xml:space="preserve"><value>Imported &amp; merged {0} entries from {1} (.txt) files.</value></data>
+  <data name="DictImportCancelledStatus" xml:space="preserve"><value>Dictionary import cancelled.</value></data>
+  <data name="DictImportErrorStatusFormat" xml:space="preserve"><value>Dictionary import error: {0}</value></data>
+  <data name="DictImportErrorToastFormat" xml:space="preserve"><value>Could not import dictionary: {0}</value></data>
+
+  <!-- Library & Import -->
+  <data name="ImportInvalidPathToast" xml:space="preserve"><value>Could not read the ebook file path.</value></data>
+  <data name="ImportExtractingStatus" xml:space="preserve"><value>Extracting ebook text...</value></data>
+  <data name="ImportSavingStatusFormat" xml:space="preserve"><value>Saving {0} chapters to SQLite...</value></data>
+  <data name="ImportSuccessStatusFormat" xml:space="preserve"><value>Imported and saved {0} chapters from {1}.</value></data>
+  <data name="ImportSuccessToastFormat" xml:space="preserve"><value>Imported: {0} ({1} chapters)</value></data>
+  <data name="ImportCancelledStatus" xml:space="preserve"><value>Ebook import cancelled.</value></data>
+  <data name="ImportErrorStatusFormat" xml:space="preserve"><value>Import error: {0}</value></data>
+  <data name="ImportErrorToastFormat" xml:space="preserve"><value>Could not import ebook: {0}</value></data>
+  <data name="DialogDeleteBookTitle" xml:space="preserve"><value>Delete book</value></data>
+  <data name="DialogDeleteBookMessageFormat" xml:space="preserve"><value>Delete "{0}" and all its chapters from SQLite?</value></data>
+  <data name="BookDeletedStatusFormat" xml:space="preserve"><value>Deleted book "{0}".</value></data>
+  <data name="BookDeletedToastFormat" xml:space="preserve"><value>Deleted book: {0}</value></data>
+  <data name="BookDeleteErrorStatusFormat" xml:space="preserve"><value>Delete book error: {0}</value></data>
+  <data name="BookDeleteErrorToastFormat" xml:space="preserve"><value>Could not delete book: {0}</value></data>
+  <data name="BookSwitchedToastFormat" xml:space="preserve"><value>Switched to book: {0}</value></data>
+
+  <!-- Workspace Chapters & Cover -->
+  <data name="DialogDeleteChapterTitle" xml:space="preserve"><value>Delete chapter</value></data>
+  <data name="DialogDeleteChapterMessageFormat" xml:space="preserve"><value>Delete chapter "{0}" from the list?</value></data>
+  <data name="ChapterDeletedStatusFormat" xml:space="preserve"><value>Deleted chapter "{0}".</value></data>
+  <data name="ChapterDeletedToast" xml:space="preserve"><value>Chapter removed.</value></data>
+  <data name="DialogDeleteSelectedTitle" xml:space="preserve"><value>Delete selected chapters</value></data>
+  <data name="DialogDeleteSelectedMessageFormat" xml:space="preserve"><value>Delete {0} selected chapters from the book?</value></data>
+  <data name="SelectedDeletedStatusFormat" xml:space="preserve"><value>Deleted {0} chapters.</value></data>
+  <data name="SelectedDeletedToastFormat" xml:space="preserve"><value>Deleted {0} selected chapters.</value></data>
+  <data name="CoverUpdatedToast" xml:space="preserve"><value>Updated cover image.</value></data>
+  <data name="DialogRemoveCoverTitle" xml:space="preserve"><value>Remove cover</value></data>
+  <data name="DialogRemoveCoverMessage" xml:space="preserve"><value>Remove the cover image from the current edition?</value></data>
+  <data name="DialogRemoveCoverOk" xml:space="preserve"><value>Remove image</value></data>
+  <data name="CoverRemovedToast" xml:space="preserve"><value>Cover image removed.</value></data>
+  <data name="CoverRestoredToast" xml:space="preserve"><value>Restored original cover image.</value></data>
+  <data name="CoverNoOriginalToast" xml:space="preserve"><value>Original book has no cover — cover removed.</value></data>
+  <data name="CoverMissingForCropToast" xml:space="preserve"><value>No cover image to crop.</value></data>
+  <data name="CoverProcessErrorToast" xml:space="preserve"><value>Could not process the current cover image.</value></data>
+  <data name="CoverAlreadyKindleToastFormat" xml:space="preserve"><value>Cover already matches Kindle ratio ({0}×{1}).</value></data>
+  <data name="CoverCroppedKindleToastFormat" xml:space="preserve"><value>Cropped cover to Kindle ratio ({0}×{1}).</value></data>
+  <data name="FormatSingleToast" xml:space="preserve"><value>Normalized quotes, spacing, and line breaks.</value></data>
+  <data name="FormatSelectedStatusFormat" xml:space="preserve"><value>Formatted and saved {0} selected chapters.</value></data>
+  <data name="FormatSelectedToastFormat" xml:space="preserve"><value>Normalized quotes &amp; spacing for {0} chapters.</value></data>
+  <data name="DialogRestoreOriginalTitle" xml:space="preserve"><value>Restore original</value></data>
+  <data name="DialogRestoreOriginalMessage" xml:space="preserve"><value>Replace the working copy with the original text?</value></data>
+  <data name="ChapterSavedStatusFormat" xml:space="preserve"><value>Saved chapter "{0}".</value></data>
+  <data name="ChapterSavedToast" xml:space="preserve"><value>Saved chapter content to SQLite.</value></data>
+  <data name="TranslateNoEngineToast" xml:space="preserve"><value>Novel Forge Engine is not connected.</value></data>
+  <data name="TranslateRunningStatusFormat" xml:space="preserve"><value>Translating chapter: {0}…</value></data>
+  <data name="TranslateDoneToast" xml:space="preserve"><value>Chapter translated with AI.</value></data>
+  <data name="TranslateDoneStatusFormat" xml:space="preserve"><value>Translated chapter: {0} ({1} ms).</value></data>
+  <data name="TranslateCancelledStatus" xml:space="preserve"><value>Chapter translation cancelled.</value></data>
+  <data name="TranslateErrorStatusFormat" xml:space="preserve"><value>AI translation error: {0}</value></data>
+  <data name="TranslateErrorToastFormat" xml:space="preserve"><value>Could not translate chapter: {0}</value></data>
+
+  <!-- Engine, Batch & Download -->
+  <data name="EngineDisconnectedLog" xml:space="preserve"><value>Novel Forge Engine sidecar is not connected.</value></data>
+  <data name="EngineDisconnectedToast" xml:space="preserve"><value>Novel Forge Engine is not connected.</value></data>
+  <data name="EngineCheckOkLogFormat" xml:space="preserve"><value>Novel Forge Engine check: OK ({0} models).</value></data>
+  <data name="EngineReadyToast" xml:space="preserve"><value>Novel Forge Engine (stdin) is ready.</value></data>
+  <data name="EngineUnhealthyLog" xml:space="preserve"><value>Novel Forge Engine reported unhealthy.</value></data>
+  <data name="EngineUnhealthyToast" xml:space="preserve"><value>Novel Forge Engine is not ready.</value></data>
+  <data name="EngineErrorLogFormat" xml:space="preserve"><value>Novel Forge Engine connection error: {0}</value></data>
+  <data name="EngineErrorToastFormat" xml:space="preserve"><value>Could not connect to Engine: {0}</value></data>
+  <data name="BatchNoChaptersToast" xml:space="preserve"><value>No chapters need translation.</value></data>
+  <data name="BatchNoEngineToast" xml:space="preserve"><value>Connect Novel Forge Engine before running batch translation.</value></data>
+  <data name="BatchStartLogFormat" xml:space="preserve"><value>Starting batch translation for {0} chapters (batch size: {1})…</value></data>
+  <data name="BatchProgressFormat" xml:space="preserve"><value>Translating {0}/{1}: {2}</value></data>
+  <data name="BatchChapterDoneLogFormat" xml:space="preserve"><value>Translated: {0}</value></data>
+  <data name="BatchDoneLabelFormat" xml:space="preserve"><value>Completed {0}/{0} chapters</value></data>
+  <data name="BatchDoneStatusFormat" xml:space="preserve"><value>Translated and saved {0} chapters.</value></data>
+  <data name="BatchDoneLogFormat" xml:space="preserve"><value>Completed batch of {0} chapters.</value></data>
+  <data name="BatchDoneToastFormat" xml:space="preserve"><value>Translated {0} chapters.</value></data>
+  <data name="BatchErrorLogFormat" xml:space="preserve"><value>Batch translation error: {0}</value></data>
+  <data name="BatchErrorToastFormat" xml:space="preserve"><value>Could not run batch translation: {0}</value></data>
+  <data name="DownloadNoEngineStatus" xml:space="preserve"><value>Novel Forge Engine is not connected.</value></data>
+  <data name="DownloadNoEngineToast" xml:space="preserve"><value>Connect Novel Forge Engine to download models.</value></data>
+  <data name="DownloadPreparingStatusFormat" xml:space="preserve"><value>Preparing download for {0} ({1})…</value></data>
+  <data name="DownloadStartLogFormat" xml:space="preserve"><value>Downloading model {0} ({1}) from Hugging Face…</value></data>
+  <data name="DownloadSkippedProgressFormat" xml:space="preserve"><value>Skipped (exists): {0} ({1}/{2})</value></data>
+  <data name="DownloadFileProgressFormat" xml:space="preserve"><value>Downloading {0} ({1}/{2}) — {3}%</value></data>
+  <data name="DownloadDoneStatusFormat" xml:space="preserve"><value>Done: {0} ({1}) — downloaded {2}, skipped {3} files.</value></data>
+  <data name="DownloadDoneLogFormat" xml:space="preserve"><value>Downloaded model {0} ({1}) to {2}.</value></data>
+  <data name="DownloadDoneToastFormat" xml:space="preserve"><value>Downloaded model {0} ({1}).</value></data>
+  <data name="DownloadCancelledStatus" xml:space="preserve"><value>Model download cancelled.</value></data>
+  <data name="DownloadCancelledLogFormat" xml:space="preserve"><value>Cancelled download for model {0} ({1}).</value></data>
+  <data name="DownloadErrorStatusFormat" xml:space="preserve"><value>Download error: {0}</value></data>
+  <data name="DownloadErrorLogFormat" xml:space="preserve"><value>Download error for model {0} ({1}): {2}</value></data>
+  <data name="DownloadErrorToastFormat" xml:space="preserve"><value>Could not download model: {0}</value></data>
+
+  <!-- Export -->
+  <data name="ExportNoChaptersToast" xml:space="preserve"><value>Please select at least 1 chapter to export.</value></data>
+  <data name="ExportEpubPackingStatus" xml:space="preserve"><value>Building EPUB 3…</value></data>
+  <data name="ExportEpubPartsPackingStatus" xml:space="preserve"><value>Building EPUB 3 parts…</value></data>
+  <data name="ExportEpubPartProgressFormat" xml:space="preserve"><value>Building EPUB part {0}/{1}…</value></data>
+  <data name="ExportEpubEmptyToast" xml:space="preserve"><value>No chapter content available to export.</value></data>
+  <data name="ExportEpubDoneStatusFormat" xml:space="preserve"><value>Exported EPUB: {0} ({1} chapters).</value></data>
+  <data name="ExportEpubDoneToastFormat" xml:space="preserve"><value>Exported "{0}" ({1} chapters).</value></data>
+  <data name="ExportEpubMultiStatusFormat" xml:space="preserve"><value>Exported {0} EPUB parts to {1}.</value></data>
+  <data name="ExportEpubMultiToastFormat" xml:space="preserve"><value>Exported {0} EPUB files ({1} chapters).</value></data>
+  <data name="ExportEpubFolderStatusFormat" xml:space="preserve"><value>Exported {0} EPUB parts ({1} chapters).</value></data>
+  <data name="ExportEpubFolderToastFormat" xml:space="preserve"><value>Exported {0} EPUB files to the selected folder.</value></data>
+  <data name="ExportEpubCancelled" xml:space="preserve"><value>EPUB export cancelled.</value></data>
+  <data name="ExportEpubErrorStatusFormat" xml:space="preserve"><value>EPUB export error: {0}</value></data>
+  <data name="ExportEpubErrorToastFormat" xml:space="preserve"><value>Could not export EPUB: {0}</value></data>
+  <data name="ExportZipPackingStatus" xml:space="preserve"><value>Building ZIP (.txt)…</value></data>
+  <data name="ExportZipDoneStatusFormat" xml:space="preserve"><value>Exported ZIP: {0} ({1} chapters).</value></data>
+  <data name="ExportZipDoneToastFormat" xml:space="preserve"><value>Exported "{0}" ({1} .txt chapters).</value></data>
+  <data name="ExportZipCancelled" xml:space="preserve"><value>ZIP export cancelled.</value></data>
+  <data name="ExportZipErrorStatusFormat" xml:space="preserve"><value>ZIP export error: {0}</value></data>
+  <data name="ExportZipErrorToastFormat" xml:space="preserve"><value>Could not export ZIP: {0}</value></data>
+  <data name="UntitledBook" xml:space="preserve"><value>Untitled</value></data>
+
+  <!-- File / Folder Pickers -->
+  <data name="DropInvalidEbookToast" xml:space="preserve"><value>Please drop a valid local ebook file (EPUB, MOBI, AZW3, AZW, PRC).</value></data>
+  <data name="PickerEbookTitle" xml:space="preserve"><value>Select Ebook File</value></data>
+  <data name="PickerAllEbooksLabel" xml:space="preserve"><value>All Supported Ebooks</value></data>
+  <data name="PickerCoverTitle" xml:space="preserve"><value>Select Cover Image</value></data>
+  <data name="PickerDictTitle" xml:space="preserve"><value>Select Dictionary Files (.txt)</value></data>
+  <data name="PickerDictFileType" xml:space="preserve"><value>Dictionary files (.txt)</value></data>
+  <data name="PickerExportEpubFolderFormat" xml:space="preserve"><value>Select folder to save {0} EPUB files</value></data>
+  <data name="PickerSaveEpubTitle" xml:space="preserve"><value>Save EPUB 3 File</value></data>
+  <data name="PickerSaveZipTitle" xml:space="preserve"><value>Save Chapters ZIP (.txt)</value></data>
+  <data name="BatchRunnerTitle" xml:space="preserve"><value>Batch translation</value></data>
+  <data name="BatchCancelledLabel" xml:space="preserve"><value>Batch translation cancelled.</value></data>
+  <data name="UnsupportedLanguagePairFormat" xml:space="preserve"><value>Selected model only supports: {0}.</value></data>
+  <data name="CheckForUpdates" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="DownloadUpdate" xml:space="preserve"><value>Download update</value></data>
+  <data name="RestartAndInstall" xml:space="preserve"><value>Restart &amp; install</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>Checking for updates…</value></data>
+  <data name="UpdateUpToDate" xml:space="preserve"><value>You are on the latest version.</value></data>
+  <data name="UpdateAvailableFormat" xml:space="preserve"><value>New version available: {0}.</value></data>
+  <data name="UpdateDownloadingFormat" xml:space="preserve"><value>Downloading update… {0}%</value></data>
+  <data name="UpdateReadyToInstall" xml:space="preserve"><value>Download complete. Click Restart &amp; install to apply.</value></data>
+  <data name="UpdateCancelled" xml:space="preserve"><value>Update cancelled.</value></data>
+  <data name="UpdateCheckErrorFormat" xml:space="preserve"><value>Could not check for updates: {0}</value></data>
+  <data name="UpdateDownloadErrorFormat" xml:space="preserve"><value>Could not download update: {0}</value></data>
+  <data name="UpdateApplyErrorFormat" xml:space="preserve"><value>Could not launch updater: {0}</value></data>
+  <data name="UpdateServiceUnavailable" xml:space="preserve"><value>Update service is unavailable.</value></data>
+</root>

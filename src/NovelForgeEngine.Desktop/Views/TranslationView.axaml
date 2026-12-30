@@ -1,0 +1,295 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NovelForgeEngine.Desktop.ViewModels"
+             xmlns:m="using:NovelForgeEngine.Desktop.Models"
+             x:Class="NovelForgeEngine.Desktop.Views.TranslationView"
+             x:DataType="vm:MainViewModel">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="26,20,26,26" Spacing="14">
+
+            <!-- Page Header -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Loc.TranslationPageTitle}" Classes="page-title" />
+                    <TextBlock Text="{Binding Loc.TranslationPageSubtitle}"
+                               Classes="page-subtitle" />
+                </StackPanel>
+                <Border Grid.Column="1"
+                        Classes="engine-badge"
+                        Classes.online="{Binding IsEngineOnline}"
+                        VerticalAlignment="Top">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Ellipse Width="6" Height="6"
+                                 Classes="engine-dot"
+                                 Classes.online="{Binding IsEngineOnline}" />
+                        <TextBlock Text="{Binding EngineStatusText}"
+                                   FontSize="11.5" FontWeight="SemiBold"
+                                   Classes="engine-badge-text" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 2-Column Engine + Batch Cards -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                <!-- Engine Card -->
+                <Border Grid.Column="0" Classes="card">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Novel Forge Engine (stdin/stdout)"
+                                       Classes="card-title" VerticalAlignment="Center" />
+                            <Button Grid.Column="1"
+                                    Content="{Binding Loc.CheckEngine}"
+                                    Classes="fluent-btn btn-sm"
+                                    Command="{Binding CheckEngineUiCommand}" />
+                        </Grid>
+
+                        <Border Background="{DynamicResource LayerSubtleBrush}"
+                                BorderBrush="{DynamicResource DividerBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="10,8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding Loc.LocalProtocolLabel}"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           VerticalAlignment="Center" />
+                                <Border Grid.Column="1" Classes="badge badge-info">
+                                    <TextBlock Text="stdin → stdout"
+                                               FontSize="11" FontWeight="SemiBold"
+                                               FontFamily="{DynamicResource MonoFontFamily}"
+                                               Foreground="{DynamicResource InfoFgBrush}" />
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <StackPanel Grid.Column="0" Spacing="5">
+                                <TextBlock Text="{Binding Loc.SourceLanguage}" Classes="field-label" />
+                                <ComboBox HorizontalAlignment="Stretch"
+                                          SelectedIndex="{Binding SelectedSrcLangIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="{Binding Loc.LangZhFull}" />
+                                    <ComboBoxItem Content="{Binding Loc.LangEnFull}" />
+                                    <ComboBoxItem Content="{Binding Loc.LangViFull}" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="5">
+                                <TextBlock Text="{Binding Loc.TargetLanguage}" Classes="field-label" />
+                                <ComboBox HorizontalAlignment="Stretch"
+                                          SelectedIndex="{Binding SelectedTgtLangIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="{Binding Loc.LangViFull}" />
+                                    <ComboBoxItem Content="{Binding Loc.LangEnFull}" />
+                                    <ComboBoxItem Content="{Binding Loc.LangZhFull}" />
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Background="{DynamicResource WarningBgBrush}"
+                                BorderBrush="{DynamicResource WarningBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="10,7"
+                                IsVisible="{Binding IsLanguagePairUnsupported}">
+                            <TextBlock Text="{Binding UnsupportedLanguagePairWarning}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource WarningFgBrush}"
+                                       TextWrapping="Wrap" />
+                        </Border>
+
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="{Binding Loc.AvailableAiModelLabel}" Classes="field-label" />
+                            <ComboBox HorizontalAlignment="Stretch"
+                                      ItemsSource="{Binding AvailableAiModels}"
+                                      SelectedIndex="{Binding SelectedAiModelIndex, Mode=TwoWay}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Config & Download Card -->
+                <Border Grid.Column="1" Classes="card">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="{Binding Loc.ModelAndBatchTitle}" Classes="card-title" />
+
+                        <ItemsControl ItemsSource="{Binding ModelCatalog}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:ModelVariantItem">
+                                    <Border Background="{DynamicResource LayerSubtleBrush}"
+                                            BorderBrush="{DynamicResource DividerBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="6"
+                                            Padding="10,7"
+                                            Margin="0,0,0,6">
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding DisplayName}"
+                                                           FontSize="12.5" FontWeight="SemiBold"
+                                                           VerticalAlignment="Center" />
+                                                <Border Classes="badge badge-info">
+                                                    <TextBlock Text="{Binding DtypeLabel}"
+                                                               FontSize="10.5" FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource InfoFgBrush}" />
+                                                </Border>
+                                                <TextBlock Text="{Binding Hint}"
+                                                           FontSize="11.5"
+                                                           Foreground="{DynamicResource TextTertiaryBrush}"
+                                                           VerticalAlignment="Center" />
+                                            </StackPanel>
+
+                                            <Border Grid.Column="1"
+                                                    Classes="status-badge"
+                                                    Classes.translated="{Binding IsInstalled}"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding StatusLabel}"
+                                                           Classes="status-badge-text"
+                                                           FontSize="11" />
+                                            </Border>
+
+                                            <Button Grid.Column="2"
+                                                    Content="{Binding ActionLabel}"
+                                                    Classes="fluent-btn btn-sm"
+                                                    Height="26" Padding="10,0" FontSize="11.5"
+                                                    IsEnabled="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).CanDownloadModel}"
+                                                    Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).DownloadModelCommand}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <StackPanel Spacing="6" IsVisible="{Binding ShowModelDownloadProgress}">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <ProgressBar Grid.Column="0"
+                                             Classes="fluent-progress"
+                                             Height="5"
+                                             VerticalAlignment="Center"
+                                             Value="{Binding ModelDownloadPercent}" />
+                                <Button Grid.Column="1"
+                                        Content="{Binding Loc.Cancel}"
+                                        Classes="fluent-btn btn-sm"
+                                        Height="24" Padding="8,0" FontSize="11"
+                                        IsVisible="{Binding IsDownloadingModel}"
+                                        Command="{Binding CancelDownloadModelCommand}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding ModelDownloadStatusText}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding ModelDownloadPercentText}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </Grid>
+                        </StackPanel>
+
+                        <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,2" />
+
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding Loc.BatchSizeLabel}" Classes="field-label" VerticalAlignment="Center" />
+                                <Border Grid.Column="1" Classes="badge badge-neutral">
+                                    <TextBlock Text="{Binding BatchSizeText}"
+                                               FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </Border>
+                            </Grid>
+                            <Slider Minimum="1" Maximum="10"
+                                    Value="{Binding BatchSize, Mode=TwoWay}"
+                                    TickFrequency="1"
+                                    IsSnapToTickEnabled="True" />
+                            <TextBlock Text="{Binding Loc.BatchSizeHint}"
+                                       Classes="field-hint" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Batch Translation Runner Card -->
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding Loc.BatchRunnerTitle}"
+                                   Classes="card-title"
+                                   VerticalAlignment="Center" />
+                        <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="{Binding RunBatchUntranslatedText}"
+                                    Classes="btn-primary btn-sm"
+                                    Margin="6,0,0,0"
+                                    IsEnabled="{Binding CanRunBatchUntranslated}"
+                                    Command="{Binding RunBatchUntranslatedCommand}" />
+                            <Button Content="{Binding RunBatchSelectedText}"
+                                    Classes="fluent-btn btn-sm"
+                                    Margin="6,0,0,0"
+                                    IsEnabled="{Binding CanRunBatchSelected}"
+                                    Command="{Binding RunBatchSelectedCommand}" />
+                            <Button Content="{Binding Loc.Cancel}"
+                                    Classes="btn-danger-solid btn-sm"
+                                    Margin="6,0,0,0"
+                                    IsVisible="{Binding IsBatchRunning}"
+                                    Command="{Binding CancelBatchTranslationCommand}" />
+                        </WrapPanel>
+                    </Grid>
+
+                    <ProgressBar Classes="fluent-progress"
+                                 Height="6"
+                                 Value="{Binding BatchProgressPercent}" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding BatchProgressLabel}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding BatchProgressPercentText}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Log Console Card -->
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Loc.LogConsoleTitle}" Classes="card-title" VerticalAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Content="{Binding Loc.ClearLogs}"
+                                Classes="btn-subtle btn-sm"
+                                Command="{Binding ClearLogsCommand}" />
+                    </Grid>
+
+                    <Border Background="{DynamicResource MicaBaseBrush}"
+                            BorderBrush="{DynamicResource DividerBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="12,10"
+                            MinHeight="120"
+                            MaxHeight="200">
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding TranslationLogs}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="m:TranslationLogEntry">
+                                        <TextBlock Text="{Binding FormattedLine}"
+                                                   FontFamily="{DynamicResource MonoFontFamily}"
+                                                   FontSize="12"
+                                                   Margin="0,1"
+                                                   TextWrapping="Wrap"
+                                                   Classes="log-line"
+                                                   Classes.ok="{Binding IsOk}"
+                                                   Classes.info="{Binding IsInfo}"
+                                                   Classes.warn="{Binding IsWarn}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using NovelForgeEngine.Desktop.Services.Dictionary;
 
 namespace NovelForgeEngine.Desktop.Services.Sidecar;
 
@@ -32,7 +33,10 @@ internal sealed partial class SidecarProcessClient : ISidecarClient
         : this(logger, static () =>
         {
             var (exe, workDir) = SidecarBinaryLocator.Resolve();
-            return (exe, [], workDir);
+            string modelsDir = Path.Combine(AppContext.BaseDirectory, "models");
+            Directory.CreateDirectory(modelsDir);
+            string dictDir = DictionaryFileExporter.GetDefaultDictionaryDirectory();
+            return (exe, ["--models-dir", modelsDir, "--dictionary-dir", dictDir], workDir);
         })
     {
     }

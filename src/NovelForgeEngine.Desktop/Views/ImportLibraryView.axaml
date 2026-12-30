@@ -1,0 +1,222 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NovelForgeEngine.Desktop.ViewModels"
+             xmlns:m="using:NovelForgeEngine.Desktop.Models"
+             x:Class="NovelForgeEngine.Desktop.Views.ImportLibraryView"
+             x:DataType="vm:MainViewModel">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="26,20,26,26" Spacing="18">
+
+            <!-- Page Header -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Loc.ImportPageTitle}" Classes="page-title" />
+                <TextBlock Text="{Binding Loc.ImportPageSubtitle}"
+                           Classes="page-subtitle" />
+            </StackPanel>
+
+            <!-- Dropzone -->
+            <Border x:Name="DropzoneBorder"
+                    Classes="dropzone"
+                    Padding="24,18"
+                    DragDrop.AllowDrop="True"
+                    PointerPressed="OnDropzonePressed">
+                <StackPanel HorizontalAlignment="Center" Spacing="8">
+                    <Border Width="44" Height="44"
+                            CornerRadius="12"
+                            Background="{DynamicResource AccentSubtleBrush}"
+                            HorizontalAlignment="Center">
+                        <Viewbox Width="22" Height="22">
+                            <Canvas Width="24" Height="24">
+                                <Path Data="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M17 8 12 3 7 8 M12 3v12"
+                                      Stroke="{DynamicResource AccentTextBrush}"
+                                      StrokeThickness="1.8"
+                                      StrokeLineCap="Round"
+                                      StrokeJoin="Round" />
+                            </Canvas>
+                        </Viewbox>
+                    </Border>
+                    <TextBlock Text="{Binding Loc.DropzoneTitle}"
+                               FontSize="16" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding Loc.DropzoneDescription}"
+                               FontSize="13"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               MaxWidth="580" />
+                    <Button Content="{Binding Loc.PickEbookButton}"
+                            Classes="fluent-btn"
+                            HorizontalAlignment="Center"
+                            Margin="0,2,0,0"
+                            Click="OnPickEbookClick" />
+                </StackPanel>
+            </Border>
+
+            <!-- 3 Stat Tiles -->
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                <Border Grid.Column="0" Classes="stat-tile">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding Loc.StatLoadedChapters}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding TotalChaptersText}" FontSize="22" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding VolumesCountText}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Classes="stat-tile">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding Loc.StatTranslationProgress}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding TranslatedPercentText}" FontSize="22" FontWeight="SemiBold" />
+                        <ProgressBar Classes="fluent-progress" Value="{Binding TranslatedPercent}" Margin="0,5,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Classes="stat-tile">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding Loc.StatEditionState}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding EditionStateText}"
+                                   FontSize="17"
+                                   FontWeight="SemiBold"
+                                   Margin="0,3,0,0"
+                                   Classes="dirty-state-text"
+                                   Classes.dirty="{Binding IsDirty}" />
+                        <TextBlock Text="{Binding SelectedHintText}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Library Header & Filter -->
+            <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Loc.AllBooks}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Border Classes="badge badge-neutral">
+                            <TextBlock Text="{Binding LibraryCountText}"
+                                       FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBox Width="210"
+                                 Height="30"
+                                 Classes="fluent-input"
+                                 FontSize="12"
+                                 PlaceholderText="{Binding Loc.LibrarySearchPlaceholder}"
+                                 Text="{Binding LibrarySearchQuery, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding Loc.SortLabel}" FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center" />
+                        <ComboBox Width="185"
+                                  Height="30"
+                                  FontSize="12"
+                                  SelectedIndex="{Binding SelectedLibrarySortIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="{Binding Loc.SortNewest}" />
+                            <ComboBoxItem Content="{Binding Loc.SortTitleAsc}" />
+                            <ComboBoxItem Content="{Binding Loc.SortTitleDesc}" />
+                            <ComboBoxItem Content="{Binding Loc.SortChaptersDesc}" />
+                            <ComboBoxItem Content="{Binding Loc.SortChaptersAsc}" />
+                            <ComboBoxItem Content="{Binding Loc.SortAuthorAsc}" />
+                        </ComboBox>
+                    </StackPanel>
+                </Grid>
+
+                <!-- 2-Column Library Grid -->
+                <ItemsControl ItemsSource="{Binding FilteredBooks}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="m:BookProject">
+                            <Border Classes="book-card"
+                                    Classes.active="{Binding IsActive}"
+                                    Margin="0,0,12,12">
+                                <Grid>
+                                    <Button Background="Transparent"
+                                            BorderThickness="0"
+                                            Padding="0"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Stretch"
+                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectBookCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Grid ColumnDefinitions="68,*" ColumnSpacing="14">
+                                            <!-- Cover Thumbnail -->
+                                            <Border Grid.Column="0"
+                                                    Width="68" Height="92"
+                                                    CornerRadius="5"
+                                                    ClipToBounds="True"
+                                                    Background="{DynamicResource CoverPlaceholderBrush}">
+                                                <Grid>
+                                                    <TextBlock Text="{Binding CoverInitial}"
+                                                               FontSize="22" FontWeight="SemiBold"
+                                                               Foreground="White"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"
+                                                               IsVisible="{Binding ShowPlaceholderCover}" />
+                                                    <Image Source="{Binding CoverBitmap}"
+                                                           Stretch="UniformToFill"
+                                                           IsVisible="{Binding !ShowPlaceholderCover}" />
+                                                </Grid>
+                                            </Border>
+
+                                            <!-- Card Body -->
+                                            <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto">
+                                                <TextBlock Grid.Row="0"
+                                                           Text="{Binding Title}"
+                                                           FontWeight="SemiBold"
+                                                           FontSize="14"
+                                                           Margin="0,0,34,0"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Grid.Row="1"
+                                                           Text="{Binding Author}"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           Margin="0,2,0,0" />
+                                                <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                                    <Border Classes="book-badge" Classes.active="{Binding IsActive}">
+                                                        <Panel>
+                                                            <TextBlock Text="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Loc.BookBadgeActive}"
+                                                                       Classes="book-badge-text"
+                                                                       IsVisible="{Binding IsActive}" />
+                                                            <TextBlock Text="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Loc.BookBadgeSaved}"
+                                                                       Classes="book-badge-text"
+                                                                       IsVisible="{Binding !IsActive}" />
+                                                        </Panel>
+                                                    </Border>
+                                                    <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding ChapterCount}"
+                                                                   FontSize="11.5"
+                                                                   Foreground="{DynamicResource TextTertiaryBrush}" />
+                                                        <TextBlock Text="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Loc.ChapterUnit}"
+                                                                   FontSize="11.5"
+                                                                   Foreground="{DynamicResource TextTertiaryBrush}" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding UpdatedSuffix}"
+                                                               FontSize="11.5"
+                                                               Foreground="{DynamicResource TextTertiaryBrush}"
+                                                               VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Grid>
+                                    </Button>
+
+                                    <Button Content="×"
+                                            Classes="btn-danger-solid"
+                                            Width="28" Height="28"
+                                            Padding="0"
+                                            FontSize="16"
+                                            FontWeight="SemiBold"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Top"
+                                            ToolTip.Tip="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Loc.DeleteBookTooltip}"
+                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).RequestDeleteBookCommand}"
+                                            CommandParameter="{Binding}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
