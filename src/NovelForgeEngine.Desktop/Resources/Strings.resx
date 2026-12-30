@@ -26,10 +26,9 @@
   <data name="NavImport" xml:space="preserve"><value>Thư viện</value></data>
   <data name="NavWorkspace" xml:space="preserve"><value>Biên tập truyện</value></data>
   <data name="NavTranslation" xml:space="preserve"><value>Dịch thuật AI</value></data>
-  <data name="NavExport" xml:space="preserve"><value>Xuất EPUB &amp; ZIP</value></data>
+  <data name="NavExport" xml:space="preserve"><value>Xuất bản</value></data>
   <data name="NavHistory" xml:space="preserve"><value>Lịch sử biên tập</value></data>
   <data name="NavSettings" xml:space="preserve"><value>Cài đặt</value></data>
-  <data name="UnsavedBannerMessage" xml:space="preserve"><value>Có thay đổi chưa lưu. Hãy hoàn tất biên tập để cập nhật và bật lại nút xuất EPUB / ZIP.</value></data>
   <data name="FinishEditing" xml:space="preserve"><value>Hoàn tất biên tập</value></data>
   <data name="Cancel" xml:space="preserve"><value>Hủy</value></data>
   <data name="ConfirmTitle" xml:space="preserve"><value>Xác nhận</value></data>
@@ -155,8 +154,7 @@
   <data name="EngineDisconnected" xml:space="preserve"><value>Chưa kết nối</value></data>
 
   <!-- Export View -->
-  <data name="ExportPageTitle" xml:space="preserve"><value>Xuất EPUB 3 &amp; ZIP</value></data>
-  <data name="ExportPageSubtitle" xml:space="preserve"><value>Thuần EPUB 3 (nav.xhtml), không nhúng CSS để máy đọc sách (Kindle, Kobo, Boox, KOReader) tự căn chỉnh.</value></data>
+  <data name="ExportPageTitle" xml:space="preserve"><value>Xuất bản</value></data>
   <data name="ExportBookLabel" xml:space="preserve"><value>Truyện xuất:</value></data>
   <data name="IncludeCoverTitle" xml:space="preserve"><value>Nhúng ảnh bìa</value></data>
   <data name="IncludeCoverDesc" xml:space="preserve"><value>Tắt để xuất file chữ thuần siêu nhẹ</value></data>
@@ -190,7 +188,6 @@
   <data name="SummaryFormat" xml:space="preserve"><value>Định dạng</value></data>
   <data name="ExportEpubButton" xml:space="preserve"><value>Tạo và tải EPUB</value></data>
   <data name="ExportZipButton" xml:space="preserve"><value>Tải chương dạng ZIP (.txt)</value></data>
-  <data name="SaveToHistoryButton" xml:space="preserve"><value>Hoàn tất &amp; lưu vào Lịch sử</value></data>
 
   <!-- History View -->
   <data name="HistoryPageTitle" xml:space="preserve"><value>Lịch sử biên tập</value></data>
@@ -222,8 +219,6 @@
   <data name="BatchTranslateFormat" xml:space="preserve"><value>Dịch hàng loạt ({0})</value></data>
   <data name="DeleteSelectedCountFormat" xml:space="preserve"><value>Xóa đã chọn ({0})</value></data>
   <data name="DeleteSelectedEmpty" xml:space="preserve"><value>Xóa đã chọn</value></data>
-  <data name="BatchUntranslatedFormat" xml:space="preserve"><value>Dịch hàng loạt ({0} chương chưa dịch)</value></data>
-  <data name="BatchSelectedFormat" xml:space="preserve"><value>Dịch tất cả đã chọn ({0})</value></data>
   <data name="VolumesCountEmpty" xml:space="preserve"><value>Chưa có tập nào</value></data>
   <data name="VolumesCountFormat" xml:space="preserve"><value>Chia thành {0} tập (quyển)</value></data>
   <data name="SelectedHintFormat" xml:space="preserve"><value>{0}/{1} chương đã chọn để xuất</value></data>
@@ -267,7 +262,6 @@
   <data name="ChapterStatusUntranslated" xml:space="preserve"><value>Chưa dịch</value></data>
   <data name="ChapterStatusTranslated" xml:space="preserve"><value>Đã dịch</value></data>
   <data name="ChapterStatusEdited" xml:space="preserve"><value>Đã sửa</value></data>
-  <data name="BatchReadyLabel" xml:space="preserve"><value>Sẵn sàng khởi chạy</value></data>
 
   <!-- Additional Workspace, Library, Dictionary, Export, Engine & Picker Strings -->
   <data name="EinkPreviewLabel" xml:space="preserve"><value>Xem trước E-Ink</value></data>
@@ -355,9 +349,7 @@
   <data name="BatchNoChaptersToast" xml:space="preserve"><value>Không có chương nào cần dịch.</value></data>
   <data name="BatchNoEngineToast" xml:space="preserve"><value>Chưa kết nối Novel Forge Engine để dịch hàng loạt.</value></data>
   <data name="BatchStartLogFormat" xml:space="preserve"><value>Bắt đầu dịch hàng loạt {0} chương (batch size: {1})…</value></data>
-  <data name="BatchProgressFormat" xml:space="preserve"><value>Đang dịch {0}/{1}: {2}</value></data>
   <data name="BatchChapterDoneLogFormat" xml:space="preserve"><value>Đã dịch: {0}</value></data>
-  <data name="BatchDoneLabelFormat" xml:space="preserve"><value>Hoàn tất {0}/{0} chương</value></data>
   <data name="BatchDoneStatusFormat" xml:space="preserve"><value>Đã dịch và lưu {0} chương.</value></data>
   <data name="BatchDoneLogFormat" xml:space="preserve"><value>Hoàn tất batch {0} chương.</value></data>
   <data name="BatchDoneToastFormat" xml:space="preserve"><value>Đã dịch xong {0} chương.</value></data>
@@ -411,7 +403,6 @@
   <data name="PickerExportEpubFolderFormat" xml:space="preserve"><value>Chọn thư mục lưu {0} tệp EPUB</value></data>
   <data name="PickerSaveEpubTitle" xml:space="preserve"><value>Lưu tệp EPUB 3</value></data>
   <data name="PickerSaveZipTitle" xml:space="preserve"><value>Lưu gói chương ZIP (.txt)</value></data>
-  <data name="BatchRunnerTitle" xml:space="preserve"><value>Dịch hàng loạt</value></data>
   <data name="BatchCancelledLabel" xml:space="preserve"><value>Đã hủy dịch hàng loạt.</value></data>
   <data name="UnsupportedLanguagePairFormat" xml:space="preserve"><value>Model đang chọn chỉ hỗ trợ: {0}.</value></data>
   <data name="CheckForUpdates" xml:space="preserve"><value>Kiểm tra cập nhật</value></data>
@@ -427,4 +418,6 @@
   <data name="UpdateDownloadErrorFormat" xml:space="preserve"><value>Không thể tải bản cập nhật: {0}</value></data>
   <data name="UpdateApplyErrorFormat" xml:space="preserve"><value>Không thể khởi chạy trình cập nhật: {0}</value></data>
   <data name="UpdateServiceUnavailable" xml:space="preserve"><value>Dịch vụ cập nhật chưa khả dụng.</value></data>
+  <data name="CompressionSectionTitle" xml:space="preserve"><value>Nén ảnh bìa &amp; đóng gói EPUB</value></data>
+  <data name="CompressionSectionDesc" xml:space="preserve"><value>Chiều rộng và chất lượng JPEG áp dụng khi bật nén ảnh bìa; mức nén tệp áp dụng cho toàn bộ gói EPUB.</value></data>
 </root>

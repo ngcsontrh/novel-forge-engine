@@ -132,11 +132,7 @@
                                     Classes.active="{Binding IsActive}"
                                     Margin="0,0,12,12">
                                 <Grid>
-                                    <Button Background="Transparent"
-                                            BorderThickness="0"
-                                            Padding="0"
-                                            HorizontalAlignment="Stretch"
-                                            HorizontalContentAlignment="Stretch"
+                                    <Button Classes="book-card-hit"
                                             Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectBookCommand}"
                                             CommandParameter="{Binding}">
                                         <Grid ColumnDefinitions="68,*" ColumnSpacing="14">
@@ -200,17 +196,19 @@
                                         </Grid>
                                     </Button>
 
-                                    <Button Content="×"
-                                            Classes="btn-danger-solid"
-                                            Width="28" Height="28"
-                                            Padding="0"
-                                            FontSize="16"
-                                            FontWeight="SemiBold"
+                                    <Button Classes="btn-danger-solid btn-icon"
                                             HorizontalAlignment="Right"
                                             VerticalAlignment="Top"
                                             ToolTip.Tip="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Loc.DeleteBookTooltip}"
                                             Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).RequestDeleteBookCommand}"
-                                            CommandParameter="{Binding}" />
+                                            CommandParameter="{Binding}">
+                                        <Path Width="10" Height="10"
+                                              Stretch="Uniform"
+                                              Data="M1 1L9 9M9 1L1 9"
+                                              Stroke="{DynamicResource DangerSolidFgBrush}"
+                                              StrokeThickness="1.7"
+                                              StrokeLineCap="Round" />
+                                    </Button>
                                 </Grid>
                             </Border>
                         </DataTemplate>

@@ -1,10 +1,12 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Styling;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NovelForgeEngine.Desktop.Data;
 using NovelForgeEngine.Desktop.Data.Repositories;
+using NovelForgeEngine.Desktop.Models;
 using NovelForgeEngine.Desktop.Services.Dictionary;
 using NovelForgeEngine.Desktop.Services.Export;
 using NovelForgeEngine.Desktop.Services.Import;
@@ -52,7 +54,22 @@ public partial class App : Application
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            var settingsRepository = _services.GetRequiredService<ISettingsRepository>();
+            AppSettings? initialSettings = null;
+            try
+            {
+                initialSettings = settingsRepository.LoadAsync().GetAwaiter().GetResult();
+                RequestedThemeVariant = initialSettings.IsDarkTheme ? ThemeVariant.Dark : ThemeVariant.Light;
+            }
+            catch
+            {
+                // Fall back to default theme; LoadLibraryAsync will surface any DB error.
+            }
+
             var viewModel = _services.GetRequiredService<MainViewModel>();
+            if (initialSettings is not null)
+                viewModel.ApplyLoadedSettings(initialSettings);
+
             desktop.MainWindow = new MainWindow
             {
                 DataContext = viewModel,

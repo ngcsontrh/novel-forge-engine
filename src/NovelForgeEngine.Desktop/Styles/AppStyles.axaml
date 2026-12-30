@@ -107,6 +107,15 @@
   </Style>
   <Style Selector="Button.fluent-btn:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource ControlBgHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrokeStrongBrush}" />
+  </Style>
+  <Style Selector="Button.fluent-btn:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ControlBgPressedBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrokeDefaultBrush}" />
+  </Style>
+  <Style Selector="Button.fluent-btn:disabled">
+    <Setter Property="Opacity" Value="0.5" />
+    <Setter Property="Cursor" Value="Arrow" />
   </Style>
 
   <Style Selector="Button.btn-primary">
@@ -130,6 +139,10 @@
     <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextOnAccentBrush}" />
   </Style>
+  <Style Selector="Button.btn-primary:disabled">
+    <Setter Property="Opacity" Value="0.5" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
 
   <Style Selector="Button.btn-subtle">
     <Setter Property="Height" Value="32" />
@@ -147,6 +160,13 @@
   <Style Selector="Button.btn-subtle:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource LayerHoverBrush}" />
   </Style>
+  <Style Selector="Button.btn-subtle:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LayerActiveBrush}" />
+  </Style>
+  <Style Selector="Button.btn-subtle:disabled">
+    <Setter Property="Opacity" Value="0.5" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
 
   <Style Selector="Button.btn-danger">
     <Setter Property="Height" Value="32" />
@@ -162,12 +182,26 @@
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
+  <Style Selector="Button.btn-danger:pointerover /template/ ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource DangerFgBrush}" />
+  </Style>
+  <Style Selector="Button.btn-danger:pressed /template/ ContentPresenter">
+    <Setter Property="Opacity" Value="0.85" />
+  </Style>
+  <Style Selector="Button.btn-danger:disabled">
+    <Setter Property="Opacity" Value="0.5" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
 
   <Style Selector="Button.btn-danger-solid">
-    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="13,0" />
+    <Setter Property="CornerRadius" Value="4" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Background" Value="{DynamicResource DangerSolidBgBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource DangerSolidFgBrush}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Medium" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="Cursor" Value="Hand" />
@@ -180,6 +214,10 @@
     <Setter Property="Background" Value="{DynamicResource DangerSolidPressedBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource DangerSolidFgBrush}" />
   </Style>
+  <Style Selector="Button.btn-danger-solid:disabled">
+    <Setter Property="Opacity" Value="0.5" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
 
   <Style Selector="Button.btn-sm">
     <Setter Property="Height" Value="28" />
@@ -188,7 +226,7 @@
   </Style>
 
   <Style Selector="Button.btn-icon">
-    <Setter Property="Width" Value="30" />
+    <Setter Property="Width" Value="28" />
     <Setter Property="Height" Value="28" />
     <Setter Property="Padding" Value="0" />
   </Style>
@@ -476,16 +514,43 @@
   </Style>
   <Style Selector="Border.book-card.active">
     <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+  </Style>
+  <Style Selector="Button.book-card-hit">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.book-card-hit:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.book-card-hit:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
   </Style>
 
   <!-- Fluent Editor Inputs -->
+  <Style Selector="ComboBox">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="{DynamicResource ControlInputBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrokeDefaultBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
   <Style Selector="TextBox.fluent-input">
     <Setter Property="MinHeight" Value="32" />
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Background" Value="{DynamicResource ControlInputBgBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource StrokeDefaultBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="Padding" Value="9,6" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>

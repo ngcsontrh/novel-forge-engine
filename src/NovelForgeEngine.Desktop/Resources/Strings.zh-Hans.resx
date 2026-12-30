@@ -26,10 +26,9 @@
   <data name="NavImport" xml:space="preserve"><value>书库</value></data>
   <data name="NavWorkspace" xml:space="preserve"><value>小说编辑</value></data>
   <data name="NavTranslation" xml:space="preserve"><value>AI 翻译</value></data>
-  <data name="NavExport" xml:space="preserve"><value>导出 EPUB 与 ZIP</value></data>
+  <data name="NavExport" xml:space="preserve"><value>发布</value></data>
   <data name="NavHistory" xml:space="preserve"><value>编辑历史</value></data>
   <data name="NavSettings" xml:space="preserve"><value>设置</value></data>
-  <data name="UnsavedBannerMessage" xml:space="preserve"><value>存在未保存的更改。请保存版本以更新历史快照并导出 EPUB / ZIP。</value></data>
   <data name="FinishEditing" xml:space="preserve"><value>完成并保存</value></data>
   <data name="Cancel" xml:space="preserve"><value>取消</value></data>
   <data name="ConfirmTitle" xml:space="preserve"><value>确认</value></data>
@@ -155,8 +154,7 @@
   <data name="EngineDisconnected" xml:space="preserve"><value>未连接</value></data>
 
   <!-- Export View -->
-  <data name="ExportPageTitle" xml:space="preserve"><value>导出 EPUB 3 与 ZIP</value></data>
-  <data name="ExportPageSubtitle" xml:space="preserve"><value>纯净 EPUB 3（nav.xhtml），不嵌入 CSS，让阅读器（Kindle、Kobo、Boox、KOReader）自行排版。</value></data>
+  <data name="ExportPageTitle" xml:space="preserve"><value>发布</value></data>
   <data name="ExportBookLabel" xml:space="preserve"><value>导出书籍：</value></data>
   <data name="IncludeCoverTitle" xml:space="preserve"><value>嵌入封面图片</value></data>
   <data name="IncludeCoverDesc" xml:space="preserve"><value>关闭以导出超轻量的纯文本电子书</value></data>
@@ -190,7 +188,6 @@
   <data name="SummaryFormat" xml:space="preserve"><value>格式</value></data>
   <data name="ExportEpubButton" xml:space="preserve"><value>生成并保存 EPUB</value></data>
   <data name="ExportZipButton" xml:space="preserve"><value>导出 TXT 压缩包 (.zip)</value></data>
-  <data name="SaveToHistoryButton" xml:space="preserve"><value>完成并保存至历史</value></data>
 
   <!-- History View -->
   <data name="HistoryPageTitle" xml:space="preserve"><value>编辑历史</value></data>
@@ -222,8 +219,6 @@
   <data name="BatchTranslateFormat" xml:space="preserve"><value>批量翻译 ({0})</value></data>
   <data name="DeleteSelectedCountFormat" xml:space="preserve"><value>删除已选 ({0})</value></data>
   <data name="DeleteSelectedEmpty" xml:space="preserve"><value>删除已选</value></data>
-  <data name="BatchUntranslatedFormat" xml:space="preserve"><value>批量翻译（{0} 章未译）</value></data>
-  <data name="BatchSelectedFormat" xml:space="preserve"><value>翻译全部已选 ({0})</value></data>
   <data name="VolumesCountEmpty" xml:space="preserve"><value>暂无分卷</value></data>
   <data name="VolumesCountFormat" xml:space="preserve"><value>分为 {0} 卷</value></data>
   <data name="SelectedHintFormat" xml:space="preserve"><value>已选 {0}/{1} 章用于导出</value></data>
@@ -267,7 +262,6 @@
   <data name="ChapterStatusUntranslated" xml:space="preserve"><value>未翻译</value></data>
   <data name="ChapterStatusTranslated" xml:space="preserve"><value>已翻译</value></data>
   <data name="ChapterStatusEdited" xml:space="preserve"><value>已编辑</value></data>
-  <data name="BatchReadyLabel" xml:space="preserve"><value>准备就绪</value></data>
 
   <!-- Additional Workspace, Library, Dictionary, Export, Engine & Picker Strings -->
   <data name="EinkPreviewLabel" xml:space="preserve"><value>墨水屏预览</value></data>
@@ -355,9 +349,7 @@
   <data name="BatchNoChaptersToast" xml:space="preserve"><value>没有需要翻译的章节。</value></data>
   <data name="BatchNoEngineToast" xml:space="preserve"><value>请先连接 Novel Forge Engine 再批量翻译。</value></data>
   <data name="BatchStartLogFormat" xml:space="preserve"><value>开始批量翻译 {0} 章（批大小：{1}）…</value></data>
-  <data name="BatchProgressFormat" xml:space="preserve"><value>正在翻译 {0}/{1}：{2}</value></data>
   <data name="BatchChapterDoneLogFormat" xml:space="preserve"><value>已翻译：{0}</value></data>
-  <data name="BatchDoneLabelFormat" xml:space="preserve"><value>已完成 {0}/{0} 章</value></data>
   <data name="BatchDoneStatusFormat" xml:space="preserve"><value>已翻译并保存 {0} 章。</value></data>
   <data name="BatchDoneLogFormat" xml:space="preserve"><value>已完成 {0} 章批处理。</value></data>
   <data name="BatchDoneToastFormat" xml:space="preserve"><value>已完成 {0} 章翻译。</value></data>
@@ -411,7 +403,6 @@
   <data name="PickerExportEpubFolderFormat" xml:space="preserve"><value>选择用于保存 {0} 个 EPUB 文件的文件夹</value></data>
   <data name="PickerSaveEpubTitle" xml:space="preserve"><value>保存 EPUB 3 文件</value></data>
   <data name="PickerSaveZipTitle" xml:space="preserve"><value>保存章节压缩包 ZIP (.txt)</value></data>
-  <data name="BatchRunnerTitle" xml:space="preserve"><value>批量翻译</value></data>
   <data name="BatchCancelledLabel" xml:space="preserve"><value>已取消批量翻译。</value></data>
   <data name="UnsupportedLanguagePairFormat" xml:space="preserve"><value>当前所选模型仅支持：{0}。</value></data>
   <data name="CheckForUpdates" xml:space="preserve"><value>检查更新</value></data>
@@ -427,4 +418,6 @@
   <data name="UpdateDownloadErrorFormat" xml:space="preserve"><value>下载更新失败：{0}</value></data>
   <data name="UpdateApplyErrorFormat" xml:space="preserve"><value>无法启动更新程序：{0}</value></data>
   <data name="UpdateServiceUnavailable" xml:space="preserve"><value>更新服务不可用。</value></data>
+  <data name="CompressionSectionTitle" xml:space="preserve"><value>封面压缩与 EPUB 打包</value></data>
+  <data name="CompressionSectionDesc" xml:space="preserve"><value>最大宽度和 JPEG 质量仅在启用封面压缩时生效；文件压缩级别作用于整个 EPUB 包。</value></data>
 </root>

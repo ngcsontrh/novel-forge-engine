@@ -100,9 +100,6 @@ internal sealed class AppStrings : ObservableObject
     /// <summary>Gets the Settings navigation item label.</summary>
     public string NavSettings => Get();
 
-    /// <summary>Gets the unsaved changes banner message.</summary>
-    public string UnsavedBannerMessage => Get();
-
     /// <summary>Gets the unsaved changes banner button text.</summary>
     public string FinishEditing => Get();
 
@@ -456,9 +453,6 @@ internal sealed class AppStrings : ObservableObject
     /// <summary>Gets the Export page title.</summary>
     public string ExportPageTitle => Get();
 
-    /// <summary>Gets the Export page subtitle.</summary>
-    public string ExportPageSubtitle => Get();
-
     /// <summary>Gets the book selector label.</summary>
     public string ExportBookLabel => Get();
 
@@ -558,9 +552,6 @@ internal sealed class AppStrings : ObservableObject
     /// <summary>Gets the export ZIP button label.</summary>
     public string ExportZipButton => Get();
 
-    /// <summary>Gets the save edition into history button label.</summary>
-    public string SaveToHistoryButton => Get();
-
     // ===== HISTORY VIEW =====
 
     /// <summary>Gets the History page title.</summary>
@@ -644,14 +635,6 @@ internal sealed class AppStrings : ObservableObject
     public string FormatDeleteSelected(int selectedCount) => selectedCount > 0
         ? FormatResource("DeleteSelectedCountFormat", selectedCount)
         : Get("DeleteSelectedEmpty");
-
-    /// <summary>Formats the untranslated batch button label.</summary>
-    /// <param name="count">Untranslated chapter count.</param>
-    public string FormatBatchUntranslated(int count) => FormatResource("BatchUntranslatedFormat", count);
-
-    /// <summary>Formats the batch selected button label.</summary>
-    /// <param name="count">Selected chapter count.</param>
-    public string FormatBatchSelected(int count) => FormatResource("BatchSelectedFormat", count);
 
     /// <summary>Formats the volumes count tile subtitle.</summary>
     /// <param name="volumeCount">Volume count.</param>
@@ -809,9 +792,6 @@ internal sealed class AppStrings : ObservableObject
 
     /// <summary>Gets the edited chapter subtitle.</summary>
     public string ChapterStatusEdited => Get();
-
-    /// <summary>Gets the batch progress ready label.</summary>
-    public string BatchReadyLabel => Get();
 
     // ===== ADDITIONAL WORKSPACE, LIBRARY, DICTIONARY, EXPORT, ENGINE & PICKER STRINGS =====
 
@@ -1033,17 +1013,9 @@ internal sealed class AppStrings : ObservableObject
     /// <param name="count">Target count.</param>
     /// <param name="batchSize">Batch size.</param>
     public string FormatBatchStartLog(int count, int batchSize) => FormatResource("BatchStartLogFormat", count, batchSize);
-    /// <summary>Formats batch progress label.</summary>
-    /// <param name="done">Completed count.</param>
-    /// <param name="total">Total count.</param>
-    /// <param name="title">Chapter title.</param>
-    public string FormatBatchProgress(int done, int total, string title) => FormatResource("BatchProgressFormat", done, total, title);
     /// <summary>Formats batch chapter done log.</summary>
     /// <param name="title">Chapter title.</param>
     public string FormatBatchChapterDoneLog(string title) => FormatResource("BatchChapterDoneLogFormat", title);
-    /// <summary>Formats batch done progress label.</summary>
-    /// <param name="total">Total count.</param>
-    public string FormatBatchDoneLabel(int total) => FormatResource("BatchDoneLabelFormat", total);
     /// <summary>Formats batch done status text.</summary>
     /// <param name="total">Total count.</param>
     public string FormatBatchDoneStatus(int total) => FormatResource("BatchDoneStatusFormat", total);
@@ -1201,9 +1173,6 @@ internal sealed class AppStrings : ObservableObject
     /// <summary>Gets save ZIP picker title.</summary>
     public string PickerSaveZipTitle => Get();
 
-    /// <summary>Gets batch runner card title.</summary>
-    public string BatchRunnerTitle => Get();
-
     /// <summary>Gets batch cancelled status label.</summary>
     public string BatchCancelledLabel => Get();
 
@@ -1244,4 +1213,8 @@ internal sealed class AppStrings : ObservableObject
     public string FormatUpdateApplyError(string error) => FormatResource("UpdateApplyErrorFormat", error);
     /// <summary>Gets update service unavailable text.</summary>
     public string UpdateServiceUnavailable => Get();
+    /// <summary>Gets the compression settings card title on the Export page.</summary>
+    public string CompressionSectionTitle => Get();
+    /// <summary>Gets the compression settings card description on the Export page.</summary>
+    public string CompressionSectionDesc => Get();
 }

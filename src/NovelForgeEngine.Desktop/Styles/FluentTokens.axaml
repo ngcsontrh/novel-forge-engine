@@ -14,12 +14,13 @@
       <SolidColorBrush x:Key="LayerSubtleBrush" Color="#08000000" />
       <SolidColorBrush x:Key="LayerHoverBrush" Color="#0B000000" />
       <SolidColorBrush x:Key="LayerActiveBrush" Color="#10000000" />
-      <SolidColorBrush x:Key="CardBorderBrush" Color="#11000000" />
-      <SolidColorBrush x:Key="StrokeDefaultBrush" Color="#17000000" />
-      <SolidColorBrush x:Key="StrokeStrongBrush" Color="#3D000000" />
-      <SolidColorBrush x:Key="DividerBrush" Color="#12000000" />
-      <SolidColorBrush x:Key="ControlBgBrush" Color="#C7FFFFFF" />
-      <SolidColorBrush x:Key="ControlBgHoverBrush" Color="#E6F9F9F9" />
+      <SolidColorBrush x:Key="CardBorderBrush" Color="#18000000" />
+      <SolidColorBrush x:Key="StrokeDefaultBrush" Color="#24000000" />
+      <SolidColorBrush x:Key="StrokeStrongBrush" Color="#42000000" />
+      <SolidColorBrush x:Key="DividerBrush" Color="#14000000" />
+      <SolidColorBrush x:Key="ControlBgBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ControlBgHoverBrush" Color="#F5F5F5" />
+      <SolidColorBrush x:Key="ControlBgPressedBrush" Color="#ECECEC" />
       <SolidColorBrush x:Key="ControlInputBgBrush" Color="#FFFFFF" />
       <SolidColorBrush x:Key="ReadOnlyBgBrush" Color="#07808080" />
       <SolidColorBrush x:Key="ModalBackdropBrush" Color="#59000000" />
@@ -71,12 +72,13 @@
       <SolidColorBrush x:Key="LayerSubtleBrush" Color="#0AFFFFFF" />
       <SolidColorBrush x:Key="LayerHoverBrush" Color="#11FFFFFF" />
       <SolidColorBrush x:Key="LayerActiveBrush" Color="#17FFFFFF" />
-      <SolidColorBrush x:Key="CardBorderBrush" Color="#13FFFFFF" />
-      <SolidColorBrush x:Key="StrokeDefaultBrush" Color="#1AFFFFFF" />
-      <SolidColorBrush x:Key="StrokeStrongBrush" Color="#38FFFFFF" />
-      <SolidColorBrush x:Key="DividerBrush" Color="#13FFFFFF" />
-      <SolidColorBrush x:Key="ControlBgBrush" Color="#0FFFFFFF" />
-      <SolidColorBrush x:Key="ControlBgHoverBrush" Color="#17FFFFFF" />
+      <SolidColorBrush x:Key="CardBorderBrush" Color="#18FFFFFF" />
+      <SolidColorBrush x:Key="StrokeDefaultBrush" Color="#24FFFFFF" />
+      <SolidColorBrush x:Key="StrokeStrongBrush" Color="#40FFFFFF" />
+      <SolidColorBrush x:Key="DividerBrush" Color="#16FFFFFF" />
+      <SolidColorBrush x:Key="ControlBgBrush" Color="#12FFFFFF" />
+      <SolidColorBrush x:Key="ControlBgHoverBrush" Color="#1AFFFFFF" />
+      <SolidColorBrush x:Key="ControlBgPressedBrush" Color="#0DFFFFFF" />
       <SolidColorBrush x:Key="ControlInputBgBrush" Color="#202020" />
       <SolidColorBrush x:Key="ReadOnlyBgBrush" Color="#08808080" />
       <SolidColorBrush x:Key="ModalBackdropBrush" Color="#80000000" />

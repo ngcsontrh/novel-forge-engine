@@ -72,8 +72,6 @@ internal sealed partial class MainViewModel
     /// <summary>Gets or sets the selected chapter count of the active book.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(BatchTranslateButtonText))]
-    [NotifyPropertyChangedFor(nameof(RunBatchSelectedText))]
-    [NotifyPropertyChangedFor(nameof(CanRunBatchSelected))]
     [NotifyPropertyChangedFor(nameof(AllChaptersSelectionState))]
     [NotifyPropertyChangedFor(nameof(HasSelectedChapters))]
     [NotifyPropertyChangedFor(nameof(DeleteSelectedChaptersButtonText))]
@@ -103,8 +101,6 @@ internal sealed partial class MainViewModel
     /// <summary>Gets or sets the untranslated chapter count of the active book.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(UntranslatedChaptersText))]
-    [NotifyPropertyChangedFor(nameof(RunBatchUntranslatedText))]
-    [NotifyPropertyChangedFor(nameof(CanRunBatchUntranslated))]
     public partial int UntranslatedChaptersCount { get; set; }
 
     /// <summary>Gets or sets the translation completion percentage (0–100).</summary>
@@ -126,15 +122,6 @@ internal sealed partial class MainViewModel
 
     /// <summary>Gets the batch translate button label on the workspace strip.</summary>
     public string BatchTranslateButtonText => Loc.FormatBatchTranslate(SelectedChaptersCount);
-
-    /// <summary>Gets the run batch untranslated button label.</summary>
-    public string RunBatchUntranslatedText => Loc.FormatBatchUntranslated(UntranslatedChaptersCount);
-
-    /// <summary>Gets a value indicating whether untranslated chapters exist for batch run.</summary>
-    public bool CanRunBatchUntranslated => UntranslatedChaptersCount > 0 && !IsBatchRunning;
-
-    /// <summary>Gets the run batch selected button label.</summary>
-    public string RunBatchSelectedText => Loc.FormatBatchSelected(SelectedChaptersCount);
 
     /// <summary>Gets or sets the volume count subtitle under the loaded chapters stat tile.</summary>
     [ObservableProperty]

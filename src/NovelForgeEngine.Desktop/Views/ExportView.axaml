@@ -10,11 +10,7 @@
 
             <!-- Page Header -->
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-                <StackPanel Spacing="4">
-                    <TextBlock Text="{Binding Loc.ExportPageTitle}" Classes="page-title" />
-                    <TextBlock Text="{Binding Loc.ExportPageSubtitle}"
-                               Classes="page-subtitle" />
-                </StackPanel>
+                <TextBlock Text="{Binding Loc.ExportPageTitle}" Classes="page-title" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
                     <TextBlock Text="{Binding Loc.ExportBookLabel}" FontSize="12.5"
                                Foreground="{DynamicResource TextSecondaryBrush}"
@@ -80,36 +76,47 @@
 
                     <!-- Compression Params -->
                     <Border Classes="card">
-                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
-                            <StackPanel Grid.Column="0" Spacing="5">
-                                <TextBlock Text="{Binding Loc.MaxWidthLabel}" Classes="field-label" />
-                                <ComboBox HorizontalAlignment="Stretch"
-                                          SelectedIndex="{Binding SelectedMaxWidthIndex, Mode=TwoWay}">
-                                    <ComboBoxItem Content="{Binding Loc.MaxWidth400}" />
-                                    <ComboBoxItem Content="{Binding Loc.MaxWidth600}" />
-                                    <ComboBoxItem Content="{Binding Loc.MaxWidth800}" />
-                                    <ComboBoxItem Content="{Binding Loc.MaxWidth1000}" />
-                                </ComboBox>
+                        <StackPanel Spacing="10">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{Binding Loc.CompressionSectionTitle}" Classes="card-title" />
+                                <TextBlock Text="{Binding Loc.CompressionSectionDesc}"
+                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                                           TextWrapping="Wrap" />
                             </StackPanel>
-                            <StackPanel Grid.Column="1" Spacing="5">
-                                <TextBlock Text="{Binding Loc.JpegQualityLabel}" Classes="field-label" />
-                                <ComboBox HorizontalAlignment="Stretch"
-                                          SelectedIndex="{Binding SelectedJpegQualityIndex, Mode=TwoWay}">
-                                    <ComboBoxItem Content="{Binding Loc.Jpeg55}" />
-                                    <ComboBoxItem Content="{Binding Loc.Jpeg70}" />
-                                    <ComboBoxItem Content="{Binding Loc.Jpeg85}" />
-                                </ComboBox>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" Spacing="5">
-                                <TextBlock Text="{Binding Loc.ZipCompressionLabel}" Classes="field-label" />
-                                <ComboBox HorizontalAlignment="Stretch"
-                                          SelectedIndex="{Binding SelectedZipCompressionIndex, Mode=TwoWay}">
-                                    <ComboBoxItem Content="{Binding Loc.Zip9}" />
-                                    <ComboBoxItem Content="{Binding Loc.Zip6}" />
-                                    <ComboBoxItem Content="{Binding Loc.Zip1}" />
-                                </ComboBox>
-                            </StackPanel>
-                        </Grid>
+
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                                <StackPanel Grid.Column="0" Spacing="5"
+                                            IsEnabled="{Binding ExportCompressCover}">
+                                    <TextBlock Text="{Binding Loc.MaxWidthLabel}" Classes="field-label" />
+                                    <ComboBox HorizontalAlignment="Stretch"
+                                              SelectedIndex="{Binding SelectedMaxWidthIndex, Mode=TwoWay}">
+                                        <ComboBoxItem Content="{Binding Loc.MaxWidth400}" />
+                                        <ComboBoxItem Content="{Binding Loc.MaxWidth600}" />
+                                        <ComboBoxItem Content="{Binding Loc.MaxWidth800}" />
+                                        <ComboBoxItem Content="{Binding Loc.MaxWidth1000}" />
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5"
+                                            IsEnabled="{Binding ExportCompressCover}">
+                                    <TextBlock Text="{Binding Loc.JpegQualityLabel}" Classes="field-label" />
+                                    <ComboBox HorizontalAlignment="Stretch"
+                                              SelectedIndex="{Binding SelectedJpegQualityIndex, Mode=TwoWay}">
+                                        <ComboBoxItem Content="{Binding Loc.Jpeg55}" />
+                                        <ComboBoxItem Content="{Binding Loc.Jpeg70}" />
+                                        <ComboBoxItem Content="{Binding Loc.Jpeg85}" />
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="5">
+                                    <TextBlock Text="{Binding Loc.ZipCompressionLabel}" Classes="field-label" />
+                                    <ComboBox HorizontalAlignment="Stretch"
+                                              SelectedIndex="{Binding SelectedZipCompressionIndex, Mode=TwoWay}">
+                                        <ComboBoxItem Content="{Binding Loc.Zip9}" />
+                                        <ComboBoxItem Content="{Binding Loc.Zip6}" />
+                                        <ComboBoxItem Content="{Binding Loc.Zip1}" />
+                                    </ComboBox>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
                     </Border>
 
                     <!-- Split Options -->
@@ -209,9 +216,6 @@
                                     Classes="fluent-btn" HorizontalAlignment="Stretch"
                                     IsEnabled="{Binding !IsExporting}"
                                     Click="OnExportZipClick" />
-                            <Button Content="{Binding Loc.SaveToHistoryButton}"
-                                    Classes="btn-subtle" HorizontalAlignment="Stretch"
-                                    Command="{Binding SaveEditionCommand}" />
                         </StackPanel>
                     </StackPanel>
                 </Border>

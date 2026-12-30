@@ -98,9 +98,6 @@ internal sealed partial class MainViewModel
         }
     }
 
-    /// <summary>Gets a value indicating whether selected chapters can be batch translated right now.</summary>
-    public bool CanRunBatchSelected => SelectedChaptersCount > 0 && !IsBatchRunning;
-
     /// <summary>Gets the list of AI model display names reported by the sidecar.</summary>
     public ObservableCollection<string> AvailableAiModels { get; } = [];
 
@@ -158,15 +155,7 @@ internal sealed partial class MainViewModel
 
     /// <summary>Gets or sets the batch translation progress percentage (0–100).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(BatchProgressPercentText))]
     public partial double BatchProgressPercent { get; set; }
-
-    /// <summary>Gets the formatted batch progress percentage label.</summary>
-    public string BatchProgressPercentText => $"{(int)Math.Round(BatchProgressPercent)}%";
-
-    /// <summary>Gets or sets the batch progress description label.</summary>
-    [ObservableProperty]
-    public partial string BatchProgressLabel { get; set; } = string.Empty;
 
     /// <summary>Gets or sets a value indicating whether batch translation is running.</summary>
     [ObservableProperty]
@@ -318,12 +307,6 @@ internal sealed partial class MainViewModel
         ScheduleSettingsAutoSave();
     }
 
-    partial void OnIsBatchRunningChanged(bool value)
-    {
-        OnPropertyChanged(nameof(CanRunBatchUntranslated));
-        OnPropertyChanged(nameof(CanRunBatchSelected));
-    }
-
     private (string? Model, string? Dtype) GetSelectedModelAndDtype() =>
         SelectedAiModelIndex >= 0 && SelectedAiModelIndex < _discoveredModels.Count
             ? (_discoveredModels[SelectedAiModelIndex].Id, _discoveredModels[SelectedAiModelIndex].Dtype)
@@ -419,9 +402,6 @@ internal sealed partial class MainViewModel
     [RelayCommand]
     private Task RunBatchSelectedAsync() => RunBatchAsync(onlyUntranslated: false);
 
-    [RelayCommand]
-    private void CancelBatchTranslation() => _batchTranslateCts?.Cancel();
-
     private async Task RunBatchAsync(bool onlyUntranslated)
     {
         if (ActiveBook is null || IsBatchRunning)
@@ -509,19 +489,16 @@ internal sealed partial class MainViewModel
 
                     done++;
                     BatchProgressPercent = Math.Round((double)done / targets.Count * 100);
-                    BatchProgressLabel = Loc.FormatBatchProgress(done, targets.Count, ch.DisplayTitle);
                     AppendLog(Loc.FormatBatchChapterDoneLog(ch.DisplayTitle), "normal");
                 }
             }
 
-            BatchProgressLabel = Loc.FormatBatchDoneLabel(targets.Count);
             SetDirty(false, Loc.FormatBatchDoneStatus(targets.Count));
             AppendLog(Loc.FormatBatchDoneLog(targets.Count), "ok");
             ShowToast(Loc.FormatBatchDoneToast(targets.Count));
         }
         catch (OperationCanceledException)
         {
-            BatchProgressLabel = Loc.BatchCancelledLabel;
             AppendLog(Loc.BatchCancelledLabel, "warn");
             ShowToast(Loc.BatchCancelledLabel);
         }

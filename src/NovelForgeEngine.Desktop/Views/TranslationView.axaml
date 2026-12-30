@@ -47,7 +47,7 @@
                         <Border Background="{DynamicResource LayerSubtleBrush}"
                                 BorderBrush="{DynamicResource DividerBrush}"
                                 BorderThickness="1"
-                                CornerRadius="4"
+                                CornerRadius="6"
                                 Padding="10,8">
                             <Grid ColumnDefinitions="*,Auto">
                                 <TextBlock Text="{Binding Loc.LocalProtocolLabel}"
@@ -87,7 +87,7 @@
                         <Border Background="{DynamicResource WarningBgBrush}"
                                 BorderBrush="{DynamicResource WarningBorderBrush}"
                                 BorderThickness="1"
-                                CornerRadius="4"
+                                CornerRadius="6"
                                 Padding="10,7"
                                 IsVisible="{Binding IsLanguagePairUnsupported}">
                             <TextBlock Text="{Binding UnsupportedLanguagePairWarning}"
@@ -147,7 +147,6 @@
                                             <Button Grid.Column="2"
                                                     Content="{Binding ActionLabel}"
                                                     Classes="fluent-btn btn-sm"
-                                                    Height="26" Padding="10,0" FontSize="11.5"
                                                     IsEnabled="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).CanDownloadModel}"
                                                     Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).DownloadModelCommand}"
                                                     CommandParameter="{Binding}" />
@@ -167,7 +166,6 @@
                                 <Button Grid.Column="1"
                                         Content="{Binding Loc.Cancel}"
                                         Classes="fluent-btn btn-sm"
-                                        Height="24" Padding="8,0" FontSize="11"
                                         IsVisible="{Binding IsDownloadingModel}"
                                         Command="{Binding CancelDownloadModelCommand}" />
                             </Grid>
@@ -205,52 +203,6 @@
                     </StackPanel>
                 </Border>
             </Grid>
-
-            <!-- Batch Translation Runner Card -->
-            <Border Classes="card">
-                <StackPanel Spacing="10">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                        <TextBlock Grid.Column="0"
-                                   Text="{Binding Loc.BatchRunnerTitle}"
-                                   Classes="card-title"
-                                   VerticalAlignment="Center" />
-                        <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Content="{Binding RunBatchUntranslatedText}"
-                                    Classes="btn-primary btn-sm"
-                                    Margin="6,0,0,0"
-                                    IsEnabled="{Binding CanRunBatchUntranslated}"
-                                    Command="{Binding RunBatchUntranslatedCommand}" />
-                            <Button Content="{Binding RunBatchSelectedText}"
-                                    Classes="fluent-btn btn-sm"
-                                    Margin="6,0,0,0"
-                                    IsEnabled="{Binding CanRunBatchSelected}"
-                                    Command="{Binding RunBatchSelectedCommand}" />
-                            <Button Content="{Binding Loc.Cancel}"
-                                    Classes="btn-danger-solid btn-sm"
-                                    Margin="6,0,0,0"
-                                    IsVisible="{Binding IsBatchRunning}"
-                                    Command="{Binding CancelBatchTranslationCommand}" />
-                        </WrapPanel>
-                    </Grid>
-
-                    <ProgressBar Classes="fluent-progress"
-                                 Height="6"
-                                 Value="{Binding BatchProgressPercent}" />
-
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <TextBlock Grid.Column="0"
-                                   Text="{Binding BatchProgressLabel}"
-                                   FontSize="12"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   TextTrimming="CharacterEllipsis" />
-                        <TextBlock Grid.Column="1"
-                                   Text="{Binding BatchProgressPercentText}"
-                                   FontSize="12"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                    </Grid>
-                </StackPanel>
-            </Border>
 
             <!-- Log Console Card -->
             <Border Classes="card">

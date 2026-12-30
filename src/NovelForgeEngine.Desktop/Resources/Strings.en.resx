@@ -26,10 +26,9 @@
   <data name="NavImport" xml:space="preserve"><value>Library</value></data>
   <data name="NavWorkspace" xml:space="preserve"><value>Workspace</value></data>
   <data name="NavTranslation" xml:space="preserve"><value>AI Translation</value></data>
-  <data name="NavExport" xml:space="preserve"><value>Export EPUB &amp; ZIP</value></data>
+  <data name="NavExport" xml:space="preserve"><value>Publish</value></data>
   <data name="NavHistory" xml:space="preserve"><value>History</value></data>
   <data name="NavSettings" xml:space="preserve"><value>Settings</value></data>
-  <data name="UnsavedBannerMessage" xml:space="preserve"><value>You have unsaved changes. Save your edition to update snapshots before exporting EPUB / ZIP.</value></data>
   <data name="FinishEditing" xml:space="preserve"><value>Save edition</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="ConfirmTitle" xml:space="preserve"><value>Confirm</value></data>
@@ -155,8 +154,7 @@ cover</value></data>
   <data name="EngineDisconnected" xml:space="preserve"><value>Disconnected</value></data>
 
   <!-- Export View -->
-  <data name="ExportPageTitle" xml:space="preserve"><value>Export EPUB 3 &amp; ZIP</value></data>
-  <data name="ExportPageSubtitle" xml:space="preserve"><value>Clean EPUB 3 (nav.xhtml) without embedded CSS so e-readers (Kindle, Kobo, Boox, KOReader) control styling.</value></data>
+  <data name="ExportPageTitle" xml:space="preserve"><value>Publish</value></data>
   <data name="ExportBookLabel" xml:space="preserve"><value>Book:</value></data>
   <data name="IncludeCoverTitle" xml:space="preserve"><value>Embed cover image</value></data>
   <data name="IncludeCoverDesc" xml:space="preserve"><value>Turn off for an ultra-light text-only ebook</value></data>
@@ -190,7 +188,6 @@ cover</value></data>
   <data name="SummaryFormat" xml:space="preserve"><value>Format</value></data>
   <data name="ExportEpubButton" xml:space="preserve"><value>Build &amp; Save EPUB</value></data>
   <data name="ExportZipButton" xml:space="preserve"><value>Export chapters ZIP (.txt)</value></data>
-  <data name="SaveToHistoryButton" xml:space="preserve"><value>Save edition to History</value></data>
 
   <!-- History View -->
   <data name="HistoryPageTitle" xml:space="preserve"><value>Edit History</value></data>
@@ -222,8 +219,6 @@ cover</value></data>
   <data name="BatchTranslateFormat" xml:space="preserve"><value>Batch translate ({0})</value></data>
   <data name="DeleteSelectedCountFormat" xml:space="preserve"><value>Delete selected ({0})</value></data>
   <data name="DeleteSelectedEmpty" xml:space="preserve"><value>Delete selected</value></data>
-  <data name="BatchUntranslatedFormat" xml:space="preserve"><value>Batch translate ({0} untranslated)</value></data>
-  <data name="BatchSelectedFormat" xml:space="preserve"><value>Translate all selected ({0})</value></data>
   <data name="VolumesCountEmpty" xml:space="preserve"><value>No volumes yet</value></data>
   <data name="VolumesCountFormat" xml:space="preserve"><value>Split into {0} volumes</value></data>
   <data name="SelectedHintFormat" xml:space="preserve"><value>{0}/{1} chapters selected for export</value></data>
@@ -267,7 +262,6 @@ cover</value></data>
   <data name="ChapterStatusUntranslated" xml:space="preserve"><value>Untranslated</value></data>
   <data name="ChapterStatusTranslated" xml:space="preserve"><value>Translated</value></data>
   <data name="ChapterStatusEdited" xml:space="preserve"><value>Edited</value></data>
-  <data name="BatchReadyLabel" xml:space="preserve"><value>Ready to start</value></data>
 
   <!-- Additional Workspace, Library, Dictionary, Export, Engine & Picker Strings -->
   <data name="EinkPreviewLabel" xml:space="preserve"><value>E-Ink preview</value></data>
@@ -355,9 +349,7 @@ cover</value></data>
   <data name="BatchNoChaptersToast" xml:space="preserve"><value>No chapters need translation.</value></data>
   <data name="BatchNoEngineToast" xml:space="preserve"><value>Connect Novel Forge Engine before running batch translation.</value></data>
   <data name="BatchStartLogFormat" xml:space="preserve"><value>Starting batch translation for {0} chapters (batch size: {1})…</value></data>
-  <data name="BatchProgressFormat" xml:space="preserve"><value>Translating {0}/{1}: {2}</value></data>
   <data name="BatchChapterDoneLogFormat" xml:space="preserve"><value>Translated: {0}</value></data>
-  <data name="BatchDoneLabelFormat" xml:space="preserve"><value>Completed {0}/{0} chapters</value></data>
   <data name="BatchDoneStatusFormat" xml:space="preserve"><value>Translated and saved {0} chapters.</value></data>
   <data name="BatchDoneLogFormat" xml:space="preserve"><value>Completed batch of {0} chapters.</value></data>
   <data name="BatchDoneToastFormat" xml:space="preserve"><value>Translated {0} chapters.</value></data>
@@ -411,7 +403,6 @@ cover</value></data>
   <data name="PickerExportEpubFolderFormat" xml:space="preserve"><value>Select folder to save {0} EPUB files</value></data>
   <data name="PickerSaveEpubTitle" xml:space="preserve"><value>Save EPUB 3 File</value></data>
   <data name="PickerSaveZipTitle" xml:space="preserve"><value>Save Chapters ZIP (.txt)</value></data>
-  <data name="BatchRunnerTitle" xml:space="preserve"><value>Batch translation</value></data>
   <data name="BatchCancelledLabel" xml:space="preserve"><value>Batch translation cancelled.</value></data>
   <data name="UnsupportedLanguagePairFormat" xml:space="preserve"><value>Selected model only supports: {0}.</value></data>
   <data name="CheckForUpdates" xml:space="preserve"><value>Check for updates</value></data>
@@ -427,4 +418,6 @@ cover</value></data>
   <data name="UpdateDownloadErrorFormat" xml:space="preserve"><value>Could not download update: {0}</value></data>
   <data name="UpdateApplyErrorFormat" xml:space="preserve"><value>Could not launch updater: {0}</value></data>
   <data name="UpdateServiceUnavailable" xml:space="preserve"><value>Update service is unavailable.</value></data>
+  <data name="CompressionSectionTitle" xml:space="preserve"><value>Cover compression &amp; EPUB packaging</value></data>
+  <data name="CompressionSectionDesc" xml:space="preserve"><value>Max width and JPEG quality apply when cover compression is enabled; file compression applies to the EPUB archive.</value></data>
 </root>

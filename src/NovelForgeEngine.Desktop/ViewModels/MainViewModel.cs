@@ -587,7 +587,7 @@ internal sealed partial class MainViewModel : ViewModelBase
         ScheduleSettingsAutoSave();
     }
 
-    private void ApplyLoadedSettings(AppSettings settings)
+    internal void ApplyLoadedSettings(AppSettings settings)
     {
         _suppressSettingsSave = true;
         try
@@ -626,8 +626,6 @@ internal sealed partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(TocPivotLabel));
         OnPropertyChanged(nameof(BatchTranslateButtonText));
         OnPropertyChanged(nameof(DeleteSelectedChaptersButtonText));
-        OnPropertyChanged(nameof(RunBatchUntranslatedText));
-        OnPropertyChanged(nameof(RunBatchSelectedText));
         OnPropertyChanged(nameof(StatusBarEngineText));
         OnPropertyChanged(nameof(BatchSizeText));
         OnPropertyChanged(nameof(EditorStatusLabel));
@@ -639,8 +637,6 @@ internal sealed partial class MainViewModel : ViewModelBase
             EngineStatusText = _hasCheckedEngineOnce ? Loc.EngineError : Loc.EngineNotChecked;
         else
             EngineStatusText = Loc.EngineReady;
-        if (!IsBatchRunning && BatchProgressPercent <= 0)
-            BatchProgressLabel = Loc.BatchReadyLabel;
 
         UpdateStats();
         UpdateExportSummary();
