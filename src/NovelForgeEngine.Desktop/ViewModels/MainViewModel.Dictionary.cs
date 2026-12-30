@@ -43,7 +43,7 @@ internal sealed partial class MainViewModel
 
     /// <summary>Gets or sets the dictionary footer count label.</summary>
     [ObservableProperty]
-    public partial string DictionaryCountText { get; set; } = "0 mục từ điển";
+    public partial string DictionaryCountText { get; set; } = string.Empty;
 
     /// <summary>Gets the filtered dictionary entries shown in table mode.</summary>
     public ObservableCollection<DictionaryEntryItem> FilteredDictionaryEntries { get; } = [];
@@ -120,7 +120,7 @@ internal sealed partial class MainViewModel
         string target = NewDictTarget.Trim();
         if (source.Length == 0)
         {
-            ShowToast("Vui lòng nhập từ gốc (source).");
+            ShowToast(Loc.DictEmptySourceToast);
             return;
         }
 
@@ -134,8 +134,8 @@ internal sealed partial class MainViewModel
         SetDictionaryRawTextSilently(DictionaryTextCodec.FormatRaw(ActiveBook.DictionaryEntries));
         RebuildDictionaryFilter();
         await PersistDictionaryAsync();
-        SetDirty(false, $"Đã thêm \"{source}={target}\" vào từ điển.");
-        ShowToast($"Đã thêm mục từ điển: {source}={target}");
+        SetDirty(false, Loc.FormatDictAddedStatus(source, target));
+        ShowToast(Loc.FormatDictAddedToast(source, target));
     }
 
     [RelayCommand]
@@ -151,7 +151,7 @@ internal sealed partial class MainViewModel
         SetDictionaryRawTextSilently(DictionaryTextCodec.FormatRaw(ActiveBook.DictionaryEntries));
         RebuildDictionaryFilter();
         await PersistDictionaryAsync();
-        SetDirty(false, $"Đã xóa \"{item.Source}\" khỏi từ điển.");
+        SetDirty(false, Loc.FormatDictDeletedStatus(item.Source));
     }
 
     private async Task ApplyDictionaryRawInternalAsync(bool showFeedback, bool rewriteRawText = true)
@@ -177,11 +177,11 @@ internal sealed partial class MainViewModel
         if (!string.Equals(currentFormatted, nextFormatted, StringComparison.Ordinal))
         {
             await PersistDictionaryAsync();
-            SetDirty(false, $"Đã cập nhật {parsed.Count} mục từ điển.");
+            SetDirty(false, Loc.FormatDictUpdatedStatus(parsed.Count));
         }
 
         if (showFeedback)
-            ShowToast($"Đã cập nhật {parsed.Count} mục từ điển từ chế độ Raw.");
+            ShowToast(Loc.FormatDictUpdatedRawToast(parsed.Count));
     }
 
     private void AttachDictionaryEntryListeners()
@@ -274,7 +274,7 @@ internal sealed partial class MainViewModel
             _hasPendingDictTableSave = false;
             SetDictionaryRawTextSilently(DictionaryTextCodec.FormatRaw(targetBook.DictionaryEntries));
             await PersistDictionaryAsync();
-            SetDirty(false, "Đã tự động lưu từ điển.");
+            SetDirty(false, Loc.DictAutoSavedStatus);
         }
         catch (OperationCanceledException)
         {
@@ -311,7 +311,7 @@ internal sealed partial class MainViewModel
     {
         if (ActiveBook is null)
         {
-            ShowToast("Vui lòng mở một sách trước khi nhập từ điển.");
+            ShowToast(Loc.DictOpenBookFirstToast);
             return;
         }
 
@@ -373,17 +373,17 @@ internal sealed partial class MainViewModel
             SetDictionaryRawTextSilently(DictionaryTextCodec.FormatRaw(ActiveBook.DictionaryEntries));
             RebuildDictionaryFilter();
             await PersistDictionaryAsync();
-            SetDirty(false, $"Đã gộp {importedCount} mục từ {filePaths.Count} tệp từ điển.");
-            ShowToast($"Đã nhập & gộp {importedCount} mục từ {filePaths.Count} tệp (.txt).");
+            SetDirty(false, Loc.FormatDictMergedStatus(importedCount, filePaths.Count));
+            ShowToast(Loc.FormatDictMergedToast(importedCount, filePaths.Count));
         }
         catch (OperationCanceledException)
         {
-            StatusText = "Đã hủy nhập từ điển.";
+            StatusText = Loc.DictImportCancelledStatus;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            StatusText = $"Lỗi nhập từ điển: {ex.Message}";
-            ShowToast($"Không thể nhập từ điển: {ex.Message}");
+            StatusText = Loc.FormatDictImportErrorStatus(ex.Message);
+            ShowToast(Loc.FormatDictImportErrorToast(ex.Message));
         }
     }
 

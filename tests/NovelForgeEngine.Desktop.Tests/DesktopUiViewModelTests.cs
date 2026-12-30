@@ -483,6 +483,41 @@ public sealed class DesktopUiViewModelTests : IDisposable
         Assert.Equal("Tải về", vm.ModelCatalog[0].ActionLabel);
     }
 
+    [Fact]
+    public async Task EditorLanguageBadges_AndEinkPreviewLocalization_UpdateDynamically()
+    {
+        string epubPath = Path.Combine(_tempDir, "badge_test.epub");
+        CreateSampleEpub(epubPath);
+
+        var vm = new MainViewModel();
+        Assert.Equal("ZH", vm.OrigLangBadgeText);
+        Assert.Equal("EDIT / VI", vm.EditLangBadgeText);
+
+        vm.SelectedSrcLangIndex = 1;
+        vm.SelectedTgtLangIndex = 2;
+        Assert.Equal("EN", vm.OrigLangBadgeText);
+        Assert.Equal("EDIT / ZH", vm.EditLangBadgeText);
+
+        vm.SelectedSrcLangIndex = 2;
+        vm.SelectedTgtLangIndex = 1;
+        Assert.Equal("VI", vm.OrigLangBadgeText);
+        Assert.Equal("EDIT / EN", vm.EditLangBadgeText);
+
+        // Localized E-Ink preview label & dictionary validation toast
+        await vm.ImportEbookCommand.ExecuteAsync(epubPath);
+        Assert.Equal("Xem trước E-Ink", vm.Loc.EinkPreviewLabel);
+
+        vm.SelectedLanguageIndex = 1;
+        Assert.Equal("E-Ink preview", vm.Loc.EinkPreviewLabel);
+        await vm.AddDictionaryEntryCommand.ExecuteAsync(null);
+        Assert.Equal("Please enter a source term.", vm.ToastMessage);
+
+        vm.SelectedLanguageIndex = 2;
+        Assert.Equal("墨水屏预览", vm.Loc.EinkPreviewLabel);
+        await vm.AddDictionaryEntryCommand.ExecuteAsync(null);
+        Assert.Equal("请输入源词 (source)。", vm.ToastMessage);
+    }
+
     private static void CreateSampleEpub(string path)
     {
         using var stream = File.Create(path);

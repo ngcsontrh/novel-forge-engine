@@ -27,7 +27,7 @@ public partial class ExportView : UserControl
         int partCount = vm.GetEstimatedEpubPartCount();
         if (partCount <= 0)
         {
-            vm.ShowToast("Vui lòng chọn ít nhất 1 chương để xuất.");
+            vm.ShowToast(vm.Loc.ExportNoChaptersToast);
             return;
         }
 
@@ -39,7 +39,7 @@ public partial class ExportView : UserControl
         {
             var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
             {
-                Title = $"Chọn thư mục lưu {partCount} tệp EPUB",
+                Title = vm.Loc.FormatPickerExportEpubFolder(partCount),
                 AllowMultiple = false,
             });
 
@@ -51,7 +51,7 @@ public partial class ExportView : UserControl
 
         var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Lưu tệp EPUB 3",
+            Title = vm.Loc.PickerSaveEpubTitle,
             SuggestedFileName = vm.GetSuggestedEpubFileName(),
             DefaultExtension = "epub",
             ShowOverwritePrompt = true,
@@ -74,7 +74,7 @@ public partial class ExportView : UserControl
 
         if (vm.GetEstimatedEpubPartCount() <= 0)
         {
-            vm.ShowToast("Vui lòng chọn ít nhất 1 chương để xuất.");
+            vm.ShowToast(vm.Loc.ExportNoChaptersToast);
             return;
         }
 
@@ -84,7 +84,7 @@ public partial class ExportView : UserControl
 
         var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Lưu gói chương ZIP (.txt)",
+            Title = vm.Loc.PickerSaveZipTitle,
             SuggestedFileName = vm.GetSuggestedZipFileName(),
             DefaultExtension = "zip",
             ShowOverwritePrompt = true,

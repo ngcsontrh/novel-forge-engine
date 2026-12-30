@@ -348,6 +348,7 @@
                                                    IsVisible="{Binding ActiveBook.ShowPlaceholderCover, FallbackValue=True}" />
                                         <Image Source="{Binding ActiveBook.CoverBitmap}"
                                                Stretch="UniformToFill"
+                                               Opacity="{Binding IsEinkPreview, Converter={x:Static conv:AppConverters.BoolToEinkOpacity}}"
                                                IsVisible="{Binding !ActiveBook.ShowPlaceholderCover, FallbackValue=False}" />
                                     </Grid>
                                 </Border>
@@ -432,6 +433,11 @@
                                     <TextBlock Text="{Binding Loc.KindleRatioHint}"
                                                FontSize="10.5"
                                                Foreground="{DynamicResource TextTertiaryBrush}" />
+                                    <CheckBox Content="{Binding Loc.EinkPreviewLabel}"
+                                              IsChecked="{Binding IsEinkPreview, Mode=TwoWay}"
+                                              FontSize="11"
+                                              MinHeight="0"
+                                              Padding="4,0,0,0" />
                                 </StackPanel>
                             </Grid>
 
@@ -768,7 +774,7 @@
                                                Foreground="{DynamicResource TextSecondaryBrush}"
                                                VerticalAlignment="Center" />
                                     <Border Grid.Column="1" Classes="badge badge-neutral" Padding="7,1">
-                                        <TextBlock Text="ZH" FontSize="10.5" FontWeight="SemiBold"
+                                        <TextBlock Text="{Binding OrigLangBadgeText}" FontSize="10.5" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource TextSecondaryBrush}" />
                                     </Border>
                                 </Grid>
@@ -815,7 +821,7 @@
                                                Foreground="{DynamicResource TextSecondaryBrush}"
                                                VerticalAlignment="Center" />
                                     <Border Grid.Column="1" Classes="badge badge-info" Padding="7,1">
-                                        <TextBlock Text="EDIT / VI" FontSize="10.5" FontWeight="SemiBold"
+                                        <TextBlock Text="{Binding EditLangBadgeText}" FontSize="10.5" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource InfoFgBrush}" />
                                     </Border>
                                 </Grid>

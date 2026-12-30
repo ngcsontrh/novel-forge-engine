@@ -812,4 +812,392 @@ internal sealed class AppStrings : ObservableObject
 
     /// <summary>Gets the batch progress ready label.</summary>
     public string BatchReadyLabel => Get();
+
+    // ===== ADDITIONAL WORKSPACE, LIBRARY, DICTIONARY, EXPORT, ENGINE & PICKER STRINGS =====
+
+    /// <summary>Gets the E-Ink cover preview toggle label.</summary>
+    public string EinkPreviewLabel => Get();
+
+    /// <summary>Formats SQLite save error status.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatSaveSqliteErrorStatus(string error) => FormatResource("SaveSqliteErrorStatusFormat", error);
+
+    /// <summary>Formats SQLite save error toast.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatSaveErrorToast(string error) => FormatResource("SaveErrorToastFormat", error);
+
+    /// <summary>Formats SQLite load error status.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatLoadSqliteErrorStatus(string error) => FormatResource("LoadSqliteErrorStatusFormat", error);
+
+    /// <summary>Formats SQLite load error toast.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatLoadSqliteErrorToast(string error) => FormatResource("LoadSqliteErrorToastFormat", error);
+
+    // Dictionary
+    /// <summary>Gets the empty dictionary source toast.</summary>
+    public string DictEmptySourceToast => Get();
+    /// <summary>Formats dictionary entry added status.</summary>
+    /// <param name="source">Source term.</param>
+    /// <param name="target">Target term.</param>
+    public string FormatDictAddedStatus(string source, string target) => FormatResource("DictAddedStatusFormat", source, target);
+    /// <summary>Formats dictionary entry added toast.</summary>
+    /// <param name="source">Source term.</param>
+    /// <param name="target">Target term.</param>
+    public string FormatDictAddedToast(string source, string target) => FormatResource("DictAddedToastFormat", source, target);
+    /// <summary>Formats dictionary entry deleted status.</summary>
+    /// <param name="source">Deleted source term.</param>
+    public string FormatDictDeletedStatus(string source) => FormatResource("DictDeletedStatusFormat", source);
+    /// <summary>Formats dictionary updated status.</summary>
+    /// <param name="count">Entry count.</param>
+    public string FormatDictUpdatedStatus(int count) => FormatResource("DictUpdatedStatusFormat", count);
+    /// <summary>Formats dictionary updated from raw mode toast.</summary>
+    /// <param name="count">Entry count.</param>
+    public string FormatDictUpdatedRawToast(int count) => FormatResource("DictUpdatedRawToastFormat", count);
+    /// <summary>Gets dictionary auto-saved status.</summary>
+    public string DictAutoSavedStatus => Get();
+    /// <summary>Gets toast shown when importing dictionary without an open book.</summary>
+    public string DictOpenBookFirstToast => Get();
+    /// <summary>Formats dictionary merged status.</summary>
+    /// <param name="count">Merged entry count.</param>
+    /// <param name="fileCount">Number of files.</param>
+    public string FormatDictMergedStatus(int count, int fileCount) => FormatResource("DictMergedStatusFormat", count, fileCount);
+    /// <summary>Formats dictionary merged toast.</summary>
+    /// <param name="count">Merged entry count.</param>
+    /// <param name="fileCount">Number of files.</param>
+    public string FormatDictMergedToast(int count, int fileCount) => FormatResource("DictMergedToastFormat", count, fileCount);
+    /// <summary>Gets dictionary import cancelled status.</summary>
+    public string DictImportCancelledStatus => Get();
+    /// <summary>Formats dictionary import error status.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatDictImportErrorStatus(string error) => FormatResource("DictImportErrorStatusFormat", error);
+    /// <summary>Formats dictionary import error toast.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatDictImportErrorToast(string error) => FormatResource("DictImportErrorToastFormat", error);
+
+    // Library & Import
+    /// <summary>Gets invalid ebook path toast.</summary>
+    public string ImportInvalidPathToast => Get();
+    /// <summary>Gets ebook extracting status.</summary>
+    public string ImportExtractingStatus => Get();
+    /// <summary>Formats ebook saving status.</summary>
+    /// <param name="chapterCount">Number of chapters.</param>
+    public string FormatImportSavingStatus(int chapterCount) => FormatResource("ImportSavingStatusFormat", chapterCount);
+    /// <summary>Formats ebook import success status.</summary>
+    /// <param name="chapterCount">Number of chapters.</param>
+    /// <param name="sourceFile">Source file name.</param>
+    public string FormatImportSuccessStatus(int chapterCount, string sourceFile) => FormatResource("ImportSuccessStatusFormat", chapterCount, sourceFile);
+    /// <summary>Formats ebook import success toast.</summary>
+    /// <param name="title">Book title.</param>
+    /// <param name="chapterCount">Number of chapters.</param>
+    public string FormatImportSuccessToast(string title, int chapterCount) => FormatResource("ImportSuccessToastFormat", title, chapterCount);
+    /// <summary>Gets ebook import cancelled status.</summary>
+    public string ImportCancelledStatus => Get();
+    /// <summary>Formats ebook import error status.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatImportErrorStatus(string error) => FormatResource("ImportErrorStatusFormat", error);
+    /// <summary>Formats ebook import error toast.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatImportErrorToast(string error) => FormatResource("ImportErrorToastFormat", error);
+    /// <summary>Gets delete book dialog title.</summary>
+    public string DialogDeleteBookTitle => Get();
+    /// <summary>Formats delete book dialog message.</summary>
+    /// <param name="title">Book title.</param>
+    public string FormatDialogDeleteBookMessage(string title) => FormatResource("DialogDeleteBookMessageFormat", title);
+    /// <summary>Formats book deleted status.</summary>
+    /// <param name="title">Book title.</param>
+    public string FormatBookDeletedStatus(string title) => FormatResource("BookDeletedStatusFormat", title);
+    /// <summary>Formats book deleted toast.</summary>
+    /// <param name="title">Book title.</param>
+    public string FormatBookDeletedToast(string title) => FormatResource("BookDeletedToastFormat", title);
+    /// <summary>Formats book delete error status.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatBookDeleteErrorStatus(string error) => FormatResource("BookDeleteErrorStatusFormat", error);
+    /// <summary>Formats book delete error toast.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatBookDeleteErrorToast(string error) => FormatResource("BookDeleteErrorToastFormat", error);
+    /// <summary>Formats book switched toast.</summary>
+    /// <param name="title">Book title.</param>
+    public string FormatBookSwitchedToast(string title) => FormatResource("BookSwitchedToastFormat", title);
+
+    // Workspace Chapters & Cover
+    /// <summary>Gets delete chapter dialog title.</summary>
+    public string DialogDeleteChapterTitle => Get();
+    /// <summary>Formats delete chapter dialog message.</summary>
+    /// <param name="title">Chapter title.</param>
+    public string FormatDialogDeleteChapterMessage(string title) => FormatResource("DialogDeleteChapterMessageFormat", title);
+    /// <summary>Formats chapter deleted status.</summary>
+    /// <param name="title">Chapter title.</param>
+    public string FormatChapterDeletedStatus(string title) => FormatResource("ChapterDeletedStatusFormat", title);
+    /// <summary>Gets chapter deleted toast.</summary>
+    public string ChapterDeletedToast => Get();
+    /// <summary>Gets delete selected chapters dialog title.</summary>
+    public string DialogDeleteSelectedTitle => Get();
+    /// <summary>Formats delete selected chapters dialog message.</summary>
+    /// <param name="count">Selected count.</param>
+    public string FormatDialogDeleteSelectedMessage(int count) => FormatResource("DialogDeleteSelectedMessageFormat", count);
+    /// <summary>Formats selected chapters deleted status.</summary>
+    /// <param name="count">Deleted count.</param>
+    public string FormatSelectedDeletedStatus(int count) => FormatResource("SelectedDeletedStatusFormat", count);
+    /// <summary>Formats selected chapters deleted toast.</summary>
+    /// <param name="count">Deleted count.</param>
+    public string FormatSelectedDeletedToast(int count) => FormatResource("SelectedDeletedToastFormat", count);
+    /// <summary>Gets cover updated toast.</summary>
+    public string CoverUpdatedToast => Get();
+    /// <summary>Gets remove cover dialog title.</summary>
+    public string DialogRemoveCoverTitle => Get();
+    /// <summary>Gets remove cover dialog message.</summary>
+    public string DialogRemoveCoverMessage => Get();
+    /// <summary>Gets remove cover dialog confirm label.</summary>
+    public string DialogRemoveCoverOk => Get();
+    /// <summary>Gets cover removed toast.</summary>
+    public string CoverRemovedToast => Get();
+    /// <summary>Gets cover restored toast.</summary>
+    public string CoverRestoredToast => Get();
+    /// <summary>Gets toast when original book has no cover.</summary>
+    public string CoverNoOriginalToast => Get();
+    /// <summary>Gets toast when cropping without a cover.</summary>
+    public string CoverMissingForCropToast => Get();
+    /// <summary>Gets toast when cover processing fails.</summary>
+    public string CoverProcessErrorToast => Get();
+    /// <summary>Formats toast when cover already matches Kindle aspect ratio.</summary>
+    /// <param name="width">Width in px.</param>
+    /// <param name="height">Height in px.</param>
+    public string FormatCoverAlreadyKindleToast(int width, int height) => FormatResource("CoverAlreadyKindleToastFormat", width, height);
+    /// <summary>Formats toast after cropping cover to Kindle aspect ratio.</summary>
+    /// <param name="width">Width in px.</param>
+    /// <param name="height">Height in px.</param>
+    public string FormatCoverCroppedKindleToast(int width, int height) => FormatResource("CoverCroppedKindleToastFormat", width, height);
+    /// <summary>Gets single-chapter format toast.</summary>
+    public string FormatSingleToast => Get();
+    /// <summary>Formats selected chapters formatted status.</summary>
+    /// <param name="count">Formatted chapter count.</param>
+    public string FormatFormatSelectedStatus(int count) => FormatResource("FormatSelectedStatusFormat", count);
+    /// <summary>Formats selected chapters formatted toast.</summary>
+    /// <param name="count">Formatted chapter count.</param>
+    public string FormatFormatSelectedToast(int count) => FormatResource("FormatSelectedToastFormat", count);
+    /// <summary>Gets restore original dialog title.</summary>
+    public string DialogRestoreOriginalTitle => Get();
+    /// <summary>Gets restore original dialog message.</summary>
+    public string DialogRestoreOriginalMessage => Get();
+    /// <summary>Formats chapter saved status.</summary>
+    /// <param name="title">Chapter title.</param>
+    public string FormatChapterSavedStatus(string title) => FormatResource("ChapterSavedStatusFormat", title);
+    /// <summary>Gets chapter saved toast.</summary>
+    public string ChapterSavedToast => Get();
+    /// <summary>Gets toast when translating without engine.</summary>
+    public string TranslateNoEngineToast => Get();
+    /// <summary>Formats single-chapter translating status.</summary>
+    /// <param name="title">Chapter title.</param>
+    public string FormatTranslateRunningStatus(string title) => FormatResource("TranslateRunningStatusFormat", title);
+    /// <summary>Gets single-chapter translate done toast.</summary>
+    public string TranslateDoneToast => Get();
+    /// <summary>Formats single-chapter translate done status.</summary>
+    /// <param name="title">Chapter title.</param>
+    /// <param name="elapsedMs">Elapsed milliseconds.</param>
+    public string FormatTranslateDoneStatus(string title, long elapsedMs) => FormatResource("TranslateDoneStatusFormat", title, elapsedMs);
+    /// <summary>Gets single-chapter translate cancelled status.</summary>
+    public string TranslateCancelledStatus => Get();
+    /// <summary>Formats single-chapter translate error status.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatTranslateErrorStatus(string error) => FormatResource("TranslateErrorStatusFormat", error);
+    /// <summary>Formats single-chapter translate error toast.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatTranslateErrorToast(string error) => FormatResource("TranslateErrorToastFormat", error);
+
+    // Engine, Batch & Download
+    /// <summary>Gets engine disconnected log text.</summary>
+    public string EngineDisconnectedLog => Get();
+    /// <summary>Gets engine disconnected toast text.</summary>
+    public string EngineDisconnectedToast => Get();
+    /// <summary>Formats engine check OK log text.</summary>
+    /// <param name="modelCount">Model count.</param>
+    public string FormatEngineCheckOkLog(int modelCount) => FormatResource("EngineCheckOkLogFormat", modelCount);
+    /// <summary>Gets engine ready toast text.</summary>
+    public string EngineReadyToast => Get();
+    /// <summary>Gets engine unhealthy log text.</summary>
+    public string EngineUnhealthyLog => Get();
+    /// <summary>Gets engine unhealthy toast text.</summary>
+    public string EngineUnhealthyToast => Get();
+    /// <summary>Formats engine error log text.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatEngineErrorLog(string error) => FormatResource("EngineErrorLogFormat", error);
+    /// <summary>Formats engine error toast text.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatEngineErrorToast(string error) => FormatResource("EngineErrorToastFormat", error);
+    /// <summary>Gets batch no chapters toast.</summary>
+    public string BatchNoChaptersToast => Get();
+    /// <summary>Gets batch no engine toast.</summary>
+    public string BatchNoEngineToast => Get();
+    /// <summary>Formats batch start log text.</summary>
+    /// <param name="count">Target count.</param>
+    /// <param name="batchSize">Batch size.</param>
+    public string FormatBatchStartLog(int count, int batchSize) => FormatResource("BatchStartLogFormat", count, batchSize);
+    /// <summary>Formats batch progress label.</summary>
+    /// <param name="done">Completed count.</param>
+    /// <param name="total">Total count.</param>
+    /// <param name="title">Chapter title.</param>
+    public string FormatBatchProgress(int done, int total, string title) => FormatResource("BatchProgressFormat", done, total, title);
+    /// <summary>Formats batch chapter done log.</summary>
+    /// <param name="title">Chapter title.</param>
+    public string FormatBatchChapterDoneLog(string title) => FormatResource("BatchChapterDoneLogFormat", title);
+    /// <summary>Formats batch done progress label.</summary>
+    /// <param name="total">Total count.</param>
+    public string FormatBatchDoneLabel(int total) => FormatResource("BatchDoneLabelFormat", total);
+    /// <summary>Formats batch done status text.</summary>
+    /// <param name="total">Total count.</param>
+    public string FormatBatchDoneStatus(int total) => FormatResource("BatchDoneStatusFormat", total);
+    /// <summary>Formats batch done log text.</summary>
+    /// <param name="total">Total count.</param>
+    public string FormatBatchDoneLog(int total) => FormatResource("BatchDoneLogFormat", total);
+    /// <summary>Formats batch done toast text.</summary>
+    /// <param name="total">Total count.</param>
+    public string FormatBatchDoneToast(int total) => FormatResource("BatchDoneToastFormat", total);
+    /// <summary>Formats batch error log text.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatBatchErrorLog(string error) => FormatResource("BatchErrorLogFormat", error);
+    /// <summary>Formats batch error toast text.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatBatchErrorToast(string error) => FormatResource("BatchErrorToastFormat", error);
+    /// <summary>Gets download no engine status.</summary>
+    public string DownloadNoEngineStatus => Get();
+    /// <summary>Gets download no engine toast.</summary>
+    public string DownloadNoEngineToast => Get();
+    /// <summary>Formats download preparing status.</summary>
+    /// <param name="model">Model id.</param>
+    /// <param name="dtype">Dtype.</param>
+    public string FormatDownloadPreparingStatus(string model, string dtype) => FormatResource("DownloadPreparingStatusFormat", model, dtype);
+    /// <summary>Formats download start log.</summary>
+    /// <param name="model">Model id.</param>
+    /// <param name="dtype">Dtype.</param>
+    public string FormatDownloadStartLog(string model, string dtype) => FormatResource("DownloadStartLogFormat", model, dtype);
+    /// <summary>Formats download skipped file progress.</summary>
+    /// <param name="file">File name.</param>
+    /// <param name="index">1-based index.</param>
+    /// <param name="count">Total file count.</param>
+    public string FormatDownloadSkippedProgress(string file, int index, int count) => FormatResource("DownloadSkippedProgressFormat", file, index, count);
+    /// <summary>Formats download file progress.</summary>
+    /// <param name="file">File name.</param>
+    /// <param name="index">1-based index.</param>
+    /// <param name="count">Total file count.</param>
+    /// <param name="percent">Percent.</param>
+    public string FormatDownloadFileProgress(string file, int index, int count, int percent) => FormatResource("DownloadFileProgressFormat", file, index, count, percent);
+    /// <summary>Formats download completed status.</summary>
+    /// <param name="model">Model id.</param>
+    /// <param name="dtype">Dtype.</param>
+    /// <param name="downloaded">Downloaded files.</param>
+    /// <param name="skipped">Skipped files.</param>
+    public string FormatDownloadDoneStatus(string model, string dtype, int downloaded, int skipped) => FormatResource("DownloadDoneStatusFormat", model, dtype, downloaded, skipped);
+    /// <summary>Formats download completed log.</summary>
+    /// <param name="model">Model id.</param>
+    /// <param name="dtype">Dtype.</param>
+    /// <param name="directory">Output directory.</param>
+    public string FormatDownloadDoneLog(string model, string dtype, string directory) => FormatResource("DownloadDoneLogFormat", model, dtype, directory);
+    /// <summary>Formats download completed toast.</summary>
+    /// <param name="model">Model id.</param>
+    /// <param name="dtype">Dtype.</param>
+    public string FormatDownloadDoneToast(string model, string dtype) => FormatResource("DownloadDoneToastFormat", model, dtype);
+    /// <summary>Gets download cancelled status.</summary>
+    public string DownloadCancelledStatus => Get();
+    /// <summary>Formats download cancelled log.</summary>
+    /// <param name="model">Model id.</param>
+    /// <param name="dtype">Dtype.</param>
+    public string FormatDownloadCancelledLog(string model, string dtype) => FormatResource("DownloadCancelledLogFormat", model, dtype);
+    /// <summary>Formats download error status.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatDownloadErrorStatus(string error) => FormatResource("DownloadErrorStatusFormat", error);
+    /// <summary>Formats download error log.</summary>
+    /// <param name="model">Model id.</param>
+    /// <param name="dtype">Dtype.</param>
+    /// <param name="error">Error message.</param>
+    public string FormatDownloadErrorLog(string model, string dtype, string error) => FormatResource("DownloadErrorLogFormat", model, dtype, error);
+    /// <summary>Formats download error toast.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatDownloadErrorToast(string error) => FormatResource("DownloadErrorToastFormat", error);
+
+    // Export
+    /// <summary>Gets toast when exporting without selected chapters.</summary>
+    public string ExportNoChaptersToast => Get();
+    /// <summary>Gets EPUB packing status.</summary>
+    public string ExportEpubPackingStatus => Get();
+    /// <summary>Gets EPUB multi-part packing status.</summary>
+    public string ExportEpubPartsPackingStatus => Get();
+    /// <summary>Formats EPUB part progress status.</summary>
+    /// <param name="partNumber">Part number.</param>
+    /// <param name="totalParts">Total parts.</param>
+    public string FormatExportEpubPartProgress(int partNumber, int totalParts) => FormatResource("ExportEpubPartProgressFormat", partNumber, totalParts);
+    /// <summary>Gets EPUB empty toast.</summary>
+    public string ExportEpubEmptyToast => Get();
+    /// <summary>Formats EPUB exported status.</summary>
+    /// <param name="fileName">File name.</param>
+    /// <param name="chapterCount">Chapter count.</param>
+    public string FormatExportEpubDoneStatus(string fileName, int chapterCount) => FormatResource("ExportEpubDoneStatusFormat", fileName, chapterCount);
+    /// <summary>Formats EPUB exported toast.</summary>
+    /// <param name="fileName">File name.</param>
+    /// <param name="chapterCount">Chapter count.</param>
+    public string FormatExportEpubDoneToast(string fileName, int chapterCount) => FormatResource("ExportEpubDoneToastFormat", fileName, chapterCount);
+    /// <summary>Formats EPUB multi-part status.</summary>
+    /// <param name="partCount">Part count.</param>
+    /// <param name="targetDir">Target directory.</param>
+    public string FormatExportEpubMultiStatus(int partCount, string targetDir) => FormatResource("ExportEpubMultiStatusFormat", partCount, targetDir);
+    /// <summary>Formats EPUB multi-part toast.</summary>
+    /// <param name="partCount">Part count.</param>
+    /// <param name="chapterCount">Chapter count.</param>
+    public string FormatExportEpubMultiToast(int partCount, int chapterCount) => FormatResource("ExportEpubMultiToastFormat", partCount, chapterCount);
+    /// <summary>Formats EPUB folder export status.</summary>
+    /// <param name="partCount">Part count.</param>
+    /// <param name="chapterCount">Chapter count.</param>
+    public string FormatExportEpubFolderStatus(int partCount, int chapterCount) => FormatResource("ExportEpubFolderStatusFormat", partCount, chapterCount);
+    /// <summary>Formats EPUB folder export toast.</summary>
+    /// <param name="partCount">Part count.</param>
+    public string FormatExportEpubFolderToast(int partCount) => FormatResource("ExportEpubFolderToastFormat", partCount);
+    /// <summary>Gets EPUB export cancelled text.</summary>
+    public string ExportEpubCancelled => Get();
+    /// <summary>Formats EPUB export error status.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatExportEpubErrorStatus(string error) => FormatResource("ExportEpubErrorStatusFormat", error);
+    /// <summary>Formats EPUB export error toast.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatExportEpubErrorToast(string error) => FormatResource("ExportEpubErrorToastFormat", error);
+    /// <summary>Gets ZIP packing status.</summary>
+    public string ExportZipPackingStatus => Get();
+    /// <summary>Formats ZIP exported status.</summary>
+    /// <param name="fileName">File name.</param>
+    /// <param name="chapterCount">Chapter count.</param>
+    public string FormatExportZipDoneStatus(string fileName, int chapterCount) => FormatResource("ExportZipDoneStatusFormat", fileName, chapterCount);
+    /// <summary>Formats ZIP exported toast.</summary>
+    /// <param name="fileName">File name.</param>
+    /// <param name="chapterCount">Chapter count.</param>
+    public string FormatExportZipDoneToast(string fileName, int chapterCount) => FormatResource("ExportZipDoneToastFormat", fileName, chapterCount);
+    /// <summary>Gets ZIP export cancelled text.</summary>
+    public string ExportZipCancelled => Get();
+    /// <summary>Formats ZIP export error status.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatExportZipErrorStatus(string error) => FormatResource("ExportZipErrorStatusFormat", error);
+    /// <summary>Formats ZIP export error toast.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatExportZipErrorToast(string error) => FormatResource("ExportZipErrorToastFormat", error);
+    /// <summary>Gets untitled book fallback label.</summary>
+    public string UntitledBook => Get();
+
+    // Pickers
+    /// <summary>Gets invalid dropped ebook toast.</summary>
+    public string DropInvalidEbookToast => Get();
+    /// <summary>Gets ebook open picker title.</summary>
+    public string PickerEbookTitle => Get();
+    /// <summary>Gets all supported ebooks filter label.</summary>
+    public string PickerAllEbooksLabel => Get();
+    /// <summary>Gets cover image picker title.</summary>
+    public string PickerCoverTitle => Get();
+    /// <summary>Gets dictionary picker title.</summary>
+    public string PickerDictTitle => Get();
+    /// <summary>Gets dictionary file type filter label.</summary>
+    public string PickerDictFileType => Get();
+    /// <summary>Formats EPUB multi-part folder picker title.</summary>
+    /// <param name="partCount">Part count.</param>
+    public string FormatPickerExportEpubFolder(int partCount) => FormatResource("PickerExportEpubFolderFormat", partCount);
+    /// <summary>Gets save EPUB picker title.</summary>
+    public string PickerSaveEpubTitle => Get();
+    /// <summary>Gets save ZIP picker title.</summary>
+    public string PickerSaveZipTitle => Get();
 }

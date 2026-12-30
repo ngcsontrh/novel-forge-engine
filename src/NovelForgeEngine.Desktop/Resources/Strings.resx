@@ -268,4 +268,147 @@
   <data name="ChapterStatusTranslated" xml:space="preserve"><value>Đã dịch</value></data>
   <data name="ChapterStatusEdited" xml:space="preserve"><value>Đã sửa</value></data>
   <data name="BatchReadyLabel" xml:space="preserve"><value>Sẵn sàng khởi chạy</value></data>
+
+  <!-- Additional Workspace, Library, Dictionary, Export, Engine & Picker Strings -->
+  <data name="EinkPreviewLabel" xml:space="preserve"><value>Xem trước E-Ink</value></data>
+  <data name="SaveSqliteErrorStatusFormat" xml:space="preserve"><value>Lỗi lưu SQLite: {0}</value></data>
+  <data name="SaveErrorToastFormat" xml:space="preserve"><value>Không thể lưu: {0}</value></data>
+  <data name="LoadSqliteErrorStatusFormat" xml:space="preserve"><value>Lỗi đọc SQLite: {0}</value></data>
+  <data name="LoadSqliteErrorToastFormat" xml:space="preserve"><value>Không thể tải thư viện SQLite: {0}</value></data>
+
+  <!-- Dictionary -->
+  <data name="DictEmptySourceToast" xml:space="preserve"><value>Vui lòng nhập từ gốc (source).</value></data>
+  <data name="DictAddedStatusFormat" xml:space="preserve"><value>Đã thêm "{0}={1}" vào từ điển.</value></data>
+  <data name="DictAddedToastFormat" xml:space="preserve"><value>Đã thêm mục từ điển: {0}={1}</value></data>
+  <data name="DictDeletedStatusFormat" xml:space="preserve"><value>Đã xóa "{0}" khỏi từ điển.</value></data>
+  <data name="DictUpdatedStatusFormat" xml:space="preserve"><value>Đã cập nhật {0} mục từ điển.</value></data>
+  <data name="DictUpdatedRawToastFormat" xml:space="preserve"><value>Đã cập nhật {0} mục từ điển từ chế độ Raw.</value></data>
+  <data name="DictAutoSavedStatus" xml:space="preserve"><value>Đã tự động lưu từ điển.</value></data>
+  <data name="DictOpenBookFirstToast" xml:space="preserve"><value>Vui lòng mở một sách trước khi nhập từ điển.</value></data>
+  <data name="DictMergedStatusFormat" xml:space="preserve"><value>Đã gộp {0} mục từ {1} tệp từ điển.</value></data>
+  <data name="DictMergedToastFormat" xml:space="preserve"><value>Đã nhập &amp; gộp {0} mục từ {1} tệp (.txt).</value></data>
+  <data name="DictImportCancelledStatus" xml:space="preserve"><value>Đã hủy nhập từ điển.</value></data>
+  <data name="DictImportErrorStatusFormat" xml:space="preserve"><value>Lỗi nhập từ điển: {0}</value></data>
+  <data name="DictImportErrorToastFormat" xml:space="preserve"><value>Không thể nhập từ điển: {0}</value></data>
+
+  <!-- Library & Import -->
+  <data name="ImportInvalidPathToast" xml:space="preserve"><value>Không thể đọc đường dẫn tệp ebook.</value></data>
+  <data name="ImportExtractingStatus" xml:space="preserve"><value>Đang trích xuất văn bản ebook...</value></data>
+  <data name="ImportSavingStatusFormat" xml:space="preserve"><value>Đang lưu {0} chương vào SQLite...</value></data>
+  <data name="ImportSuccessStatusFormat" xml:space="preserve"><value>Đã nhập và lưu {0} chương từ {1}.</value></data>
+  <data name="ImportSuccessToastFormat" xml:space="preserve"><value>Đã nhập thành công: {0} ({1} chương)</value></data>
+  <data name="ImportCancelledStatus" xml:space="preserve"><value>Đã hủy nhập ebook.</value></data>
+  <data name="ImportErrorStatusFormat" xml:space="preserve"><value>Lỗi nhập ebook: {0}</value></data>
+  <data name="ImportErrorToastFormat" xml:space="preserve"><value>Không thể nhập ebook: {0}</value></data>
+  <data name="DialogDeleteBookTitle" xml:space="preserve"><value>Xóa sách</value></data>
+  <data name="DialogDeleteBookMessageFormat" xml:space="preserve"><value>Xóa "{0}" và toàn bộ chương khỏi cơ sở dữ liệu SQLite?</value></data>
+  <data name="BookDeletedStatusFormat" xml:space="preserve"><value>Đã xóa sách "{0}".</value></data>
+  <data name="BookDeletedToastFormat" xml:space="preserve"><value>Đã xóa sách: {0}</value></data>
+  <data name="BookDeleteErrorStatusFormat" xml:space="preserve"><value>Lỗi xóa sách: {0}</value></data>
+  <data name="BookDeleteErrorToastFormat" xml:space="preserve"><value>Không thể xóa sách: {0}</value></data>
+  <data name="BookSwitchedToastFormat" xml:space="preserve"><value>Đã chuyển sang truyện: {0}</value></data>
+
+  <!-- Workspace Chapters & Cover -->
+  <data name="DialogDeleteChapterTitle" xml:space="preserve"><value>Xóa chương</value></data>
+  <data name="DialogDeleteChapterMessageFormat" xml:space="preserve"><value>Xóa chương "{0}" khỏi danh sách?</value></data>
+  <data name="ChapterDeletedStatusFormat" xml:space="preserve"><value>Đã xóa chương "{0}".</value></data>
+  <data name="ChapterDeletedToast" xml:space="preserve"><value>Đã xóa chương khỏi danh sách.</value></data>
+  <data name="DialogDeleteSelectedTitle" xml:space="preserve"><value>Xóa chương đã chọn</value></data>
+  <data name="DialogDeleteSelectedMessageFormat" xml:space="preserve"><value>Xóa {0} chương đã chọn khỏi sách?</value></data>
+  <data name="SelectedDeletedStatusFormat" xml:space="preserve"><value>Đã xóa {0} chương.</value></data>
+  <data name="SelectedDeletedToastFormat" xml:space="preserve"><value>Đã xóa {0} chương đã chọn.</value></data>
+  <data name="CoverUpdatedToast" xml:space="preserve"><value>Đã cập nhật ảnh bìa mới.</value></data>
+  <data name="DialogRemoveCoverTitle" xml:space="preserve"><value>Xóa ảnh bìa</value></data>
+  <data name="DialogRemoveCoverMessage" xml:space="preserve"><value>Gỡ ảnh bìa khỏi bản xuất hiện tại?</value></data>
+  <data name="DialogRemoveCoverOk" xml:space="preserve"><value>Xóa ảnh</value></data>
+  <data name="CoverRemovedToast" xml:space="preserve"><value>Đã xóa ảnh bìa.</value></data>
+  <data name="CoverRestoredToast" xml:space="preserve"><value>Đã khôi phục ảnh bìa gốc.</value></data>
+  <data name="CoverNoOriginalToast" xml:space="preserve"><value>Sách gốc không có ảnh bìa — đã gỡ ảnh bìa.</value></data>
+  <data name="CoverMissingForCropToast" xml:space="preserve"><value>Chưa có ảnh bìa để chỉnh tỷ lệ.</value></data>
+  <data name="CoverProcessErrorToast" xml:space="preserve"><value>Không thể xử lý ảnh bìa hiện tại.</value></data>
+  <data name="CoverAlreadyKindleToastFormat" xml:space="preserve"><value>Ảnh bìa đã chuẩn tỷ lệ Kindle ({0}×{1}).</value></data>
+  <data name="CoverCroppedKindleToastFormat" xml:space="preserve"><value>Đã cắt ảnh bìa chuẩn Kindle ({0}×{1}).</value></data>
+  <data name="FormatSingleToast" xml:space="preserve"><value>Đã chuẩn hóa ngoặc kép, khoảng trắng và ngắt dòng.</value></data>
+  <data name="FormatSelectedStatusFormat" xml:space="preserve"><value>Đã chuẩn hóa và lưu {0} chương đã chọn.</value></data>
+  <data name="FormatSelectedToastFormat" xml:space="preserve"><value>Đã chuẩn hóa dấu ngoặc kép &amp; khoảng trắng cho {0} chương.</value></data>
+  <data name="DialogRestoreOriginalTitle" xml:space="preserve"><value>Khôi phục bản gốc</value></data>
+  <data name="DialogRestoreOriginalMessage" xml:space="preserve"><value>Thay thế nội dung khung biên tập bằng văn bản gốc?</value></data>
+  <data name="ChapterSavedStatusFormat" xml:space="preserve"><value>Đã lưu chương "{0}".</value></data>
+  <data name="ChapterSavedToast" xml:space="preserve"><value>Đã lưu nội dung chương vào SQLite.</value></data>
+  <data name="TranslateNoEngineToast" xml:space="preserve"><value>Chưa kết nối Novel Forge Engine để dịch.</value></data>
+  <data name="TranslateRunningStatusFormat" xml:space="preserve"><value>Đang dịch chương: {0}…</value></data>
+  <data name="TranslateDoneToast" xml:space="preserve"><value>Đã dịch xong chương bằng AI.</value></data>
+  <data name="TranslateDoneStatusFormat" xml:space="preserve"><value>Đã dịch chương: {0} ({1} ms).</value></data>
+  <data name="TranslateCancelledStatus" xml:space="preserve"><value>Đã hủy dịch chương.</value></data>
+  <data name="TranslateErrorStatusFormat" xml:space="preserve"><value>Lỗi dịch AI: {0}</value></data>
+  <data name="TranslateErrorToastFormat" xml:space="preserve"><value>Không thể dịch chương: {0}</value></data>
+
+  <!-- Engine, Batch & Download -->
+  <data name="EngineDisconnectedLog" xml:space="preserve"><value>Chưa kết nối Novel Forge Engine sidecar.</value></data>
+  <data name="EngineDisconnectedToast" xml:space="preserve"><value>Chưa kết nối Novel Forge Engine.</value></data>
+  <data name="EngineCheckOkLogFormat" xml:space="preserve"><value>Kiểm tra Novel Forge Engine: OK ({0} model).</value></data>
+  <data name="EngineReadyToast" xml:space="preserve"><value>Novel Forge Engine (stdin) sẵn sàng.</value></data>
+  <data name="EngineUnhealthyLog" xml:space="preserve"><value>Novel Forge Engine phản hồi không khỏe mạnh.</value></data>
+  <data name="EngineUnhealthyToast" xml:space="preserve"><value>Novel Forge Engine không sẵn sàng.</value></data>
+  <data name="EngineErrorLogFormat" xml:space="preserve"><value>Lỗi kết nối Novel Forge Engine: {0}</value></data>
+  <data name="EngineErrorToastFormat" xml:space="preserve"><value>Không thể kết nối Engine: {0}</value></data>
+  <data name="BatchNoChaptersToast" xml:space="preserve"><value>Không có chương nào cần dịch.</value></data>
+  <data name="BatchNoEngineToast" xml:space="preserve"><value>Chưa kết nối Novel Forge Engine để dịch hàng loạt.</value></data>
+  <data name="BatchStartLogFormat" xml:space="preserve"><value>Bắt đầu dịch hàng loạt {0} chương (batch size: {1})…</value></data>
+  <data name="BatchProgressFormat" xml:space="preserve"><value>Đang dịch {0}/{1}: {2}</value></data>
+  <data name="BatchChapterDoneLogFormat" xml:space="preserve"><value>Đã dịch: {0}</value></data>
+  <data name="BatchDoneLabelFormat" xml:space="preserve"><value>Hoàn tất {0}/{0} chương</value></data>
+  <data name="BatchDoneStatusFormat" xml:space="preserve"><value>Đã dịch và lưu {0} chương.</value></data>
+  <data name="BatchDoneLogFormat" xml:space="preserve"><value>Hoàn tất batch {0} chương.</value></data>
+  <data name="BatchDoneToastFormat" xml:space="preserve"><value>Đã dịch xong {0} chương.</value></data>
+  <data name="BatchErrorLogFormat" xml:space="preserve"><value>Lỗi dịch hàng loạt: {0}</value></data>
+  <data name="BatchErrorToastFormat" xml:space="preserve"><value>Không thể dịch hàng loạt: {0}</value></data>
+  <data name="DownloadNoEngineStatus" xml:space="preserve"><value>Chưa kết nối Novel Forge Engine.</value></data>
+  <data name="DownloadNoEngineToast" xml:space="preserve"><value>Chưa kết nối Novel Forge Engine để tải model.</value></data>
+  <data name="DownloadPreparingStatusFormat" xml:space="preserve"><value>Đang chuẩn bị tải {0} ({1})…</value></data>
+  <data name="DownloadStartLogFormat" xml:space="preserve"><value>Bắt đầu tải model {0} ({1}) từ Hugging Face…</value></data>
+  <data name="DownloadSkippedProgressFormat" xml:space="preserve"><value>Bỏ qua (đã có): {0} ({1}/{2})</value></data>
+  <data name="DownloadFileProgressFormat" xml:space="preserve"><value>Đang tải {0} ({1}/{2}) — {3}%</value></data>
+  <data name="DownloadDoneStatusFormat" xml:space="preserve"><value>Hoàn tất: {0} ({1}) — tải {2}, bỏ qua {3} tệp.</value></data>
+  <data name="DownloadDoneLogFormat" xml:space="preserve"><value>Đã tải xong model {0} ({1}) vào {2}.</value></data>
+  <data name="DownloadDoneToastFormat" xml:space="preserve"><value>Đã tải xong model {0} ({1}).</value></data>
+  <data name="DownloadCancelledStatus" xml:space="preserve"><value>Đã hủy tải model.</value></data>
+  <data name="DownloadCancelledLogFormat" xml:space="preserve"><value>Đã hủy tải model {0} ({1}).</value></data>
+  <data name="DownloadErrorStatusFormat" xml:space="preserve"><value>Lỗi tải model: {0}</value></data>
+  <data name="DownloadErrorLogFormat" xml:space="preserve"><value>Lỗi tải model {0} ({1}): {2}</value></data>
+  <data name="DownloadErrorToastFormat" xml:space="preserve"><value>Không thể tải model: {0}</value></data>
+
+  <!-- Export -->
+  <data name="ExportNoChaptersToast" xml:space="preserve"><value>Vui lòng chọn ít nhất 1 chương để xuất.</value></data>
+  <data name="ExportEpubPackingStatus" xml:space="preserve"><value>Đang đóng gói EPUB 3…</value></data>
+  <data name="ExportEpubPartsPackingStatus" xml:space="preserve"><value>Đang đóng gói các phần EPUB 3…</value></data>
+  <data name="ExportEpubPartProgressFormat" xml:space="preserve"><value>Đang tạo EPUB phần {0}/{1}…</value></data>
+  <data name="ExportEpubEmptyToast" xml:space="preserve"><value>Không có dữ liệu chương để xuất EPUB.</value></data>
+  <data name="ExportEpubDoneStatusFormat" xml:space="preserve"><value>Đã xuất EPUB: {0} ({1} chương).</value></data>
+  <data name="ExportEpubDoneToastFormat" xml:space="preserve"><value>Đã xuất "{0}" ({1} chương).</value></data>
+  <data name="ExportEpubMultiStatusFormat" xml:space="preserve"><value>Đã xuất {0} phần EPUB vào {1}.</value></data>
+  <data name="ExportEpubMultiToastFormat" xml:space="preserve"><value>Đã xuất {0} tệp EPUB ({1} chương).</value></data>
+  <data name="ExportEpubFolderStatusFormat" xml:space="preserve"><value>Đã xuất {0} phần EPUB ({1} chương).</value></data>
+  <data name="ExportEpubFolderToastFormat" xml:space="preserve"><value>Đã xuất {0} tệp EPUB vào thư mục đã chọn.</value></data>
+  <data name="ExportEpubCancelled" xml:space="preserve"><value>Đã hủy xuất EPUB.</value></data>
+  <data name="ExportEpubErrorStatusFormat" xml:space="preserve"><value>Lỗi xuất EPUB: {0}</value></data>
+  <data name="ExportEpubErrorToastFormat" xml:space="preserve"><value>Không thể xuất EPUB: {0}</value></data>
+  <data name="ExportZipPackingStatus" xml:space="preserve"><value>Đang đóng gói ZIP (.txt)…</value></data>
+  <data name="ExportZipDoneStatusFormat" xml:space="preserve"><value>Đã xuất ZIP: {0} ({1} chương).</value></data>
+  <data name="ExportZipDoneToastFormat" xml:space="preserve"><value>Đã xuất "{0}" ({1} chương .txt).</value></data>
+  <data name="ExportZipCancelled" xml:space="preserve"><value>Đã hủy xuất ZIP.</value></data>
+  <data name="ExportZipErrorStatusFormat" xml:space="preserve"><value>Lỗi xuất ZIP: {0}</value></data>
+  <data name="ExportZipErrorToastFormat" xml:space="preserve"><value>Không thể xuất ZIP: {0}</value></data>
+  <data name="UntitledBook" xml:space="preserve"><value>Chưa đặt tên</value></data>
+
+  <!-- File / Folder Pickers -->
+  <data name="DropInvalidEbookToast" xml:space="preserve"><value>Vui lòng thả tệp ebook cục bộ hợp lệ (EPUB, MOBI, AZW3, AZW, PRC).</value></data>
+  <data name="PickerEbookTitle" xml:space="preserve"><value>Chọn tệp Ebook</value></data>
+  <data name="PickerAllEbooksLabel" xml:space="preserve"><value>Tất cả Ebook hỗ trợ</value></data>
+  <data name="PickerCoverTitle" xml:space="preserve"><value>Chọn ảnh bìa</value></data>
+  <data name="PickerDictTitle" xml:space="preserve"><value>Chọn tệp từ điển (.txt)</value></data>
+  <data name="PickerDictFileType" xml:space="preserve"><value>Tệp từ điển (.txt)</value></data>
+  <data name="PickerExportEpubFolderFormat" xml:space="preserve"><value>Chọn thư mục lưu {0} tệp EPUB</value></data>
+  <data name="PickerSaveEpubTitle" xml:space="preserve"><value>Lưu tệp EPUB 3</value></data>
+  <data name="PickerSaveZipTitle" xml:space="preserve"><value>Lưu gói chương ZIP (.txt)</value></data>
 </root>

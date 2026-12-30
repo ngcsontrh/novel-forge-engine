@@ -29,7 +29,7 @@ public partial class WorkspaceView : UserControl
 
         var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Chọn ảnh bìa",
+            Title = vm.Loc.PickerCoverTitle,
             AllowMultiple = false,
             FileTypeFilter =
             [
@@ -54,11 +54,11 @@ public partial class WorkspaceView : UserControl
 
         var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Chọn tệp từ điển (.txt)",
+            Title = vm.Loc.PickerDictTitle,
             AllowMultiple = true,
             FileTypeFilter =
             [
-                new FilePickerFileType("Tệp từ điển (.txt)") { Patterns = ["*.txt"] },
+                new FilePickerFileType(vm.Loc.PickerDictFileType) { Patterns = ["*.txt"] },
             ],
         });
 

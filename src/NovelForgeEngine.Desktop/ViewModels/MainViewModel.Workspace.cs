@@ -111,15 +111,15 @@ internal sealed partial class MainViewModel
 
     /// <summary>Gets or sets the original character count footer label.</summary>
     [ObservableProperty]
-    public partial string OrigCharCountText { get; set; } = "0 ký tự";
+    public partial string OrigCharCountText { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the editable word count footer label.</summary>
     [ObservableProperty]
-    public partial string TransWordCountText { get; set; } = "0 từ";
+    public partial string TransWordCountText { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the editor dirty sync indicator text.</summary>
     [ObservableProperty]
-    public partial string EditorDirtyText { get; set; } = "Đã đồng bộ";
+    public partial string EditorDirtyText { get; set; } = string.Empty;
 
     /// <summary>Gets or sets a value indicating whether a single-chapter AI translation simulation is running.</summary>
     [ObservableProperty]
@@ -308,9 +308,9 @@ internal sealed partial class MainViewModel
             return;
 
         OpenConfirmDialog(
-            "Xóa chương",
-            $"Xóa chương \"{chapter.DisplayTitle}\" khỏi danh sách?",
-            "Xóa",
+            Loc.DialogDeleteChapterTitle,
+            Loc.FormatDialogDeleteChapterMessage(chapter.DisplayTitle),
+            Loc.Delete,
             () => _ = DeleteChapterCoreAsync(chapter),
             isDanger: true);
     }
@@ -348,10 +348,10 @@ internal sealed partial class MainViewModel
         if (_chapterRepository is not null)
             await _chapterRepository.DeleteAsync(book.Id, chapter.Id, nextActiveId, now);
 
-        SetDirty(false, $"Đã xóa chương \"{chapter.DisplayTitle}\".");
+        SetDirty(false, Loc.FormatChapterDeletedStatus(chapter.DisplayTitle));
         RebuildChapterTree();
         UpdateStats();
-        ShowToast("Đã xóa chương khỏi danh sách.");
+        ShowToast(Loc.ChapterDeletedToast);
     }
 
     [RelayCommand]
@@ -365,9 +365,9 @@ internal sealed partial class MainViewModel
             return;
 
         OpenConfirmDialog(
-            "Xóa chương đã chọn",
-            $"Xóa {selected.Count} chương đã chọn khỏi sách?",
-            "Xóa",
+            Loc.DialogDeleteSelectedTitle,
+            Loc.FormatDialogDeleteSelectedMessage(selected.Count),
+            Loc.Delete,
             () => _ = DeleteSelectedChaptersCoreAsync(selected),
             isDanger: true);
     }
@@ -414,10 +414,10 @@ internal sealed partial class MainViewModel
         if (_chapterRepository is not null)
             await _chapterRepository.DeleteManyAsync(book.Id, [.. idsToDelete], nextActiveId, now);
 
-        SetDirty(false, $"Đã xóa {idsToDelete.Count} chương.");
+        SetDirty(false, Loc.FormatSelectedDeletedStatus(idsToDelete.Count));
         RebuildChapterTree();
         UpdateStats();
-        ShowToast($"Đã xóa {idsToDelete.Count} chương đã chọn.");
+        ShowToast(Loc.FormatSelectedDeletedToast(idsToDelete.Count));
     }
 
     // ===== METADATA & COVER COMMANDS =====
@@ -442,7 +442,7 @@ internal sealed partial class MainViewModel
         SetDirty(true);
         UpdateExportSummary();
         _ = PersistBookMetadataAsync();
-        ShowToast("Đã cập nhật ảnh bìa mới.");
+        ShowToast(Loc.CoverUpdatedToast);
     }
 
     [RelayCommand]
@@ -452,9 +452,9 @@ internal sealed partial class MainViewModel
             return;
 
         OpenConfirmDialog(
-            "Xóa ảnh bìa",
-            "Gỡ ảnh bìa khỏi bản xuất hiện tại?",
-            "Xóa ảnh",
+            Loc.DialogRemoveCoverTitle,
+            Loc.DialogRemoveCoverMessage,
+            Loc.DialogRemoveCoverOk,
             () =>
             {
                 ActiveBook.CoverBytes = null;
@@ -465,7 +465,7 @@ internal sealed partial class MainViewModel
                 SetDirty(true);
                 UpdateExportSummary();
                 _ = PersistBookMetadataAsync();
-                ShowToast("Đã xóa ảnh bìa.");
+                ShowToast(Loc.CoverRemovedToast);
             },
             isDanger: true);
     }
@@ -498,7 +498,7 @@ internal sealed partial class MainViewModel
             ActiveBook.HasCover = true;
             ActiveBook.CoverWidth = width;
             ActiveBook.CoverHeight = height;
-            ShowToast("Đã khôi phục ảnh bìa gốc.");
+            ShowToast(Loc.CoverRestoredToast);
         }
         else
         {
@@ -507,7 +507,7 @@ internal sealed partial class MainViewModel
             ActiveBook.HasCover = false;
             ActiveBook.CoverWidth = 0;
             ActiveBook.CoverHeight = 0;
-            ShowToast("Sách gốc không có ảnh bìa — đã gỡ ảnh bìa.");
+            ShowToast(Loc.CoverNoOriginalToast);
         }
 
         SetDirty(true);
@@ -520,7 +520,7 @@ internal sealed partial class MainViewModel
     {
         if (ActiveBook is null || ActiveBook.CoverBytes is not { Length: > 0 } rawBytes)
         {
-            ShowToast("Chưa có ảnh bìa để chỉnh tỷ lệ.");
+            ShowToast(Loc.CoverMissingForCropToast);
             return;
         }
 
@@ -528,13 +528,13 @@ internal sealed partial class MainViewModel
         var result = await Task.Run(() => EpubCoverProcessor.CropToKindleAspectRatio(rawBytes));
         if (result is null)
         {
-            ShowToast("Không thể xử lý ảnh bìa hiện tại.");
+            ShowToast(Loc.CoverProcessErrorToast);
             return;
         }
 
         if (!result.WasModified)
         {
-            ShowToast($"Ảnh bìa đã chuẩn tỷ lệ Kindle ({result.Width}×{result.Height}).");
+            ShowToast(Loc.FormatCoverAlreadyKindleToast(result.Width, result.Height));
             return;
         }
 
@@ -557,7 +557,7 @@ internal sealed partial class MainViewModel
         SetDirty(true);
         UpdateExportSummary();
         await PersistBookMetadataAsync();
-        ShowToast($"Đã cắt ảnh bìa chuẩn Kindle ({result.Width}×{result.Height}).");
+        ShowToast(Loc.FormatCoverCroppedKindleToast(result.Width, result.Height));
     }
 
     // ===== EDITOR COMMANDS =====
@@ -590,7 +590,7 @@ internal sealed partial class MainViewModel
         TransContent = NovelTextFormatter.Normalize(TransContent);
         EditorDirtyText = Loc.EditorFormattedUnsaved;
         UpdateEditorCounts();
-        ShowToast("Đã chuẩn hóa ngoặc kép, khoảng trắng và ngắt dòng.");
+        ShowToast(Loc.FormatSingleToast);
     }
 
     [RelayCommand]
@@ -618,17 +618,17 @@ internal sealed partial class MainViewModel
 
         UpdateEditorCounts();
         await PersistActiveBookAsync();
-        SetDirty(false, $"Đã chuẩn hóa và lưu {count} chương đã chọn.");
-        ShowToast($"Đã chuẩn hóa dấu ngoặc kép & khoảng trắng cho {count} chương.");
+        SetDirty(false, Loc.FormatFormatSelectedStatus(count));
+        ShowToast(Loc.FormatFormatSelectedToast(count));
     }
 
     [RelayCommand]
     private void RequestRestoreOriginal()
     {
         OpenConfirmDialog(
-            "Khôi phục bản gốc",
-            "Thay thế nội dung khung biên tập bằng văn bản gốc?",
-            "Khôi phục",
+            Loc.DialogRestoreOriginalTitle,
+            Loc.DialogRestoreOriginalMessage,
+            Loc.Restore,
             () =>
             {
                 TransTitle = OrigTitle;
@@ -659,10 +659,10 @@ internal sealed partial class MainViewModel
 
         EditorDirtyText = Loc.EditorSaved;
         NotifyEditorStatusChanged();
-        SetDirty(false, $"Đã lưu chương \"{ActiveChapter.DisplayTitle}\".");
+        SetDirty(false, Loc.FormatChapterSavedStatus(ActiveChapter.DisplayTitle));
         RebuildChapterTree();
         UpdateStats();
-        ShowToast("Đã lưu nội dung chương vào SQLite.");
+        ShowToast(Loc.ChapterSavedToast);
     }
 
     [RelayCommand]
@@ -673,7 +673,7 @@ internal sealed partial class MainViewModel
 
         if (_sidecarClient is null)
         {
-            ShowToast("Chưa kết nối Novel Forge Engine để dịch.");
+            ShowToast(Loc.TranslateNoEngineToast);
             return;
         }
 
@@ -684,7 +684,7 @@ internal sealed partial class MainViewModel
             .ToList();
 
         IsTranslatingSingle = true;
-        StatusText = $"Đang dịch chương: {target.OrigTitle}…";
+        StatusText = Loc.FormatTranslateRunningStatus(target.OrigTitle);
         try
         {
             var result = await _sidecarClient.TranslateAsync(
@@ -698,15 +698,15 @@ internal sealed partial class MainViewModel
             TransContent = result.Translation;
             EditorDirtyText = Loc.EditorAiTranslatedUnsaved;
             UpdateEditorCounts();
-            ShowToast("Đã dịch xong chương bằng AI.");
-            StatusText = $"Đã dịch chương: {target.OrigTitle} ({result.ElapsedMs} ms).";
+            ShowToast(Loc.TranslateDoneToast);
+            StatusText = Loc.FormatTranslateDoneStatus(target.OrigTitle, result.ElapsedMs);
         }
         catch (Exception ex) when (ex is SidecarException or OperationCanceledException)
         {
             StatusText = ex is OperationCanceledException
-                ? "Đã hủy dịch chương."
-                : $"Lỗi dịch AI: {ex.Message}";
-            ShowToast($"Không thể dịch chương: {ex.Message}");
+                ? Loc.TranslateCancelledStatus
+                : Loc.FormatTranslateErrorStatus(ex.Message);
+            ShowToast(Loc.FormatTranslateErrorToast(ex.Message));
         }
         finally
         {

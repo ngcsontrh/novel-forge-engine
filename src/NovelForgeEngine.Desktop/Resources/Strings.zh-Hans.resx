@@ -268,4 +268,147 @@
   <data name="ChapterStatusTranslated" xml:space="preserve"><value>已翻译</value></data>
   <data name="ChapterStatusEdited" xml:space="preserve"><value>已编辑</value></data>
   <data name="BatchReadyLabel" xml:space="preserve"><value>准备就绪</value></data>
+
+  <!-- Additional Workspace, Library, Dictionary, Export, Engine & Picker Strings -->
+  <data name="EinkPreviewLabel" xml:space="preserve"><value>墨水屏预览</value></data>
+  <data name="SaveSqliteErrorStatusFormat" xml:space="preserve"><value>SQLite 保存错误：{0}</value></data>
+  <data name="SaveErrorToastFormat" xml:space="preserve"><value>无法保存：{0}</value></data>
+  <data name="LoadSqliteErrorStatusFormat" xml:space="preserve"><value>SQLite 读取错误：{0}</value></data>
+  <data name="LoadSqliteErrorToastFormat" xml:space="preserve"><value>无法加载 SQLite 书库：{0}</value></data>
+
+  <!-- Dictionary -->
+  <data name="DictEmptySourceToast" xml:space="preserve"><value>请输入源词 (source)。</value></data>
+  <data name="DictAddedStatusFormat" xml:space="preserve"><value>已添加“{0}={1}”到词典。</value></data>
+  <data name="DictAddedToastFormat" xml:space="preserve"><value>已添加词典条目：{0}={1}</value></data>
+  <data name="DictDeletedStatusFormat" xml:space="preserve"><value>已从词典删除“{0}”。</value></data>
+  <data name="DictUpdatedStatusFormat" xml:space="preserve"><value>已更新 {0} 条词典。</value></data>
+  <data name="DictUpdatedRawToastFormat" xml:space="preserve"><value>已从原文模式更新 {0} 条词典。</value></data>
+  <data name="DictAutoSavedStatus" xml:space="preserve"><value>已自动保存词典。</value></data>
+  <data name="DictOpenBookFirstToast" xml:space="preserve"><value>请先打开一本书再导入词典。</value></data>
+  <data name="DictMergedStatusFormat" xml:space="preserve"><value>已从 {1} 个词典文件合并 {0} 条记录。</value></data>
+  <data name="DictMergedToastFormat" xml:space="preserve"><value>已导入并合并 {1} 个 (.txt) 文件中的 {0} 条记录。</value></data>
+  <data name="DictImportCancelledStatus" xml:space="preserve"><value>已取消导入词典。</value></data>
+  <data name="DictImportErrorStatusFormat" xml:space="preserve"><value>导入词典错误：{0}</value></data>
+  <data name="DictImportErrorToastFormat" xml:space="preserve"><value>无法导入词典：{0}</value></data>
+
+  <!-- Library & Import -->
+  <data name="ImportInvalidPathToast" xml:space="preserve"><value>无法读取电子书文件路径。</value></data>
+  <data name="ImportExtractingStatus" xml:space="preserve"><value>正在提取电子书文本...</value></data>
+  <data name="ImportSavingStatusFormat" xml:space="preserve"><value>正在将 {0} 章保存到 SQLite...</value></data>
+  <data name="ImportSuccessStatusFormat" xml:space="preserve"><value>已从 {1} 导入并保存 {0} 章。</value></data>
+  <data name="ImportSuccessToastFormat" xml:space="preserve"><value>导入成功：{0}（{1} 章）</value></data>
+  <data name="ImportCancelledStatus" xml:space="preserve"><value>已取消导入电子书。</value></data>
+  <data name="ImportErrorStatusFormat" xml:space="preserve"><value>导入错误：{0}</value></data>
+  <data name="ImportErrorToastFormat" xml:space="preserve"><value>无法导入电子书：{0}</value></data>
+  <data name="DialogDeleteBookTitle" xml:space="preserve"><value>删除书籍</value></data>
+  <data name="DialogDeleteBookMessageFormat" xml:space="preserve"><value>确定从 SQLite 删除《{0}》及其全部章节吗？</value></data>
+  <data name="BookDeletedStatusFormat" xml:space="preserve"><value>已删除书籍《{0}》。</value></data>
+  <data name="BookDeletedToastFormat" xml:space="preserve"><value>已删除书籍：{0}</value></data>
+  <data name="BookDeleteErrorStatusFormat" xml:space="preserve"><value>删除书籍错误：{0}</value></data>
+  <data name="BookDeleteErrorToastFormat" xml:space="preserve"><value>无法删除书籍：{0}</value></data>
+  <data name="BookSwitchedToastFormat" xml:space="preserve"><value>已切换至书籍：{0}</value></data>
+
+  <!-- Workspace Chapters & Cover -->
+  <data name="DialogDeleteChapterTitle" xml:space="preserve"><value>删除章节</value></data>
+  <data name="DialogDeleteChapterMessageFormat" xml:space="preserve"><value>确定从列表中删除章节“{0}”吗？</value></data>
+  <data name="ChapterDeletedStatusFormat" xml:space="preserve"><value>已删除章节“{0}”。</value></data>
+  <data name="ChapterDeletedToast" xml:space="preserve"><value>已从列表中删除章节。</value></data>
+  <data name="DialogDeleteSelectedTitle" xml:space="preserve"><value>删除已选章节</value></data>
+  <data name="DialogDeleteSelectedMessageFormat" xml:space="preserve"><value>确定从书籍中删除已选的 {0} 章吗？</value></data>
+  <data name="SelectedDeletedStatusFormat" xml:space="preserve"><value>已删除 {0} 章。</value></data>
+  <data name="SelectedDeletedToastFormat" xml:space="preserve"><value>已删除 {0} 个已选章节。</value></data>
+  <data name="CoverUpdatedToast" xml:space="preserve"><value>已更新封面图片。</value></data>
+  <data name="DialogRemoveCoverTitle" xml:space="preserve"><value>删除封面</value></data>
+  <data name="DialogRemoveCoverMessage" xml:space="preserve"><value>确定移除当前版本的封面图片吗？</value></data>
+  <data name="DialogRemoveCoverOk" xml:space="preserve"><value>删除图片</value></data>
+  <data name="CoverRemovedToast" xml:space="preserve"><value>已删除封面图片。</value></data>
+  <data name="CoverRestoredToast" xml:space="preserve"><value>已恢复原始封面图片。</value></data>
+  <data name="CoverNoOriginalToast" xml:space="preserve"><value>原书没有封面 — 已移除封面。</value></data>
+  <data name="CoverMissingForCropToast" xml:space="preserve"><value>没有可裁剪的封面图片。</value></data>
+  <data name="CoverProcessErrorToast" xml:space="preserve"><value>无法处理当前封面图片。</value></data>
+  <data name="CoverAlreadyKindleToastFormat" xml:space="preserve"><value>封面已符合 Kindle 比例（{0}×{1}）。</value></data>
+  <data name="CoverCroppedKindleToastFormat" xml:space="preserve"><value>已裁剪封面至 Kindle 比例（{0}×{1}）。</value></data>
+  <data name="FormatSingleToast" xml:space="preserve"><value>已规范引号、空格与换行。</value></data>
+  <data name="FormatSelectedStatusFormat" xml:space="preserve"><value>已格式化并保存 {0} 个已选章节。</value></data>
+  <data name="FormatSelectedToastFormat" xml:space="preserve"><value>已规范 {0} 章的引号与空格。</value></data>
+  <data name="DialogRestoreOriginalTitle" xml:space="preserve"><value>恢复原文</value></data>
+  <data name="DialogRestoreOriginalMessage" xml:space="preserve"><value>确定用原文替换当前编辑内容吗？</value></data>
+  <data name="ChapterSavedStatusFormat" xml:space="preserve"><value>已保存章节“{0}”。</value></data>
+  <data name="ChapterSavedToast" xml:space="preserve"><value>已将章节内容保存至 SQLite。</value></data>
+  <data name="TranslateNoEngineToast" xml:space="preserve"><value>尚未连接 Novel Forge Engine。</value></data>
+  <data name="TranslateRunningStatusFormat" xml:space="preserve"><value>正在翻译章节：{0}…</value></data>
+  <data name="TranslateDoneToast" xml:space="preserve"><value>AI 已完成本章翻译。</value></data>
+  <data name="TranslateDoneStatusFormat" xml:space="preserve"><value>已翻译章节：{0}（{1} ms）。</value></data>
+  <data name="TranslateCancelledStatus" xml:space="preserve"><value>已取消章节翻译。</value></data>
+  <data name="TranslateErrorStatusFormat" xml:space="preserve"><value>AI 翻译错误：{0}</value></data>
+  <data name="TranslateErrorToastFormat" xml:space="preserve"><value>无法翻译章节：{0}</value></data>
+
+  <!-- Engine, Batch & Download -->
+  <data name="EngineDisconnectedLog" xml:space="preserve"><value>未连接 Novel Forge Engine sidecar。</value></data>
+  <data name="EngineDisconnectedToast" xml:space="preserve"><value>未连接 Novel Forge Engine。</value></data>
+  <data name="EngineCheckOkLogFormat" xml:space="preserve"><value>检查 Novel Forge Engine：正常（{0} 个模型）。</value></data>
+  <data name="EngineReadyToast" xml:space="preserve"><value>Novel Forge Engine (stdin) 已就绪。</value></data>
+  <data name="EngineUnhealthyLog" xml:space="preserve"><value>Novel Forge Engine 返回异常状态。</value></data>
+  <data name="EngineUnhealthyToast" xml:space="preserve"><value>Novel Forge Engine 未就绪。</value></data>
+  <data name="EngineErrorLogFormat" xml:space="preserve"><value>连接 Novel Forge Engine 出错：{0}</value></data>
+  <data name="EngineErrorToastFormat" xml:space="preserve"><value>无法连接引擎：{0}</value></data>
+  <data name="BatchNoChaptersToast" xml:space="preserve"><value>没有需要翻译的章节。</value></data>
+  <data name="BatchNoEngineToast" xml:space="preserve"><value>请先连接 Novel Forge Engine 再批量翻译。</value></data>
+  <data name="BatchStartLogFormat" xml:space="preserve"><value>开始批量翻译 {0} 章（批大小：{1}）…</value></data>
+  <data name="BatchProgressFormat" xml:space="preserve"><value>正在翻译 {0}/{1}：{2}</value></data>
+  <data name="BatchChapterDoneLogFormat" xml:space="preserve"><value>已翻译：{0}</value></data>
+  <data name="BatchDoneLabelFormat" xml:space="preserve"><value>已完成 {0}/{0} 章</value></data>
+  <data name="BatchDoneStatusFormat" xml:space="preserve"><value>已翻译并保存 {0} 章。</value></data>
+  <data name="BatchDoneLogFormat" xml:space="preserve"><value>已完成 {0} 章批处理。</value></data>
+  <data name="BatchDoneToastFormat" xml:space="preserve"><value>已完成 {0} 章翻译。</value></data>
+  <data name="BatchErrorLogFormat" xml:space="preserve"><value>批量翻译错误：{0}</value></data>
+  <data name="BatchErrorToastFormat" xml:space="preserve"><value>无法执行批量翻译：{0}</value></data>
+  <data name="DownloadNoEngineStatus" xml:space="preserve"><value>未连接 Novel Forge Engine。</value></data>
+  <data name="DownloadNoEngineToast" xml:space="preserve"><value>请先连接 Novel Forge Engine 以下载模型。</value></data>
+  <data name="DownloadPreparingStatusFormat" xml:space="preserve"><value>正在准备下载 {0} ({1})…</value></data>
+  <data name="DownloadStartLogFormat" xml:space="preserve"><value>正在从 Hugging Face 下载模型 {0} ({1})…</value></data>
+  <data name="DownloadSkippedProgressFormat" xml:space="preserve"><value>已跳过（已存在）：{0} ({1}/{2})</value></data>
+  <data name="DownloadFileProgressFormat" xml:space="preserve"><value>正在下载 {0} ({1}/{2}) — {3}%</value></data>
+  <data name="DownloadDoneStatusFormat" xml:space="preserve"><value>完成：{0} ({1}) — 已下载 {2} 个文件，跳过 {3} 个。</value></data>
+  <data name="DownloadDoneLogFormat" xml:space="preserve"><value>已将模型 {0} ({1}) 下载至 {2}。</value></data>
+  <data name="DownloadDoneToastFormat" xml:space="preserve"><value>已下载模型 {0} ({1})。</value></data>
+  <data name="DownloadCancelledStatus" xml:space="preserve"><value>已取消下载模型。</value></data>
+  <data name="DownloadCancelledLogFormat" xml:space="preserve"><value>已取消下载模型 {0} ({1})。</value></data>
+  <data name="DownloadErrorStatusFormat" xml:space="preserve"><value>下载错误：{0}</value></data>
+  <data name="DownloadErrorLogFormat" xml:space="preserve"><value>下载模型 {0} ({1}) 失败：{2}</value></data>
+  <data name="DownloadErrorToastFormat" xml:space="preserve"><value>无法下载模型：{0}</value></data>
+
+  <!-- Export -->
+  <data name="ExportNoChaptersToast" xml:space="preserve"><value>请至少选择 1 章进行导出。</value></data>
+  <data name="ExportEpubPackingStatus" xml:space="preserve"><value>正在打包 EPUB 3…</value></data>
+  <data name="ExportEpubPartsPackingStatus" xml:space="preserve"><value>正在打包 EPUB 3 分卷…</value></data>
+  <data name="ExportEpubPartProgressFormat" xml:space="preserve"><value>正在生成 EPUB 第 {0}/{1} 卷…</value></data>
+  <data name="ExportEpubEmptyToast" xml:space="preserve"><value>没有可导出的章节内容。</value></data>
+  <data name="ExportEpubDoneStatusFormat" xml:space="preserve"><value>已导出 EPUB：{0}（{1} 章）。</value></data>
+  <data name="ExportEpubDoneToastFormat" xml:space="preserve"><value>已导出“{0}”（{1} 章）。</value></data>
+  <data name="ExportEpubMultiStatusFormat" xml:space="preserve"><value>已导出 {0} 个 EPUB 分卷到 {1}。</value></data>
+  <data name="ExportEpubMultiToastFormat" xml:space="preserve"><value>已导出 {0} 个 EPUB 文件（{1} 章）。</value></data>
+  <data name="ExportEpubFolderStatusFormat" xml:space="preserve"><value>已导出 {0} 个 EPUB 分卷（{1} 章）。</value></data>
+  <data name="ExportEpubFolderToastFormat" xml:space="preserve"><value>已导出 {0} 个 EPUB 文件到所选文件夹。</value></data>
+  <data name="ExportEpubCancelled" xml:space="preserve"><value>已取消导出 EPUB。</value></data>
+  <data name="ExportEpubErrorStatusFormat" xml:space="preserve"><value>导出 EPUB 错误：{0}</value></data>
+  <data name="ExportEpubErrorToastFormat" xml:space="preserve"><value>无法导出 EPUB：{0}</value></data>
+  <data name="ExportZipPackingStatus" xml:space="preserve"><value>正在打包 ZIP (.txt)…</value></data>
+  <data name="ExportZipDoneStatusFormat" xml:space="preserve"><value>已导出 ZIP：{0}（{1} 章）。</value></data>
+  <data name="ExportZipDoneToastFormat" xml:space="preserve"><value>已导出“{0}”（{1} 章 .txt）。</value></data>
+  <data name="ExportZipCancelled" xml:space="preserve"><value>已取消导出 ZIP。</value></data>
+  <data name="ExportZipErrorStatusFormat" xml:space="preserve"><value>导出 ZIP 错误：{0}</value></data>
+  <data name="ExportZipErrorToastFormat" xml:space="preserve"><value>无法导出 ZIP：{0}</value></data>
+  <data name="UntitledBook" xml:space="preserve"><value>未命名</value></data>
+
+  <!-- File / Folder Pickers -->
+  <data name="DropInvalidEbookToast" xml:space="preserve"><value>请拖入有效的本地电子书文件（EPUB、MOBI、AZW3、AZW、PRC）。</value></data>
+  <data name="PickerEbookTitle" xml:space="preserve"><value>选择电子书文件</value></data>
+  <data name="PickerAllEbooksLabel" xml:space="preserve"><value>所有支持的电子书</value></data>
+  <data name="PickerCoverTitle" xml:space="preserve"><value>选择封面图片</value></data>
+  <data name="PickerDictTitle" xml:space="preserve"><value>选择词典文件 (.txt)</value></data>
+  <data name="PickerDictFileType" xml:space="preserve"><value>词典文件 (.txt)</value></data>
+  <data name="PickerExportEpubFolderFormat" xml:space="preserve"><value>选择用于保存 {0} 个 EPUB 文件的文件夹</value></data>
+  <data name="PickerSaveEpubTitle" xml:space="preserve"><value>保存 EPUB 3 文件</value></data>
+  <data name="PickerSaveZipTitle" xml:space="preserve"><value>保存章节压缩包 ZIP (.txt)</value></data>
 </root>

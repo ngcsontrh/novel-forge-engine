@@ -51,7 +51,7 @@ public partial class ImportLibraryView : UserControl
         if (!string.IsNullOrWhiteSpace(localPath))
             await vm.ImportEbookCommand.ExecuteAsync(localPath);
         else
-            vm.ShowToast("Vui lòng thả tệp ebook cục bộ hợp lệ (EPUB, MOBI, AZW3, AZW, PRC).");
+            vm.ShowToast(vm.Loc.DropInvalidEbookToast);
     }
 
     private async Task PickEbookFileAsync()
@@ -65,11 +65,11 @@ public partial class ImportLibraryView : UserControl
 
         var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Chọn tệp Ebook",
+            Title = vm.Loc.PickerEbookTitle,
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType("Tất cả Ebook hỗ trợ") { Patterns = AllEbookPatterns },
+                new FilePickerFileType(vm.Loc.PickerAllEbooksLabel) { Patterns = AllEbookPatterns },
                 new FilePickerFileType("EPUB") { Patterns = ["*.epub"] },
                 new FilePickerFileType("Kindle / MOBI (OxyMobi)") { Patterns = ["*.mobi", "*.azw3", "*.azw", "*.prc"] },
             ],

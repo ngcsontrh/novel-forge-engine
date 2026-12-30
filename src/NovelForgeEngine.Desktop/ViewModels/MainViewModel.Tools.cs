@@ -23,18 +23,36 @@ internal sealed partial class MainViewModel
 
     /// <summary>Gets or sets the engine badge text in the AI translation header.</summary>
     [ObservableProperty]
-    public partial string EngineStatusText { get; set; } = "Chưa kiểm tra";
+    public partial string EngineStatusText { get; set; } = string.Empty;
 
     /// <summary>Gets the bottom status bar engine text.</summary>
     public string StatusBarEngineText => IsEngineOnline ? Loc.StatusBarEngineOnline : Loc.StatusBarEngineOffline;
 
     /// <summary>Gets or sets the source language dropdown index.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OrigLangBadgeText))]
     public partial int SelectedSrcLangIndex { get; set; }
+
+    /// <summary>Gets the compact source language badge displayed on the read-only editor pane.</summary>
+    public string OrigLangBadgeText => SelectedSrcLangIndex switch
+    {
+        1 => "EN",
+        2 => "VI",
+        _ => "ZH",
+    };
 
     /// <summary>Gets or sets the target language dropdown index.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EditLangBadgeText))]
     public partial int SelectedTgtLangIndex { get; set; }
+
+    /// <summary>Gets the compact target language badge displayed on the editable editor pane.</summary>
+    public string EditLangBadgeText => SelectedTgtLangIndex switch
+    {
+        1 => "EDIT / EN",
+        2 => "EDIT / ZH",
+        _ => "EDIT / VI",
+    };
 
     /// <summary>Gets or sets the selected AI model index.</summary>
     [ObservableProperty]
@@ -105,7 +123,7 @@ internal sealed partial class MainViewModel
 
     /// <summary>Gets or sets the batch progress description label.</summary>
     [ObservableProperty]
-    public partial string BatchProgressLabel { get; set; } = "Sẵn sàng khởi chạy";
+    public partial string BatchProgressLabel { get; set; } = string.Empty;
 
     /// <summary>Gets or sets a value indicating whether batch translation is running.</summary>
     [ObservableProperty]
@@ -150,7 +168,7 @@ internal sealed partial class MainViewModel
 
     /// <summary>Gets or sets the label for the split numeric input.</summary>
     [ObservableProperty]
-    public partial string SplitValueLabel { get; set; } = "Số chương mỗi phần";
+    public partial string SplitValueLabel { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the human-readable split export preview sentence.</summary>
     [ObservableProperty]
@@ -158,19 +176,19 @@ internal sealed partial class MainViewModel
 
     /// <summary>Gets or sets the export cover summary value.</summary>
     [ObservableProperty]
-    public partial string ExportCoverSummary { get; set; } = "JPEG 600px (70%)";
+    public partial string ExportCoverSummary { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the export ZIP compression summary value.</summary>
     [ObservableProperty]
-    public partial string ExportZipSummary { get; set; } = "Mức 9";
+    public partial string ExportZipSummary { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the export chapter count summary value.</summary>
     [ObservableProperty]
-    public partial string ExportCountSummary { get; set; } = "8 chương";
+    public partial string ExportCountSummary { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the export translated ratio summary value.</summary>
     [ObservableProperty]
-    public partial string ExportTranslatedSummary { get; set; } = "5/8";
+    public partial string ExportTranslatedSummary { get; set; } = string.Empty;
 
     /// <summary>Gets or sets a value indicating whether an EPUB or ZIP export is currently running.</summary>
     [ObservableProperty]
@@ -271,8 +289,8 @@ internal sealed partial class MainViewModel
         {
             IsEngineOnline = false;
             EngineStatusText = Loc.EngineDisconnected;
-            AppendLog("Chưa kết nối Novel Forge Engine sidecar.", "warn");
-            ShowToast("Chưa kết nối Novel Forge Engine.");
+            AppendLog(Loc.EngineDisconnectedLog, "warn");
+            ShowToast(Loc.EngineDisconnectedToast);
             return;
         }
 
@@ -289,16 +307,16 @@ internal sealed partial class MainViewModel
                 IsEngineOnline = true;
                 EngineStatusText = Loc.EngineReady;
                 StatusText = $"Healthy · default={health.DefaultModel} ({health.DefaultDtype}) · loaded={health.InferenceLoadedModels.Count}";
-                AppendLog($"Kiểm tra Novel Forge Engine: OK ({health.Models.Count} model).", "ok");
-                ShowToast("Novel Forge Engine (stdin) sẵn sàng.");
+                AppendLog(Loc.FormatEngineCheckOkLog(health.Models.Count), "ok");
+                ShowToast(Loc.EngineReadyToast);
             }
             else
             {
                 IsEngineOnline = false;
                 EngineStatusText = Loc.EngineUnhealthy;
                 StatusText = "Sidecar reported unhealthy";
-                AppendLog("Novel Forge Engine phản hồi không khỏe mạnh.", "warn");
-                ShowToast("Novel Forge Engine không sẵn sàng.");
+                AppendLog(Loc.EngineUnhealthyLog, "warn");
+                ShowToast(Loc.EngineUnhealthyToast);
             }
         }
         catch (Exception ex) when (ex is SidecarException or OperationCanceledException)
@@ -309,8 +327,8 @@ internal sealed partial class MainViewModel
                 ? "Health check cancelled."
                 : $"Error: {ex.Message}";
             DetailText = _sidecarClient.ExecutablePath ?? string.Empty;
-            AppendLog($"Lỗi kết nối Novel Forge Engine: {ex.Message}", "warn");
-            ShowToast($"Không thể kết nối Engine: {ex.Message}");
+            AppendLog(Loc.FormatEngineErrorLog(ex.Message), "warn");
+            ShowToast(Loc.FormatEngineErrorToast(ex.Message));
         }
     }
 
@@ -331,13 +349,13 @@ internal sealed partial class MainViewModel
 
         if (targets.Count == 0)
         {
-            ShowToast("Không có chương nào cần dịch.");
+            ShowToast(Loc.BatchNoChaptersToast);
             return;
         }
 
         if (_sidecarClient is null)
         {
-            ShowToast("Chưa kết nối Novel Forge Engine để dịch hàng loạt.");
+            ShowToast(Loc.BatchNoEngineToast);
             return;
         }
 
@@ -348,7 +366,7 @@ internal sealed partial class MainViewModel
 
         IsBatchRunning = true;
         BatchProgressPercent = 0;
-        AppendLog($"Bắt đầu dịch hàng loạt {targets.Count} chương (batch size: {BatchSize})…", "info");
+        AppendLog(Loc.FormatBatchStartLog(targets.Count, BatchSize), "info");
         try
         {
             int done = 0;
@@ -376,21 +394,21 @@ internal sealed partial class MainViewModel
 
                 done++;
                 BatchProgressPercent = Math.Round((double)done / targets.Count * 100);
-                BatchProgressLabel = $"Đang dịch {done}/{targets.Count}: {ch.DisplayTitle}";
-                AppendLog($"Đã dịch: {ch.DisplayTitle}", "normal");
+                BatchProgressLabel = Loc.FormatBatchProgress(done, targets.Count, ch.DisplayTitle);
+                AppendLog(Loc.FormatBatchChapterDoneLog(ch.DisplayTitle), "normal");
             }
 
-            BatchProgressLabel = $"Hoàn tất {targets.Count}/{targets.Count} chương";
-            SetDirty(false, $"Đã dịch và lưu {targets.Count} chương.");
+            BatchProgressLabel = Loc.FormatBatchDoneLabel(targets.Count);
+            SetDirty(false, Loc.FormatBatchDoneStatus(targets.Count));
             RebuildChapterTree();
             UpdateStats();
-            AppendLog($"Hoàn tất batch {targets.Count} chương.", "ok");
-            ShowToast($"Đã dịch xong {targets.Count} chương.");
+            AppendLog(Loc.FormatBatchDoneLog(targets.Count), "ok");
+            ShowToast(Loc.FormatBatchDoneToast(targets.Count));
         }
         catch (Exception ex) when (ex is SidecarException or OperationCanceledException)
         {
-            AppendLog($"Lỗi dịch hàng loạt: {ex.Message}", "warn");
-            ShowToast($"Không thể dịch hàng loạt: {ex.Message}");
+            AppendLog(Loc.FormatBatchErrorLog(ex.Message), "warn");
+            ShowToast(Loc.FormatBatchErrorToast(ex.Message));
         }
         finally
         {
@@ -482,7 +500,7 @@ internal sealed partial class MainViewModel
         var chapters = BuildSelectedExportChapters(ActiveBook);
         if (chapters.Count == 0)
         {
-            ShowToast("Vui lòng chọn ít nhất 1 chương để xuất.");
+            ShowToast(Loc.ExportNoChaptersToast);
             return;
         }
 
@@ -490,7 +508,7 @@ internal sealed partial class MainViewModel
         var options = BuildCurrentEpubOptions();
 
         IsExporting = true;
-        StatusText = "Đang đóng gói EPUB 3…";
+        StatusText = Loc.ExportEpubPackingStatus;
         try
         {
             var parts = await _ebookExportService.BuildEpubPartsAsync(
@@ -502,7 +520,7 @@ internal sealed partial class MainViewModel
 
             if (parts.Count == 0)
             {
-                ShowToast("Không có dữ liệu chương để xuất EPUB.");
+                ShowToast(Loc.ExportEpubEmptyToast);
                 return;
             }
 
@@ -510,8 +528,8 @@ internal sealed partial class MainViewModel
             {
                 await File.WriteAllBytesAsync(filePath, parts[0].Data, cancellationToken);
                 string fileName = Path.GetFileName(filePath);
-                StatusText = $"Đã xuất EPUB: {fileName} ({parts[0].ChapterCount} chương).";
-                ShowToast($"Đã xuất \"{fileName}\" ({parts[0].ChapterCount} chương).");
+                StatusText = Loc.FormatExportEpubDoneStatus(fileName, parts[0].ChapterCount);
+                ShowToast(Loc.FormatExportEpubDoneToast(fileName, parts[0].ChapterCount));
             }
             else
             {
@@ -520,19 +538,19 @@ internal sealed partial class MainViewModel
                 foreach (var part in parts)
                     await File.WriteAllBytesAsync(Path.Combine(targetDir, part.Filename), part.Data, cancellationToken);
 
-                StatusText = $"Đã xuất {parts.Count} phần EPUB vào {targetDir}.";
-                ShowToast($"Đã xuất {parts.Count} tệp EPUB ({chapters.Count} chương).");
+                StatusText = Loc.FormatExportEpubMultiStatus(parts.Count, targetDir);
+                ShowToast(Loc.FormatExportEpubMultiToast(parts.Count, chapters.Count));
             }
         }
         catch (OperationCanceledException)
         {
-            StatusText = "Đã hủy xuất EPUB.";
-            ShowToast("Đã hủy xuất EPUB.");
+            StatusText = Loc.ExportEpubCancelled;
+            ShowToast(Loc.ExportEpubCancelled);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            StatusText = $"Lỗi xuất EPUB: {ex.Message}";
-            ShowToast($"Không thể xuất EPUB: {ex.Message}");
+            StatusText = Loc.FormatExportEpubErrorStatus(ex.Message);
+            ShowToast(Loc.FormatExportEpubErrorToast(ex.Message));
         }
         finally
         {
@@ -554,7 +572,7 @@ internal sealed partial class MainViewModel
         var chapters = BuildSelectedExportChapters(ActiveBook);
         if (chapters.Count == 0)
         {
-            ShowToast("Vui lòng chọn ít nhất 1 chương để xuất.");
+            ShowToast(Loc.ExportNoChaptersToast);
             return;
         }
 
@@ -562,12 +580,12 @@ internal sealed partial class MainViewModel
         var options = BuildCurrentEpubOptions();
 
         IsExporting = true;
-        StatusText = "Đang đóng gói các phần EPUB 3…";
+        StatusText = Loc.ExportEpubPartsPackingStatus;
         try
         {
             var progress = new InlineProgress<(int PartNumber, int TotalParts)>(p =>
             {
-                string msg = $"Đang tạo EPUB phần {p.PartNumber}/{p.TotalParts}…";
+                string msg = Loc.FormatExportEpubPartProgress(p.PartNumber, p.TotalParts);
                 if (Dispatcher.UIThread.CheckAccess())
                     StatusText = msg;
                 else
@@ -583,7 +601,7 @@ internal sealed partial class MainViewModel
 
             if (parts.Count == 0)
             {
-                ShowToast("Không có dữ liệu chương để xuất EPUB.");
+                ShowToast(Loc.ExportEpubEmptyToast);
                 return;
             }
 
@@ -594,18 +612,18 @@ internal sealed partial class MainViewModel
                 await File.WriteAllBytesAsync(Path.Combine(folderPath, part.Filename), part.Data, cancellationToken);
             }
 
-            StatusText = $"Đã xuất {parts.Count} phần EPUB ({chapters.Count} chương).";
-            ShowToast($"Đã xuất {parts.Count} tệp EPUB vào thư mục đã chọn.");
+            StatusText = Loc.FormatExportEpubFolderStatus(parts.Count, chapters.Count);
+            ShowToast(Loc.FormatExportEpubFolderToast(parts.Count));
         }
         catch (OperationCanceledException)
         {
-            StatusText = "Đã hủy xuất EPUB.";
-            ShowToast("Đã hủy xuất EPUB.");
+            StatusText = Loc.ExportEpubCancelled;
+            ShowToast(Loc.ExportEpubCancelled);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            StatusText = $"Lỗi xuất EPUB: {ex.Message}";
-            ShowToast($"Không thể xuất EPUB: {ex.Message}");
+            StatusText = Loc.FormatExportEpubErrorStatus(ex.Message);
+            ShowToast(Loc.FormatExportEpubErrorToast(ex.Message));
         }
         finally
         {
@@ -627,14 +645,14 @@ internal sealed partial class MainViewModel
         var chapters = BuildSelectedExportChapters(ActiveBook);
         if (chapters.Count == 0)
         {
-            ShowToast("Vui lòng chọn ít nhất 1 chương để xuất.");
+            ShowToast(Loc.ExportNoChaptersToast);
             return;
         }
 
         int compressionLevel = GetSelectedZipCompressionLevel();
 
         IsExporting = true;
-        StatusText = "Đang đóng gói ZIP (.txt)…";
+        StatusText = Loc.ExportZipPackingStatus;
         try
         {
             byte[] zipBytes = await _ebookExportService.BuildTextArchiveAsync(
@@ -644,18 +662,18 @@ internal sealed partial class MainViewModel
 
             await File.WriteAllBytesAsync(filePath, zipBytes, cancellationToken);
             string fileName = Path.GetFileName(filePath);
-            StatusText = $"Đã xuất ZIP: {fileName} ({chapters.Count} chương).";
-            ShowToast($"Đã xuất \"{fileName}\" ({chapters.Count} chương .txt).");
+            StatusText = Loc.FormatExportZipDoneStatus(fileName, chapters.Count);
+            ShowToast(Loc.FormatExportZipDoneToast(fileName, chapters.Count));
         }
         catch (OperationCanceledException)
         {
-            StatusText = "Đã hủy xuất ZIP.";
-            ShowToast("Đã hủy xuất ZIP.");
+            StatusText = Loc.ExportZipCancelled;
+            ShowToast(Loc.ExportZipCancelled);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            StatusText = $"Lỗi xuất ZIP: {ex.Message}";
-            ShowToast($"Không thể xuất ZIP: {ex.Message}");
+            StatusText = Loc.FormatExportZipErrorStatus(ex.Message);
+            ShowToast(Loc.FormatExportZipErrorToast(ex.Message));
         }
         finally
         {
@@ -670,8 +688,8 @@ internal sealed partial class MainViewModel
         _ => 9,
     };
 
-    private static ExportBookMetadata BuildExportMetadata(BookProject book) => new(
-        Title: string.IsNullOrWhiteSpace(book.Title) ? "Chưa đặt tên" : book.Title,
+    private ExportBookMetadata BuildExportMetadata(BookProject book) => new(
+        Title: string.IsNullOrWhiteSpace(book.Title) ? Loc.UntitledBook : book.Title,
         Author: book.Author,
         Tags: book.Tags,
         Description: book.Description,
@@ -972,8 +990,8 @@ internal sealed partial class MainViewModel
     {
         if (_sidecarClient is null)
         {
-            ModelDownloadStatusText = "Chưa kết nối Novel Forge Engine.";
-            ShowToast("Chưa kết nối Novel Forge Engine để tải model.");
+            ModelDownloadStatusText = Loc.DownloadNoEngineStatus;
+            ShowToast(Loc.DownloadNoEngineToast);
             return;
         }
 
@@ -987,8 +1005,8 @@ internal sealed partial class MainViewModel
 
         IsDownloadingModel = true;
         ModelDownloadPercent = 0;
-        ModelDownloadStatusText = $"Đang chuẩn bị tải {model} ({dtype})…";
-        AppendLog($"Bắt đầu tải model {model} ({dtype}) từ Hugging Face…", "info");
+        ModelDownloadStatusText = Loc.FormatDownloadPreparingStatus(model, dtype);
+        AppendLog(Loc.FormatDownloadStartLog(model, dtype), "info");
 
         var progress = new InlineProgress<DownloadProgressEventDto>(evt =>
         {
@@ -996,8 +1014,8 @@ internal sealed partial class MainViewModel
                 ? (((evt.FileIndex - 1) + (evt.Percent / 100.0)) / evt.FileCount) * 100.0
                 : evt.Percent;
             string detail = evt.Skipped
-                ? $"Bỏ qua (đã có): {evt.File} ({evt.FileIndex}/{evt.FileCount})"
-                : $"Đang tải {evt.File} ({evt.FileIndex}/{evt.FileCount}) — {evt.Percent}%";
+                ? Loc.FormatDownloadSkippedProgress(evt.File, evt.FileIndex, evt.FileCount)
+                : Loc.FormatDownloadFileProgress(evt.File, evt.FileIndex, evt.FileCount, evt.Percent);
 
             if (Dispatcher.UIThread.CheckAccess())
             {
@@ -1022,24 +1040,24 @@ internal sealed partial class MainViewModel
                 cts.Token);
 
             ModelDownloadPercent = 100;
-            ModelDownloadStatusText = $"Hoàn tất: {result.Model} ({result.Dtype}) — tải {result.DownloadedFiles}, bỏ qua {result.SkippedFiles} tệp.";
-            AppendLog($"Đã tải xong model {result.Model} ({result.Dtype}) vào {result.Directory}.", "ok");
+            ModelDownloadStatusText = Loc.FormatDownloadDoneStatus(result.Model, result.Dtype, result.DownloadedFiles, result.SkippedFiles);
+            AppendLog(Loc.FormatDownloadDoneLog(result.Model, result.Dtype, result.Directory), "ok");
 
             var modelsResult = await _sidecarClient.GetModelsAsync(CancellationToken.None);
             UpdateModelsList(modelsResult.Models);
-            ShowToast($"Đã tải xong model {result.Model} ({result.Dtype}).");
+            ShowToast(Loc.FormatDownloadDoneToast(result.Model, result.Dtype));
         }
         catch (OperationCanceledException)
         {
-            ModelDownloadStatusText = "Đã hủy tải model.";
-            AppendLog($"Đã hủy tải model {model} ({dtype}).", "warn");
-            ShowToast("Đã hủy tải model.");
+            ModelDownloadStatusText = Loc.DownloadCancelledStatus;
+            AppendLog(Loc.FormatDownloadCancelledLog(model, dtype), "warn");
+            ShowToast(Loc.DownloadCancelledStatus);
         }
         catch (SidecarException ex)
         {
-            ModelDownloadStatusText = $"Lỗi tải model: {ex.Message}";
-            AppendLog($"Lỗi tải model {model} ({dtype}): {ex.Message}", "warn");
-            ShowToast($"Không thể tải model: {ex.Message}");
+            ModelDownloadStatusText = Loc.FormatDownloadErrorStatus(ex.Message);
+            AppendLog(Loc.FormatDownloadErrorLog(model, dtype, ex.Message), "warn");
+            ShowToast(Loc.FormatDownloadErrorToast(ex.Message));
         }
         finally
         {

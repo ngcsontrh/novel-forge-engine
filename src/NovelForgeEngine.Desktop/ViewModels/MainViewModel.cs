@@ -149,7 +149,7 @@ internal sealed partial class MainViewModel : ViewModelBase
 
     /// <summary>Gets or sets the current status bar message or sidecar health summary.</summary>
     [ObservableProperty]
-    public partial string StatusText { get; set; } = "Sẵn sàng";
+    public partial string StatusText { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the resolved sidecar executable path or error details.</summary>
     [ObservableProperty]
@@ -237,7 +237,7 @@ internal sealed partial class MainViewModel : ViewModelBase
 
     /// <summary>Gets or sets the confirmation dialog heading.</summary>
     [ObservableProperty]
-    public partial string ConfirmDialogTitle { get; set; } = "Xác nhận";
+    public partial string ConfirmDialogTitle { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the confirmation dialog body text.</summary>
     [ObservableProperty]
@@ -245,7 +245,7 @@ internal sealed partial class MainViewModel : ViewModelBase
 
     /// <summary>Gets or sets the confirmation dialog primary button text.</summary>
     [ObservableProperty]
-    public partial string ConfirmDialogOkLabel { get; set; } = "Đồng ý";
+    public partial string ConfirmDialogOkLabel { get; set; } = string.Empty;
 
     /// <summary>Gets or sets a value indicating whether the confirmation action is destructive (red button).</summary>
     [ObservableProperty]
@@ -418,8 +418,8 @@ internal sealed partial class MainViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException)
         {
-            StatusText = $"Lỗi lưu SQLite: {ex.Message}";
-            ShowToast($"Không thể lưu: {ex.Message}");
+            StatusText = Loc.FormatSaveSqliteErrorStatus(ex.Message);
+            ShowToast(Loc.FormatSaveErrorToast(ex.Message));
         }
     }
 
@@ -517,15 +517,19 @@ internal sealed partial class MainViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            StatusText = $"Lỗi đọc SQLite: {ex.Message}";
-            ShowToast($"Không thể tải thư viện SQLite: {ex.Message}");
+            StatusText = Loc.FormatLoadSqliteErrorStatus(ex.Message);
+            ShowToast(Loc.FormatLoadSqliteErrorToast(ex.Message));
         }
     }
 
     private void InitializeEmptyWorkspace()
     {
         SelectedPage = NavPage.Import;
+        ConfirmDialogTitle = Loc.ConfirmTitle;
+        ConfirmDialogOkLabel = Loc.Ok;
+        EditorDirtyText = Loc.EditorSynced;
         ClearActiveBook();
+        RefreshLocalizedDynamicStrings();
         RebuildLibraryFilter();
     }
 

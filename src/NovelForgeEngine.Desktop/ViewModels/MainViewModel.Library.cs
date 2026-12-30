@@ -137,15 +137,15 @@ internal sealed partial class MainViewModel
 
     /// <summary>Gets or sets the volume count subtitle under the loaded chapters stat tile.</summary>
     [ObservableProperty]
-    public partial string VolumesCountText { get; set; } = "Chia thành 2 tập (quyển)";
+    public partial string VolumesCountText { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the selected hint under the edition state tile.</summary>
     [ObservableProperty]
-    public partial string SelectedHintText { get; set; } = "8/8 chương đã chọn để xuất";
+    public partial string SelectedHintText { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the TOC footer summary text.</summary>
     [ObservableProperty]
-    public partial string ChaptersSummaryText { get; set; } = "Đã chọn 8/8 chương";
+    public partial string ChaptersSummaryText { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the workspace book strip metadata line.</summary>
     [ObservableProperty]
@@ -153,7 +153,7 @@ internal sealed partial class MainViewModel
 
     /// <summary>Gets or sets the bottom status bar chapters summary.</summary>
     [ObservableProperty]
-    public partial string StatusBarChaptersText { get; set; } = "8/8 chương";
+    public partial string StatusBarChaptersText { get; set; } = string.Empty;
 
     // ===== HOOKS =====
 
@@ -195,18 +195,18 @@ internal sealed partial class MainViewModel
 
         if (string.IsNullOrWhiteSpace(filePath))
         {
-            ShowToast("Không thể đọc đường dẫn tệp ebook.");
+            ShowToast(Loc.ImportInvalidPathToast);
             return;
         }
 
         IsBusy = true;
-        StatusText = "Đang trích xuất văn bản ebook...";
+        StatusText = Loc.ImportExtractingStatus;
         try
         {
             var book = await _ebookImportService.ImportBookAsync(filePath, cancellationToken);
             if (_bookRepository is not null)
             {
-                StatusText = $"Đang lưu {book.Chapters.Count} chương vào SQLite...";
+                StatusText = Loc.FormatImportSavingStatus(book.Chapters.Count);
                 await _bookRepository.SaveAsync(book, cancellationToken);
             }
 
@@ -214,17 +214,17 @@ internal sealed partial class MainViewModel
             SwitchToBook(book, notifyToast: false);
             RebuildLibraryFilter();
             SelectedPage = NavPage.Workspace;
-            SetDirty(false, $"Đã nhập và lưu {book.Chapters.Count} chương từ {book.SourceFile}.");
-            ShowToast($"Đã nhập thành công: {book.Title} ({book.Chapters.Count} chương)");
+            SetDirty(false, Loc.FormatImportSuccessStatus(book.Chapters.Count, book.SourceFile));
+            ShowToast(Loc.FormatImportSuccessToast(book.Title, book.Chapters.Count));
         }
         catch (OperationCanceledException)
         {
-            StatusText = "Đã hủy nhập ebook.";
+            StatusText = Loc.ImportCancelledStatus;
         }
         catch (Exception ex) when (ex is EbookImportException or IOException or UnauthorizedAccessException)
         {
-            StatusText = $"Lỗi nhập ebook: {ex.Message}";
-            ShowToast($"Không thể nhập ebook: {ex.Message}");
+            StatusText = Loc.FormatImportErrorStatus(ex.Message);
+            ShowToast(Loc.FormatImportErrorToast(ex.Message));
         }
         finally
         {
@@ -239,9 +239,9 @@ internal sealed partial class MainViewModel
             return;
 
         OpenConfirmDialog(
-            "Xóa sách",
-            $"Xóa \"{book.Title}\" và toàn bộ chương khỏi cơ sở dữ liệu SQLite?",
-            "Xóa",
+            Loc.DialogDeleteBookTitle,
+            Loc.FormatDialogDeleteBookMessage(book.Title),
+            Loc.Delete,
             () => _ = DeleteBookAsync(book),
             isDanger: true);
     }
@@ -275,13 +275,13 @@ internal sealed partial class MainViewModel
             }
 
             RebuildLibraryFilter();
-            StatusText = $"Đã xóa sách \"{book.Title}\".";
-            ShowToast($"Đã xóa sách: {book.Title}");
+            StatusText = Loc.FormatBookDeletedStatus(book.Title);
+            ShowToast(Loc.FormatBookDeletedToast(book.Title));
         }
         catch (Exception ex)
         {
-            StatusText = $"Lỗi xóa sách: {ex.Message}";
-            ShowToast($"Không thể xóa sách: {ex.Message}");
+            StatusText = Loc.FormatBookDeleteErrorStatus(ex.Message);
+            ShowToast(Loc.FormatBookDeleteErrorToast(ex.Message));
         }
     }
 
@@ -323,7 +323,7 @@ internal sealed partial class MainViewModel
         }
 
         if (notifyToast)
-            ShowToast($"Đã chuyển sang truyện: {book.Title}");
+            ShowToast(Loc.FormatBookSwitchedToast(book.Title));
 
         ScheduleSettingsAutoSave();
     }
