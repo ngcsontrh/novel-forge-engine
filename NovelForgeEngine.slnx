@@ -8,5 +8,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj" />
     <Project Path="tests/NovelForgeEngine.Cli.Tests/NovelForgeEngine.Cli.Tests.csproj" />
+    <Project Path="tests/NovelForgeEngine.Desktop.Tests/NovelForgeEngine.Desktop.Tests.csproj" />
   </Folder>
 </Solution>

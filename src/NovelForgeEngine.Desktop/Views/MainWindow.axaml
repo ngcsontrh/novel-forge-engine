@@ -7,16 +7,52 @@
         x:Class="NovelForgeEngine.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="NovelForgeEngine.Desktop">
+        Title="NovelForgeEngine.Desktop"
+        Width="760"
+        Height="440">
 
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+    <Grid RowDefinitions="Auto,Auto,*" Margin="20" RowSpacing="12">
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Text="NovelForge Engine Desktop"
+                       FontSize="20"
+                       FontWeight="SemiBold" />
+            <TextBlock Name="StatusTextBlock"
+                       Text="{Binding StatusText}"
+                       TextWrapping="Wrap" />
+            <TextBlock Name="DetailTextBlock"
+                       Text="{Binding DetailText}"
+                       FontSize="12"
+                       Opacity="0.7"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="10">
+            <Button Name="CheckHealthButton"
+                    Content="Check Health"
+                    Command="{Binding CheckHealthCommand}" />
+            <Button Name="LoadModelsButton"
+                    Content="Load Models"
+                    Command="{Binding LoadModelsCommand}" />
+        </StackPanel>
+
+        <Border Grid.Row="2"
+                BorderThickness="1"
+                BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+                CornerRadius="6"
+                Padding="12">
+            <DockPanel LastChildFill="True">
+                <TextBlock DockPanel.Dock="Top"
+                           Text="Models"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,8" />
+                <ListBox Name="ModelsListBox"
+                         ItemsSource="{Binding Models}" />
+            </DockPanel>
+        </Border>
+    </Grid>
 
 </Window>
