@@ -146,4 +146,52 @@ public sealed class OnnxTranslationIntegrationTests(OnnxModelFixture fixture) : 
         Assert.Equal(2, batch.TotalChunks);
         Assert.True(batch.TotalOutputTokens > 0);
     }
+
+    [Fact]
+    public void OnnxMarianTranslator_Translate_PreservesSentenceContextWithGlossaryPlaceholders()
+    {
+        RequireModel();
+        var translator = fixture.Translator!;
+
+        GlossaryEntry[] glossary = [new("萧炎", "Tiêu Viêm", Enabled: true)];
+        var result = translator.Translate("大长老看着萧炎的背影，眼中闪过一丝忌惮。", glossary);
+
+        Assert.Contains("Tiêu Viêm", result.Text);
+        Assert.Contains("bóng lưng", result.Text);
+        Assert.DoesNotMatch(@"P\d+X", result.Text);
+        // With full-sentence context, "bóng lưng" appears before "Tiêu Viêm" (unlike SplitByGlossary).
+        Assert.True(
+            result.Text.IndexOf("bóng lưng", StringComparison.OrdinalIgnoreCase) <
+            result.Text.IndexOf("Tiêu Viêm", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void OnnxMarianTranslator_Translate_FallsBackCleanlyWhenChunkExceedsPlaceholderLimit()
+    {
+        RequireModel();
+        var translator = fixture.Translator!;
+
+        GlossaryEntry[] glossary =
+        [
+            new("林尘", "Lâm Trần"),
+            new("苏牧", "Tô Mục"),
+            new("楚风", "Sở Phong"),
+            new("萧炎", "Tiêu Viêm"),
+            new("方源", "Phương Nguyên"),
+            new("叶倾城", "Diệp Khuynh Thành"),
+            new("北冥雪", "Bắc Minh Tuyết"),
+            new("沈清秋", "Thẩm Thanh Thu"),
+            new("顾长歌", "Cố Trường Ca"),
+            new("厉无涯", "Lệ Vô Nhai"),
+            new("青云宗", "Thanh Vân Tông"),
+        ];
+
+        var result = translator.Translate(
+            "林尘、苏牧、楚风、萧炎、方源、叶倾城、北冥雪、沈清秋、顾长歌、厉无涯齐聚青云宗。",
+            glossary);
+
+        Assert.DoesNotMatch(@"P\d+X", result.Text);
+        foreach (var entry in glossary)
+            Assert.Contains(entry.Target, result.Text);
+    }
 }

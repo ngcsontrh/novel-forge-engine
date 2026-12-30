@@ -321,35 +321,150 @@ internal sealed class OnnxMarianTranslator : IDisposable
         TranslationRequestOptions? requestOptions)
     {
         var compiledGlossary = TextChunker.PrepareGlossary(NormalizeGlossary(glossary));
-        var chunkPieces = new List<(string? Text, bool IsGlossary)>[chunks.Count];
-        var requests = new List<(int ChunkIndex, int PieceIndex, int UniqueId)>(chunks.Count);
-        var uniqueMap = new Dictionary<string, int>(chunks.Count, StringComparer.Ordinal);
-        var uniqueTexts = new List<string>(chunks.Count);
+        var results = new string[chunks.Count];
         var perChunkTokens = new int[chunks.Count];
+        int totalOutputTokens = 0;
 
-        int RegisterRequest(string text)
+        if (compiledGlossary is null)
         {
-            if (!uniqueMap.TryGetValue(text, out int uniqueId))
+            var uniqueMap = new Dictionary<string, int>(chunks.Count, StringComparer.Ordinal);
+            var uniqueTexts = new List<string>(chunks.Count);
+            var chunkUniqueIds = new int[chunks.Count];
+
+            for (int i = 0; i < chunks.Count; i++)
+                chunkUniqueIds[i] = RegisterUniqueText(chunks[i].Text, uniqueMap, uniqueTexts);
+
+            var (uniqueOutputs, uniqueTokenCounts) = RunUniqueBatches(uniqueTexts, requestOptions);
+            for (int i = 0; i < chunks.Count; i++)
             {
-                uniqueId = uniqueTexts.Count;
-                uniqueMap[text] = uniqueId;
-                uniqueTexts.Add(text);
+                int uniqueId = chunkUniqueIds[i];
+                results[i] = uniqueOutputs[uniqueId];
+                perChunkTokens[i] = uniqueTokenCounts[uniqueId];
+                totalOutputTokens += uniqueTokenCounts[uniqueId];
             }
-            return uniqueId;
+
+            return ([.. results], perChunkTokens, totalOutputTokens);
         }
 
-        for (int chunkIndex = 0; chunkIndex < chunks.Count; chunkIndex++)
+        // First pass: split dense chunks at sentence/clause punctuation so each sub-chunk fits within P0X–P8X.
+        var expandedChunks = new List<SourceChunk>(chunks.Count);
+        var parentChunkIndices = new List<int>(chunks.Count);
+        bool anyExpanded = false;
+
+        for (int i = 0; i < chunks.Count; i++)
         {
-            if (compiledGlossary is null)
+            var srcChunk = chunks[i];
+            var pieces = GlossaryPlaceholders.SplitToTermBudget(srcChunk.Text, compiledGlossary);
+            if (pieces.Count > 1)
+                anyExpanded = true;
+
+            foreach (string piece in pieces)
             {
-                var pieces = new List<(string? Text, bool IsGlossary)>(1) { (null, false) };
-                chunkPieces[chunkIndex] = pieces;
-                requests.Add((chunkIndex, 0, RegisterRequest(chunks[chunkIndex].Text)));
+                expandedChunks.Add(new SourceChunk(piece, srcChunk.LineIndex));
+                parentChunkIndices.Add(i);
+            }
+        }
+
+        var expandedResults = anyExpanded ? new string[expandedChunks.Count] : results;
+        var expandedTokens = anyExpanded ? new int[expandedChunks.Count] : perChunkTokens;
+
+        // Second pass: rewrite eligible chunks with compact P0X–P8X placeholders to keep full sentence context.
+        var placeholderPlans = new PlaceholderPlan?[expandedChunks.Count];
+        var primaryMap = new Dictionary<string, int>(expandedChunks.Count, StringComparer.Ordinal);
+        var primaryTexts = new List<string>(expandedChunks.Count);
+        var primaryRequests = new List<(int SubIndex, int UniqueId)>(expandedChunks.Count);
+        var fallbackSubIndices = new List<int>();
+
+        for (int i = 0; i < expandedChunks.Count; i++)
+        {
+            string sourceText = expandedChunks[i].Text;
+            if (!GlossaryPlaceholders.TryPrepare(sourceText, compiledGlossary, out var plan))
+            {
+                fallbackSubIndices.Add(i);
                 continue;
             }
 
+            placeholderPlans[i] = plan;
+            string modelInput = plan is null ? sourceText : plan.Text;
+            primaryRequests.Add((i, RegisterUniqueText(modelInput, primaryMap, primaryTexts)));
+        }
+
+        if (primaryRequests.Count > 0)
+        {
+            var (uniqueOutputs, uniqueTokenCounts) = RunUniqueBatches(primaryTexts, requestOptions);
+            foreach (var (subIndex, uniqueId) in primaryRequests)
+            {
+                int tokCount = uniqueTokenCounts[uniqueId];
+                expandedTokens[subIndex] += tokCount;
+                totalOutputTokens += tokCount;
+
+                string output = uniqueOutputs[uniqueId];
+                var plan = placeholderPlans[subIndex];
+                if (plan is null)
+                {
+                    expandedResults[subIndex] = output;
+                }
+                else if (GlossaryPlaceholders.TryRestore(output, plan, out string restored))
+                {
+                    expandedResults[subIndex] = restored;
+                }
+                else
+                {
+                    // Strict verification failed for this sub-chunk; fall back to SplitByGlossary below.
+                    fallbackSubIndices.Add(subIndex);
+                }
+            }
+        }
+
+        // Third pass (fallback): only indivisible clauses > 9 distinct terms, P\d+X collisions, or failed verifications.
+        if (fallbackSubIndices.Count > 0)
+        {
+            totalOutputTokens += TranslateSplitChunks(
+                expandedChunks,
+                fallbackSubIndices,
+                compiledGlossary,
+                requestOptions,
+                expandedResults,
+                expandedTokens);
+        }
+
+        if (!anyExpanded)
+            return ([.. results], perChunkTokens, totalOutputTokens);
+
+        var grouped = new List<string>[chunks.Count];
+        for (int i = 0; i < expandedChunks.Count; i++)
+        {
+            int parent = parentChunkIndices[i];
+            grouped[parent] ??= [];
+            grouped[parent].Add(expandedResults[i].Trim());
+            perChunkTokens[parent] += expandedTokens[i];
+        }
+
+        for (int i = 0; i < chunks.Count; i++)
+            results[i] = grouped[i] is { Count: > 0 } parts ? string.Join(" ", parts) : string.Empty;
+
+        return ([.. results], perChunkTokens, totalOutputTokens);
+    }
+
+    private int TranslateSplitChunks(
+        List<SourceChunk> chunks,
+        List<int> chunkIndices,
+        CompiledGlossary compiledGlossary,
+        TranslationRequestOptions? requestOptions,
+        string[] results,
+        int[] perChunkTokens)
+    {
+        var chunkPieces = new List<(string? Text, bool IsGlossary)>[chunkIndices.Count];
+        var requests = new List<(int LocalIndex, int PieceIndex, int UniqueId)>(chunkIndices.Count);
+        var uniqueMap = new Dictionary<string, int>(chunkIndices.Count, StringComparer.Ordinal);
+        var uniqueTexts = new List<string>(chunkIndices.Count);
+
+        for (int localIndex = 0; localIndex < chunkIndices.Count; localIndex++)
+        {
+            int chunkIndex = chunkIndices[localIndex];
             var split = TextChunker.SplitByGlossary(chunks[chunkIndex].Text, compiledGlossary);
             var pieceList = new List<(string? Text, bool IsGlossary)>(split.Count);
+
             foreach (var (part, replacement) in split)
             {
                 if (replacement is not null)
@@ -363,60 +478,33 @@ internal sealed class OnnxMarianTranslator : IDisposable
                 else
                 {
                     pieceList.Add((null, false));
-                    requests.Add((chunkIndex, pieceList.Count - 1, RegisterRequest(part)));
+                    requests.Add((localIndex, pieceList.Count - 1, RegisterUniqueText(part, uniqueMap, uniqueTexts)));
                 }
             }
-            chunkPieces[chunkIndex] = pieceList;
+
+            chunkPieces[localIndex] = pieceList;
         }
 
-        var uniqueOutputs = new string[uniqueTexts.Count];
-        var uniqueTokenCounts = new int[uniqueTexts.Count];
-
+        int fallbackTokens = 0;
         if (uniqueTexts.Count > 0)
         {
-            var encodedUnique = new int[uniqueTexts.Count][];
-            for (int i = 0; i < uniqueTexts.Count; i++)
-                encodedUnique[i] = _tokenizer.Encode(uniqueTexts[i], addSpecialTokens: true);
-
-            var sortedOrder = OrderByLengthDescending(encodedUnique);
-
-            int batchSize = Math.Max(1, requestOptions?.BatchSize ?? _options.BatchSize);
-            int maxNewTokens = Math.Clamp(requestOptions?.MaxNewTokens ?? _options.MaxNewTokens, 1, 1024);
-            int numBeams = Math.Clamp(requestOptions?.NumBeams ?? _options.NumBeams, 1, 16);
-
-            for (int start = 0; start < sortedOrder.Length; start += batchSize)
+            var (uniqueOutputs, uniqueTokenCounts) = RunUniqueBatches(uniqueTexts, requestOptions);
+            foreach (var (localIndex, pieceIndex, uniqueId) in requests)
             {
-                int count = Math.Min(batchSize, sortedOrder.Length - start);
-                var batchEncoded = new int[count][];
-                for (int i = 0; i < count; i++)
-                    batchEncoded[i] = encodedUnique[sortedOrder[start + i]];
-
-                var (batchOutputs, batchTokenCounts) = GenerateBatchFromEncoded(batchEncoded, maxNewTokens, numBeams);
-
-                for (int i = 0; i < count; i++)
-                {
-                    int uniqueId = sortedOrder[start + i];
-                    uniqueOutputs[uniqueId] = batchOutputs[i];
-                    uniqueTokenCounts[uniqueId] = batchTokenCounts[i];
-                }
+                chunkPieces[localIndex][pieceIndex] = (uniqueOutputs[uniqueId], false);
+                int tokCount = uniqueTokenCounts[uniqueId];
+                perChunkTokens[chunkIndices[localIndex]] += tokCount;
+                fallbackTokens += tokCount;
             }
         }
 
-        int totalOutputTokens = 0;
-        foreach (var (chunkIndex, pieceIndex, uniqueId) in requests)
+        for (int localIndex = 0; localIndex < chunkIndices.Count; localIndex++)
         {
-            chunkPieces[chunkIndex][pieceIndex] = (uniqueOutputs[uniqueId], false);
-            int tokCount = uniqueTokenCounts[uniqueId];
-            perChunkTokens[chunkIndex] += tokCount;
-            totalOutputTokens += tokCount;
-        }
-
-        var results = new List<string>(chunks.Count);
-        foreach (var pieces in chunkPieces)
-        {
+            int chunkIndex = chunkIndices[localIndex];
+            var pieces = chunkPieces[localIndex];
             if (pieces.Count == 1)
             {
-                results.Add(pieces[0].Text ?? string.Empty);
+                results[chunkIndex] = pieces[0].Text ?? string.Empty;
                 continue;
             }
 
@@ -424,10 +512,63 @@ internal sealed class OnnxMarianTranslator : IDisposable
             foreach (var (text, isGlossary) in pieces)
                 normalized.Add((text ?? string.Empty, isGlossary));
 
-            results.Add(TextChunker.JoinTranslatedParts(normalized));
+            results[chunkIndex] = TextChunker.JoinTranslatedParts(normalized);
         }
 
-        return (results, perChunkTokens, totalOutputTokens);
+        return fallbackTokens;
+    }
+
+    private static int RegisterUniqueText(
+        string text,
+        Dictionary<string, int> uniqueMap,
+        List<string> uniqueTexts)
+    {
+        if (!uniqueMap.TryGetValue(text, out int uniqueId))
+        {
+            uniqueId = uniqueTexts.Count;
+            uniqueMap[text] = uniqueId;
+            uniqueTexts.Add(text);
+        }
+        return uniqueId;
+    }
+
+    private (string[] Outputs, int[] TokenCounts) RunUniqueBatches(
+        List<string> uniqueTexts,
+        TranslationRequestOptions? requestOptions)
+    {
+        var uniqueOutputs = new string[uniqueTexts.Count];
+        var uniqueTokenCounts = new int[uniqueTexts.Count];
+        if (uniqueTexts.Count == 0)
+            return (uniqueOutputs, uniqueTokenCounts);
+
+        var encodedUnique = new int[uniqueTexts.Count][];
+        for (int i = 0; i < uniqueTexts.Count; i++)
+            encodedUnique[i] = _tokenizer.Encode(uniqueTexts[i], addSpecialTokens: true);
+
+        var sortedOrder = OrderByLengthDescending(encodedUnique);
+
+        int batchSize = Math.Max(1, requestOptions?.BatchSize ?? _options.BatchSize);
+        int maxNewTokens = Math.Clamp(requestOptions?.MaxNewTokens ?? _options.MaxNewTokens, 1, 1024);
+        int numBeams = Math.Clamp(requestOptions?.NumBeams ?? _options.NumBeams, 1, 16);
+
+        for (int start = 0; start < sortedOrder.Length; start += batchSize)
+        {
+            int count = Math.Min(batchSize, sortedOrder.Length - start);
+            var batchEncoded = new int[count][];
+            for (int i = 0; i < count; i++)
+                batchEncoded[i] = encodedUnique[sortedOrder[start + i]];
+
+            var (batchOutputs, batchTokenCounts) = GenerateBatchFromEncoded(batchEncoded, maxNewTokens, numBeams);
+
+            for (int i = 0; i < count; i++)
+            {
+                int uniqueId = sortedOrder[start + i];
+                uniqueOutputs[uniqueId] = batchOutputs[i];
+                uniqueTokenCounts[uniqueId] = batchTokenCounts[i];
+            }
+        }
+
+        return (uniqueOutputs, uniqueTokenCounts);
     }
 
     private (string[] Outputs, int[] TokenCounts) GenerateBatchFromEncoded(
