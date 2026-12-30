@@ -131,7 +131,7 @@
   <data name="LocalProtocolLabel" xml:space="preserve"><value>本地通信协议</value></data>
   <data name="SourceLanguage" xml:space="preserve"><value>源语言</value></data>
   <data name="TargetLanguage" xml:space="preserve"><value>目标语言</value></data>
-  <data name="AvailableAiModelLabel" xml:space="preserve"><value>可用 AI 模型</value></data>
+  <data name="AvailableAiModelLabel" xml:space="preserve"><value>当前使用的模型</value></data>
   <data name="ModelAndBatchTitle" xml:space="preserve"><value>模型管理与批处理</value></data>
   <data name="BatchSizeLabel" xml:space="preserve"><value>每批章节数</value></data>
   <data name="BatchSizeHint" xml:space="preserve"><value>每次批量翻译处理的章节数。CPU 较弱时可适当调小。</value></data>
@@ -204,8 +204,8 @@
   <data name="SettingsPageSubtitle" xml:space="preserve"><value>自定义 Fluent UI 2 外观、语言和编辑器偏好。</value></data>
   <data name="SettingThemeTitle" xml:space="preserve"><value>主题模式</value></data>
   <data name="SettingThemeDesc" xml:space="preserve"><value>即时应用于云母背景及所有控件</value></data>
-  <data name="ThemeLightOption" xml:space="preserve"><value>浅色 (Light)</value></data>
-  <data name="ThemeDarkOption" xml:space="preserve"><value>深色 (Dark)</value></data>
+  <data name="ThemeLightOption" xml:space="preserve"><value>浅色</value></data>
+  <data name="ThemeDarkOption" xml:space="preserve"><value>深色</value></data>
   <data name="SettingFontSizeTitle" xml:space="preserve"><value>编辑器字号</value></data>
   <data name="SettingFontSizeDesc" xml:space="preserve"><value>调整原文与译文双栏编辑框的显示字号</value></data>
   <data name="SettingLineHeightTitle" xml:space="preserve"><value>编辑器行高</value></data>

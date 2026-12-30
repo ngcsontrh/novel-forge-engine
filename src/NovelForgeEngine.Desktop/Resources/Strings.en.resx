@@ -131,7 +131,7 @@ cover</value></data>
   <data name="LocalProtocolLabel" xml:space="preserve"><value>Local IPC protocol</value></data>
   <data name="SourceLanguage" xml:space="preserve"><value>Source language</value></data>
   <data name="TargetLanguage" xml:space="preserve"><value>Target language</value></data>
-  <data name="AvailableAiModelLabel" xml:space="preserve"><value>Available AI model</value></data>
+  <data name="AvailableAiModelLabel" xml:space="preserve"><value>Active AI model</value></data>
   <data name="ModelAndBatchTitle" xml:space="preserve"><value>Models &amp; Batch</value></data>
   <data name="BatchSizeLabel" xml:space="preserve"><value>Chapters per batch</value></data>
   <data name="BatchSizeHint" xml:space="preserve"><value>Number of chapters processed per batch run. Lower this on weaker CPUs.</value></data>

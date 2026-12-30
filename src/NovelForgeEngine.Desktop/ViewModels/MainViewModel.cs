@@ -44,6 +44,7 @@ internal sealed partial class MainViewModel : ViewModelBase
     private Action? _pendingConfirmAction;
     private CancellationTokenSource? _toastCts;
     private CancellationTokenSource? _settingsAutoSaveCts;
+    private string? _preferredModelKey;
 
     /// <summary>
     /// Initializes a new design-time instance of <see cref="MainViewModel"/>.
@@ -593,18 +594,21 @@ internal sealed partial class MainViewModel : ViewModelBase
         try
         {
             ApplyTheme(settings.IsDarkTheme);
-            SelectedLanguageIndex = Math.Clamp(settings.LanguageIndex, 0, 2);
+            SelectedLanguageIndex = UiLanguageToIndex(settings.UiLanguage);
             Loc.SetLanguage(SelectedLanguageIndex);
             IsNavCollapsed = settings.IsNavCollapsed;
             EditorFontSize = Math.Clamp(settings.EditorFontSize, 12, 20);
             EditorLineHeightSlider = Math.Clamp(settings.EditorLineHeightSlider, 14, 22);
             BatchSize = Math.Clamp(settings.BatchSize, 1, 10);
+            _preferredModelKey = string.IsNullOrWhiteSpace(settings.SelectedModelKey) ? null : settings.SelectedModelKey;
+            SelectedSrcLangIndex = SrcLanguageToIndex(settings.SourceLanguage);
+            SelectedTgtLangIndex = TgtLanguageToIndex(settings.TargetLanguage);
             ExportIncludeCover = settings.ExportIncludeCover;
             ExportCompressCover = settings.ExportCompressCover;
-            SelectedMaxWidthIndex = Math.Clamp(settings.SelectedMaxWidthIndex, 0, 3);
-            SelectedJpegQualityIndex = Math.Clamp(settings.SelectedJpegQualityIndex, 0, 2);
-            SelectedZipCompressionIndex = Math.Clamp(settings.SelectedZipCompressionIndex, 0, 2);
-            SelectedSplitModeIndex = Math.Clamp(settings.SelectedSplitModeIndex, 0, 2);
+            SelectedMaxWidthIndex = MaxWidthToIndex(settings.ExportMaxWidth);
+            SelectedJpegQualityIndex = JpegQualityToIndex(settings.ExportJpegQuality);
+            SelectedZipCompressionIndex = ZipCompressionToIndex(settings.ExportZipCompressionLevel);
+            SelectedSplitModeIndex = SplitModeToIndex(settings.ExportSplitMode);
             ExportSplitValue = Math.Max(1, settings.ExportSplitValue);
             RefreshLocalizedDynamicStrings();
         }
@@ -646,19 +650,122 @@ internal sealed partial class MainViewModel : ViewModelBase
 
     private AppSettings BuildCurrentSettings() => new(
         IsDarkTheme: IsDarkTheme,
-        LanguageIndex: SelectedLanguageIndex,
+        UiLanguage: IndexToUiLanguage(SelectedLanguageIndex),
         EditorFontSize: EditorFontSize,
         EditorLineHeightSlider: EditorLineHeightSlider,
         IsNavCollapsed: IsNavCollapsed,
         BatchSize: BatchSize,
         ExportIncludeCover: ExportIncludeCover,
         ExportCompressCover: ExportCompressCover,
-        SelectedMaxWidthIndex: SelectedMaxWidthIndex,
-        SelectedJpegQualityIndex: SelectedJpegQualityIndex,
-        SelectedZipCompressionIndex: SelectedZipCompressionIndex,
-        SelectedSplitModeIndex: SelectedSplitModeIndex,
+        ExportMaxWidth: IndexToMaxWidth(SelectedMaxWidthIndex),
+        ExportJpegQuality: IndexToJpegQuality(SelectedJpegQualityIndex),
+        ExportZipCompressionLevel: IndexToZipCompression(SelectedZipCompressionIndex),
+        ExportSplitMode: IndexToSplitMode(SelectedSplitModeIndex),
         ExportSplitValue: ExportSplitValue,
-        LastActiveBookId: ActiveBook?.Id);
+        LastActiveBookId: ActiveBook?.Id,
+        SelectedModelKey: _preferredModelKey,
+        SourceLanguage: IndexToSrcLanguage(SelectedSrcLangIndex),
+        TargetLanguage: IndexToTgtLanguage(SelectedTgtLangIndex));
+
+    private static string IndexToUiLanguage(int index) => index switch
+    {
+        1 => "en",
+        2 => "zh",
+        _ => "vi",
+    };
+
+    private static int UiLanguageToIndex(string code) => code switch
+    {
+        "en" => 1,
+        "zh" => 2,
+        _ => 0,
+    };
+
+    private static string IndexToSrcLanguage(int index) => index switch
+    {
+        1 => "en",
+        2 => "vi",
+        _ => "zh",
+    };
+
+    private static int SrcLanguageToIndex(string code) => code switch
+    {
+        "en" => 1,
+        "vi" => 2,
+        _ => 0,
+    };
+
+    private static string IndexToTgtLanguage(int index) => index switch
+    {
+        1 => "en",
+        2 => "zh",
+        _ => "vi",
+    };
+
+    private static int TgtLanguageToIndex(string code) => code switch
+    {
+        "en" => 1,
+        "zh" => 2,
+        _ => 0,
+    };
+
+    private static int IndexToMaxWidth(int index) => index switch
+    {
+        0 => 400,
+        2 => 800,
+        3 => 1000,
+        _ => 600,
+    };
+
+    private static int MaxWidthToIndex(int width) => width switch
+    {
+        <= 400 => 0,
+        <= 600 => 1,
+        <= 800 => 2,
+        _ => 3,
+    };
+
+    private static int IndexToJpegQuality(int index) => index switch
+    {
+        0 => 55,
+        2 => 85,
+        _ => 70,
+    };
+
+    private static int JpegQualityToIndex(int quality) => quality switch
+    {
+        <= 55 => 0,
+        <= 70 => 1,
+        _ => 2,
+    };
+
+    private static int IndexToZipCompression(int index) => index switch
+    {
+        1 => 6,
+        2 => 1,
+        _ => 9,
+    };
+
+    private static int ZipCompressionToIndex(int level) => level switch
+    {
+        <= 3 => 2,
+        <= 7 => 1,
+        _ => 0,
+    };
+
+    private static string IndexToSplitMode(int index) => index switch
+    {
+        1 => "chapters",
+        2 => "parts",
+        _ => "none",
+    };
+
+    private static int SplitModeToIndex(string mode) => mode switch
+    {
+        "chapters" => 1,
+        "parts" => 2,
+        _ => 0,
+    };
 
     private void ScheduleSettingsAutoSave()
     {
@@ -713,18 +820,28 @@ internal sealed partial class MainViewModel : ViewModelBase
         }
     }
 
+    private static string BuildModelKey(string id, string? dtype) =>
+        string.IsNullOrWhiteSpace(dtype) ? id : $"{id}:{dtype}";
+
     private void UpdateModelsList(IReadOnlyList<ModelInfoDto> models)
     {
         _discoveredModels.Clear();
         Models.Clear();
         AvailableAiModels.Clear();
         int firstAvailableIndex = -1;
+        int preferredIndex = -1;
         for (int i = 0; i < models.Count; i++)
         {
             var model = models[i];
             _discoveredModels.Add(model);
             if (firstAvailableIndex < 0 && model.Available)
                 firstAvailableIndex = i;
+            if (preferredIndex < 0
+                && !string.IsNullOrWhiteSpace(_preferredModelKey)
+                && string.Equals(BuildModelKey(model.Id, model.Dtype), _preferredModelKey, StringComparison.OrdinalIgnoreCase))
+            {
+                preferredIndex = i;
+            }
 
             string availability = model.Available ? "available" : "missing";
             string loaded = model.Loaded ? ", loaded" : string.Empty;
@@ -735,8 +852,28 @@ internal sealed partial class MainViewModel : ViewModelBase
             AvailableAiModels.Add(label);
         }
 
-        if (models.Count > 0 && (SelectedAiModelIndex < 0 || SelectedAiModelIndex >= models.Count))
-            SelectedAiModelIndex = firstAvailableIndex >= 0 ? firstAvailableIndex : 0;
+        if (models.Count > 0)
+        {
+            int targetIndex = preferredIndex >= 0
+                ? preferredIndex
+                : (SelectedAiModelIndex >= 0 && SelectedAiModelIndex < models.Count)
+                    ? SelectedAiModelIndex
+                    : (firstAvailableIndex >= 0 ? firstAvailableIndex : 0);
+
+            bool previousSuppress = _suppressSettingsSave;
+            _suppressSettingsSave = true;
+            try
+            {
+                // Clearing AvailableAiModels clears the ComboBox visual selection,
+                // so force a change notification even when targetIndex equals 0.
+                SelectedAiModelIndex = -1;
+                SelectedAiModelIndex = targetIndex;
+            }
+            finally
+            {
+                _suppressSettingsSave = previousSuppress;
+            }
+        }
 
         foreach (var catalogItem in ModelCatalog)
         {

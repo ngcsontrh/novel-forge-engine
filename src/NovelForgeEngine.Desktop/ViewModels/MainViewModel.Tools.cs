@@ -265,6 +265,20 @@ internal sealed partial class MainViewModel
 
     partial void OnBatchSizeChanged(int value) => ScheduleSettingsAutoSave();
 
+    partial void OnSelectedSrcLangIndexChanged(int value) => ScheduleSettingsAutoSave();
+
+    partial void OnSelectedTgtLangIndexChanged(int value) => ScheduleSettingsAutoSave();
+
+    partial void OnSelectedAiModelIndexChanged(int value)
+    {
+        if (value >= 0 && value < _discoveredModels.Count)
+        {
+            var selected = _discoveredModels[value];
+            _preferredModelKey = BuildModelKey(selected.Id, selected.Dtype);
+            ScheduleSettingsAutoSave();
+        }
+    }
+
     partial void OnExportIncludeCoverChanged(bool value)
     {
         UpdateExportSummary();

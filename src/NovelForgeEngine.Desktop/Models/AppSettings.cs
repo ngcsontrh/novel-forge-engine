@@ -5,16 +5,19 @@ namespace NovelForgeEngine.Desktop.Models;
 /// </summary>
 internal sealed record AppSettings(
     bool IsDarkTheme = false,
-    int LanguageIndex = 0,
+    string UiLanguage = "vi",
     double EditorFontSize = 14,
     double EditorLineHeightSlider = 17,
     bool IsNavCollapsed = false,
     int BatchSize = 5,
     bool ExportIncludeCover = true,
     bool ExportCompressCover = true,
-    int SelectedMaxWidthIndex = 1,
-    int SelectedJpegQualityIndex = 1,
-    int SelectedZipCompressionIndex = 0,
-    int SelectedSplitModeIndex = 0,
+    int ExportMaxWidth = 600,
+    int ExportJpegQuality = 70,
+    int ExportZipCompressionLevel = 9,
+    string ExportSplitMode = "none",
     int ExportSplitValue = 4,
-    string? LastActiveBookId = null);
+    string? LastActiveBookId = null,
+    string? SelectedModelKey = null,
+    string SourceLanguage = "zh",
+    string TargetLanguage = "vi");

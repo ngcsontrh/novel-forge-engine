@@ -42,19 +42,22 @@ public sealed class SqliteSettingsRepositoryTests : IDisposable
         var ct = TestContext.Current.CancellationToken;
         var expected = new AppSettings(
             IsDarkTheme: true,
-            LanguageIndex: 1,
+            UiLanguage: "en",
             EditorFontSize: 16,
             EditorLineHeightSlider: 19,
             IsNavCollapsed: true,
             BatchSize: 10,
             ExportIncludeCover: false,
             ExportCompressCover: false,
-            SelectedMaxWidthIndex: 3,
-            SelectedJpegQualityIndex: 2,
-            SelectedZipCompressionIndex: 1,
-            SelectedSplitModeIndex: 2,
+            ExportMaxWidth: 1000,
+            ExportJpegQuality: 85,
+            ExportZipCompressionLevel: 6,
+            ExportSplitMode: "parts",
             ExportSplitValue: 6,
-            LastActiveBookId: "b123");
+            LastActiveBookId: "b123",
+            SelectedModelKey: "hachimi60:fp32",
+            SourceLanguage: "en",
+            TargetLanguage: "zh");
 
         using (var factory = new SqliteNovelDbContextFactory(_dbPath))
         {

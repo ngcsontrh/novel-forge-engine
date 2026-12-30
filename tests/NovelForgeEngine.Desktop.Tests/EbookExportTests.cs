@@ -73,7 +73,7 @@ public sealed class EbookExportTests : IDisposable
             Assert.Contains($"<dc:identifier id=\"book-id\">{EpubDocumentGenerator.BuildIdentifier(metadata)}</dc:identifier>", opf, StringComparison.Ordinal);
             Assert.Contains("<dc:subject>Huyền huyễn</dc:subject>", opf, StringComparison.Ordinal);
             Assert.Contains("<dc:subject>Tiên hiệp</dc:subject>", opf, StringComparison.Ordinal);
-            Assert.Contains("<dc:source>source_book.epub</dc:source>", opf, StringComparison.Ordinal);
+            Assert.DoesNotContain("<dc:source>", opf, StringComparison.Ordinal);
             Assert.Contains("<meta name=\"cover\" content=\"cover-image\"/>", opf, StringComparison.Ordinal);
             Assert.Contains("href=\"cover.jpg\" media-type=\"image/jpeg\" properties=\"cover-image\"", opf, StringComparison.Ordinal);
 
