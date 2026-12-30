@@ -19,16 +19,17 @@ internal sealed record PlaceholderEntry(string Token, string Target, int Expecte
 internal sealed record PlaceholderPlan(string Text, IReadOnlyList<PlaceholderEntry> Entries);
 
 /// <summary>
-/// Rewrites matched glossary terms into compact single-digit placeholder tokens (<c>P0X</c>–<c>P8X</c>)
+/// Rewrites matched glossary terms into compact single-digit placeholder tokens (<c>P0X</c>–<c>P7X</c>)
 /// so the neural translator sees full sentence context, then strictly validates and restores them.
 /// </summary>
 internal static partial class GlossaryPlaceholders
 {
     /// <summary>
     /// Maximum number of distinct glossary terms replaced with placeholders in a single chunk.
-    /// Kept to single digits (<c>P0X</c>–<c>P8X</c>) to avoid multi-digit repetition errors in MarianMT.
+    /// Empirically set to <c>8</c> (<c>P0X</c>–<c>P7X</c>) for zero verification failures and fastest throughput
+    /// on <c>HachimiMT-60-QT-ONNX</c>.
     /// </summary>
-    public const int MaxDistinctTerms = 9;
+    public const int MaxDistinctTerms = 8;
 
     [GeneratedRegex(@"P(\d+)X")]
     private static partial Regex PlaceholderRegex();
@@ -42,7 +43,7 @@ internal static partial class GlossaryPlaceholders
     /// <summary>
     /// Splits <paramref name="text"/> at sentence or clause punctuation when it contains more than
     /// <see cref="MaxDistinctTerms"/> distinct glossary matches so each sub-chunk can use
-    /// <c>P0X</c>–<c>P8X</c> placeholders. Indivisible clauses that still exceed the limit are
+    /// <c>P0X</c>–<c>P7X</c> placeholders. Indivisible clauses that still exceed the limit are
     /// returned as-is so the caller falls back to <see cref="TextChunker.SplitByGlossary(string, CompiledGlossary?)"/>.
     /// </summary>
     public static List<string> SplitToTermBudget(string text, CompiledGlossary compiled)
@@ -103,7 +104,7 @@ internal static partial class GlossaryPlaceholders
 
     /// <summary>
     /// Attempts to rewrite <paramref name="text"/> using <paramref name="compiled"/> into per-chunk
-    /// <c>P0X</c>–<c>P8X</c> placeholders.
+    /// <c>P0X</c>–<c>P7X</c> placeholders.
     /// </summary>
     /// <returns>
     /// <c>true</c> if safe to send through the placeholder path (<paramref name="plan"/> is <c>null</c>

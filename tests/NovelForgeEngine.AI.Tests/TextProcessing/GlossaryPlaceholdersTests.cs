@@ -92,12 +92,12 @@ public sealed class GlossaryPlaceholdersTests
         ];
         var compiled = Compile(entries);
 
-        Assert.True(GlossaryPlaceholders.TryPrepare("甲乙丙丁戊己庚辛壬", compiled, out var ninePlan));
-        Assert.NotNull(ninePlan);
-        Assert.Equal(GlossaryPlaceholders.MaxDistinctTerms, ninePlan.Entries.Count);
+        Assert.True(GlossaryPlaceholders.TryPrepare("甲乙丙丁戊己庚辛", compiled, out var eightPlan));
+        Assert.NotNull(eightPlan);
+        Assert.Equal(GlossaryPlaceholders.MaxDistinctTerms, eightPlan.Entries.Count);
 
-        Assert.False(GlossaryPlaceholders.TryPrepare("甲乙丙丁戊己庚辛壬癸", compiled, out var tenPlan));
-        Assert.Null(tenPlan);
+        Assert.False(GlossaryPlaceholders.TryPrepare("甲乙丙丁戊己庚辛壬", compiled, out var ninePlan));
+        Assert.Null(ninePlan);
     }
 
     [Fact]

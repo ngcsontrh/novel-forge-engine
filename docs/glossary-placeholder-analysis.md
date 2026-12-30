@@ -109,6 +109,19 @@ Inserting spaces between adjacent placeholders during pre-processing **fixed zer
 | `K0W` | 34/38 (89.5%) | **15/15** | **14/15** | 5/8 | 220/228 (96.5%) | `2,286` | `20.9s` |
 | `ZAX` (`A..Z`) | 32/38 (84.2%) | **15/15** | 13/15 | 4/8 | 216/228 (94.7%) | `2,276` | `21.4s` |
 
+### Round 8 — `MaxDistinctTerms` sweep (`5`–`10`) with `P0X` + `SplitToTermBudget` (38 mixed chunks, names-only)
+
+| `MaxDistinctTerms` | Range | Sub-chunks | Split chunks | `P0X_ok` | `verifyFail` | `overLimitFB` | Total FB | Elapsed | Tokens | Leaked |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `5` | `P0X`–`P4X` | `57` | `12/38` | `52` | `0` | `5` | `5` | `36,375 ms` | `2,070` | `0` |
+| `6` | `P0X`–`P5X` | `50` | `10/38` | `47` | `0` | `3` | `3` | `20,457 ms` | `2,155` | `0` |
+| `7` | `P0X`–`P6X` | `45` | `6/38` | `42` | `0` | `3` | `3` | `20,195 ms` | `2,146` | `0` |
+| **`8`** | **`P0X`–`P7X`** | **`44`** | **`5/38`** | **`41`** | **`0`** | `3` | `3` | **`19,622 ms`** | `2,145` | **`0`** |
+| `9` | `P0X`–`P8X` | `43` | `5/38` | `40` | `1` | `2` | `3` | `21,349 ms` | `2,179` | `0` |
+| `10` | `P0X`–`P9X` | `41` | `3/38` | `39` | `1` | `1` | `2` | `20,004 ms` | `2,210` | `0` |
+
+`MaxDistinctTerms = 8` (`P0X`–`P7X`) hits the best overall trade-off: **zero verification failures** (avoiding wasted ONNX passes on chunks that fail and retry), **fastest total runtime (`19.6s`)**, and minimal sentence splitting (`5/38` chunks).
+
 ---
 
 ## 3. Weight & Tokenizer Analysis (`embed_tokens.weight` & `source.spm`)
@@ -147,17 +160,20 @@ GUID (36 chars)    -> 36 tokens
 
 Implemented in [`GlossaryPlaceholders.cs`](../src/NovelForgeEngine.AI/TextProcessing/GlossaryPlaceholders.cs) and [`OnnxMarianTranslator.cs`](../src/NovelForgeEngine.AI/Inference/OnnxMarianTranslator.cs):
 
-1. **Token format**: **`P0X`, `P1X`, …, `P8X`** (always **single-digit**, reset to `0` independently per chunk).
-2. **Pre-inference guards (`GlossaryPlaceholders.TryPrepare`)**:
+1. **Token format**: **`P0X`, `P1X`, …, `P7X`** (`MaxDistinctTerms = 8`, always single-digit, reset to `0` independently per chunk/sub-chunk).
+2. **Clause splitting (`GlossaryPlaceholders.SplitToTermBudget`)**:
+   - When a chunk has `> 8` distinct glossary terms, recursively splits near the midpoint at sentence/clause punctuation (`。！？!?；;，、,`, keeping trailing closing quotes/brackets attached) so each sub-chunk fits within `P0X`–`P7X` while preserving maximum context.
+   - Indivisible clauses with no punctuation still exceeding `8` terms are returned as-is to trigger fallback.
+3. **Pre-inference guards (`GlossaryPlaceholders.TryPrepare`)**:
    - Reuses `TextChunker.SplitByGlossary` to preserve *longest-match-first* and *case-insensitive* matching.
    - Repeated occurrences of the same term within a chunk reuse the same placeholder ID.
-   - Falls back to `SplitByGlossary` if the source chunk already matches `P\d+X` or contains **`> 9` distinct terms**.
-3. **Strict verification & restore (`GlossaryPlaceholders.TryRestore`)**:
+   - Falls back to `SplitByGlossary` if the source chunk already matches `P\d+X` or contains **`> 8` distinct terms**.
+4. **Strict verification & restore (`GlossaryPlaceholders.TryRestore`)**:
    - Scans with `[GeneratedRegex(@"P(\d+)X")]` (zero reflection, NativeAOT-safe).
-   - Rejects any out-of-range/corrupted placeholder ID (e.g. `P111X`, `P9X`) and enforces `actualCount == expectedCount` for every assigned ID.
+   - Rejects any out-of-range/corrupted placeholder ID (e.g. `P111X`, `P8X`) and enforces `actualCount == expectedCount` for every assigned ID.
    - Reassembles output via `TextChunker.JoinTranslatedParts` so adjacent placeholders restore with proper spacing (`P0XP1X` → `Trần Mặc Ngôn Lục Tri Hành`).
-4. **Selective per-chunk fallback**:
-   - Only chunks that exceed 9 distinct terms, collide with `P\d+X`, or fail strict verification are retried through `TranslateSplitChunks` (`SplitByGlossary`). All other chunks retain full sentence context.
+5. **Selective per-chunk fallback**:
+   - Only indivisible clauses exceeding 8 distinct terms, chunks colliding with `P\d+X`, or chunks failing strict verification are retried through `TranslateSplitChunks` (`SplitByGlossary`). All other chunks retain full sentence context.
    - Guarantees **0% leaked placeholders** in the final translation output.
 
 ---

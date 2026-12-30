@@ -346,7 +346,7 @@ internal sealed class OnnxMarianTranslator : IDisposable
             return ([.. results], perChunkTokens, totalOutputTokens);
         }
 
-        // First pass: split dense chunks at sentence/clause punctuation so each sub-chunk fits within P0X–P8X.
+        // First pass: split dense chunks at sentence/clause punctuation so each sub-chunk fits within P0X–P7X.
         var expandedChunks = new List<SourceChunk>(chunks.Count);
         var parentChunkIndices = new List<int>(chunks.Count);
         bool anyExpanded = false;
@@ -368,7 +368,7 @@ internal sealed class OnnxMarianTranslator : IDisposable
         var expandedResults = anyExpanded ? new string[expandedChunks.Count] : results;
         var expandedTokens = anyExpanded ? new int[expandedChunks.Count] : perChunkTokens;
 
-        // Second pass: rewrite eligible chunks with compact P0X–P8X placeholders to keep full sentence context.
+        // Second pass: rewrite eligible chunks with compact P0X–P7X placeholders to keep full sentence context.
         var placeholderPlans = new PlaceholderPlan?[expandedChunks.Count];
         var primaryMap = new Dictionary<string, int>(expandedChunks.Count, StringComparer.Ordinal);
         var primaryTexts = new List<string>(expandedChunks.Count);
@@ -416,7 +416,7 @@ internal sealed class OnnxMarianTranslator : IDisposable
             }
         }
 
-        // Third pass (fallback): only indivisible clauses > 9 distinct terms, P\d+X collisions, or failed verifications.
+        // Third pass (fallback): only indivisible clauses > 8 distinct terms, P\d+X collisions, or failed verifications.
         if (fallbackSubIndices.Count > 0)
         {
             totalOutputTokens += TranslateSplitChunks(
