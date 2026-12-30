@@ -40,8 +40,11 @@ jobs:
         run: |
           if [[ "${GITHUB_REF}" == refs/tags/desktop-v* ]]; then
             echo "value=${GITHUB_REF_NAME#desktop-}" >> "${GITHUB_OUTPUT}"
+            echo "semver=${GITHUB_REF_NAME#desktop-v}" >> "${GITHUB_OUTPUT}"
           else
-            echo "value=dev-$(git rev-parse --short HEAD)" >> "${GITHUB_OUTPUT}"
+            SHORT_SHA="$(git rev-parse --short HEAD)"
+            echo "value=dev-${SHORT_SHA}" >> "${GITHUB_OUTPUT}"
+            echo "semver=0.0.0-dev.${SHORT_SHA}" >> "${GITHUB_OUTPUT}"
           fi
 
       - name: Install NativeAOT native dependencies (Linux)
@@ -74,6 +77,7 @@ jobs:
             -r "${{ matrix.rid }}" \
             --self-contained true \
             -o dist/desktop \
+            /p:Version="${{ steps.version.outputs.semver }}" \
             /p:DebugType=None \
             /p:DebugSymbols=false \
             -warnaserror

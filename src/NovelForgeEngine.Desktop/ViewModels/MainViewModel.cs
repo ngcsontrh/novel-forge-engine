@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Reflection;
 using Avalonia;
 using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -12,6 +13,7 @@ using NovelForgeEngine.Desktop.Services.Dictionary;
 using NovelForgeEngine.Desktop.Services.Export;
 using NovelForgeEngine.Desktop.Services.Import;
 using NovelForgeEngine.Desktop.Services.Sidecar;
+using NovelForgeEngine.Desktop.Services.Updates;
 
 namespace NovelForgeEngine.Desktop.ViewModels;
 
@@ -31,7 +33,9 @@ internal sealed partial class MainViewModel : ViewModelBase
     private readonly IHistoryRepository? _historyRepository;
     private readonly IDictionaryFileExporter? _dictionaryFileExporter;
     private readonly ISettingsRepository? _settingsRepository;
+    private readonly IUpdateService? _updateService;
     private readonly Dictionary<string, byte[]> _inMemoryHistorySnapshots = new(StringComparer.Ordinal);
+    private readonly List<ModelInfoDto> _discoveredModels = [];
     private bool _suppressBookSync;
     private bool _suppressMetaDirty;
     private bool _suppressEditorDirty;
@@ -76,6 +80,7 @@ internal sealed partial class MainViewModel : ViewModelBase
     /// <param name="historyRepository">Injected history repository.</param>
     /// <param name="dictionaryFileExporter">Injected CLI <c>Names_*.txt</c> dictionary exporter.</param>
     /// <param name="settingsRepository">Injected application settings repository.</param>
+    /// <param name="updateService">Optional application update service.</param>
     public MainViewModel(
         ISidecarClient sidecarClient,
         IEbookImportService ebookImportService,
@@ -85,7 +90,8 @@ internal sealed partial class MainViewModel : ViewModelBase
         IDictionaryRepository dictionaryRepository,
         IHistoryRepository historyRepository,
         IDictionaryFileExporter dictionaryFileExporter,
-        ISettingsRepository settingsRepository)
+        ISettingsRepository settingsRepository,
+        IUpdateService? updateService = null)
     {
         ArgumentNullException.ThrowIfNull(sidecarClient);
         ArgumentNullException.ThrowIfNull(ebookImportService);
@@ -105,6 +111,20 @@ internal sealed partial class MainViewModel : ViewModelBase
         _historyRepository = historyRepository;
         _dictionaryFileExporter = dictionaryFileExporter;
         _settingsRepository = settingsRepository;
+        _updateService = updateService;
+        InitializeEmptyWorkspace();
+    }
+
+    /// <summary>
+    /// Initializes a new instance of <see cref="MainViewModel"/> with only an update service (for unit tests).
+    /// </summary>
+    /// <param name="updateService">Injected update service.</param>
+    internal MainViewModel(IUpdateService updateService)
+    {
+        ArgumentNullException.ThrowIfNull(updateService);
+        _updateService = updateService;
+        _ebookImportService = new EbookImportService();
+        _ebookExportService = new EbookExportService();
         InitializeEmptyWorkspace();
     }
 
@@ -143,6 +163,24 @@ internal sealed partial class MainViewModel : ViewModelBase
         _dictionaryFileExporter = dictionaryFileExporter;
         _settingsRepository = settingsRepository;
         InitializeEmptyWorkspace();
+    }
+
+    /// <summary>Gets the current Desktop application version string (e.g. <c>v1.0.0</c>).</summary>
+    public string AppVersionDisplay => _updateService?.CurrentVersionDisplay ?? ResolveFallbackAppVersion();
+
+    private static string ResolveFallbackAppVersion()
+    {
+        var assembly = typeof(MainViewModel).Assembly;
+        string? infoVersion = assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
+            .InformationalVersion;
+        if (ReleaseVersion.TryParse(infoVersion, out var parsed))
+            return $"v{parsed}";
+
+        var asmVersion = assembly.GetName().Version;
+        return asmVersion is not null
+            ? $"v{asmVersion.Major}.{asmVersion.Minor}.{Math.Max(0, asmVersion.Build)}"
+            : "v0.0.0";
     }
 
     // ===== SIDECAR CONTRACT (preserved for existing tests) =====
@@ -560,7 +598,7 @@ internal sealed partial class MainViewModel : ViewModelBase
             IsNavCollapsed = settings.IsNavCollapsed;
             EditorFontSize = Math.Clamp(settings.EditorFontSize, 12, 20);
             EditorLineHeightSlider = Math.Clamp(settings.EditorLineHeightSlider, 14, 22);
-            BatchSize = Math.Clamp(settings.BatchSize, 1, 20);
+            BatchSize = Math.Clamp(settings.BatchSize, 1, 10);
             ExportIncludeCover = settings.ExportIncludeCover;
             ExportCompressCover = settings.ExportCompressCover;
             SelectedMaxWidthIndex = Math.Clamp(settings.SelectedMaxWidthIndex, 0, 3);
@@ -593,6 +631,7 @@ internal sealed partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(StatusBarEngineText));
         OnPropertyChanged(nameof(BatchSizeText));
         OnPropertyChanged(nameof(EditorStatusLabel));
+        OnPropertyChanged(nameof(UnsupportedLanguagePairWarning));
 
         if (!IsBusy && ActiveBook is null)
             StatusText = Loc.ReadyStatus;
@@ -680,10 +719,17 @@ internal sealed partial class MainViewModel : ViewModelBase
 
     private void UpdateModelsList(IReadOnlyList<ModelInfoDto> models)
     {
+        _discoveredModels.Clear();
         Models.Clear();
         AvailableAiModels.Clear();
-        foreach (var model in models)
+        int firstAvailableIndex = -1;
+        for (int i = 0; i < models.Count; i++)
         {
+            var model = models[i];
+            _discoveredModels.Add(model);
+            if (firstAvailableIndex < 0 && model.Available)
+                firstAvailableIndex = i;
+
             string availability = model.Available ? "available" : "missing";
             string loaded = model.Loaded ? ", loaded" : string.Empty;
             string label = string.Create(
@@ -693,6 +739,9 @@ internal sealed partial class MainViewModel : ViewModelBase
             AvailableAiModels.Add(label);
         }
 
+        if (models.Count > 0 && (SelectedAiModelIndex < 0 || SelectedAiModelIndex >= models.Count))
+            SelectedAiModelIndex = firstAvailableIndex >= 0 ? firstAvailableIndex : 0;
+
         foreach (var catalogItem in ModelCatalog)
         {
             catalogItem.IsInstalled = models.Any(m =>
@@ -700,5 +749,29 @@ internal sealed partial class MainViewModel : ViewModelBase
                 && string.Equals(m.Id, catalogItem.ModelId, StringComparison.OrdinalIgnoreCase)
                 && string.Equals(m.Dtype, catalogItem.Dtype, StringComparison.OrdinalIgnoreCase));
         }
+
+        foreach (var model in models)
+        {
+            bool exists = ModelCatalog.Any(c =>
+                string.Equals(c.ModelId, model.Id, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(c.Dtype, model.Dtype, StringComparison.OrdinalIgnoreCase));
+            if (exists)
+                continue;
+
+            var added = new ModelVariantItem(
+                model.Id,
+                model.Dtype,
+                model.Name,
+                model.Dtype.ToUpperInvariant(),
+                string.Empty)
+            {
+                IsInstalled = model.Available,
+            };
+            added.ApplyLocalization(Loc);
+            ModelCatalog.Add(added);
+        }
+
+        OnPropertyChanged(nameof(IsLanguagePairUnsupported));
+        OnPropertyChanged(nameof(UnsupportedLanguagePairWarning));
     }
 }

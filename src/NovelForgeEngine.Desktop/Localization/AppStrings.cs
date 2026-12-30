@@ -1200,4 +1200,48 @@ internal sealed class AppStrings : ObservableObject
     public string PickerSaveEpubTitle => Get();
     /// <summary>Gets save ZIP picker title.</summary>
     public string PickerSaveZipTitle => Get();
+
+    /// <summary>Gets batch runner card title.</summary>
+    public string BatchRunnerTitle => Get();
+
+    /// <summary>Gets batch cancelled status label.</summary>
+    public string BatchCancelledLabel => Get();
+
+    /// <summary>Formats unsupported language pair warning.</summary>
+    /// <param name="supportedPairs">Comma-separated supported pairs.</param>
+    public string FormatUnsupportedLanguagePair(string supportedPairs) =>
+        FormatResource("UnsupportedLanguagePairFormat", supportedPairs);
+
+    // Updates
+    /// <summary>Gets check for updates button text.</summary>
+    public string CheckForUpdates => Get();
+    /// <summary>Gets download update button text.</summary>
+    public string DownloadUpdate => Get();
+    /// <summary>Gets restart and install button text.</summary>
+    public string RestartAndInstall => Get();
+    /// <summary>Gets checking for updates status text.</summary>
+    public string UpdateChecking => Get();
+    /// <summary>Gets up-to-date status text.</summary>
+    public string UpdateUpToDate => Get();
+    /// <summary>Formats update available status text.</summary>
+    /// <param name="version">Latest version string.</param>
+    public string FormatUpdateAvailable(string version) => FormatResource("UpdateAvailableFormat", version);
+    /// <summary>Formats update downloading status text.</summary>
+    /// <param name="percent">Download percent.</param>
+    public string FormatUpdateDownloading(int percent) => FormatResource("UpdateDownloadingFormat", percent);
+    /// <summary>Gets update ready to install status text.</summary>
+    public string UpdateReadyToInstall => Get();
+    /// <summary>Gets update cancelled status text.</summary>
+    public string UpdateCancelled => Get();
+    /// <summary>Formats update check error text.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatUpdateCheckError(string error) => FormatResource("UpdateCheckErrorFormat", error);
+    /// <summary>Formats update download error text.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatUpdateDownloadError(string error) => FormatResource("UpdateDownloadErrorFormat", error);
+    /// <summary>Formats update apply error text.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatUpdateApplyError(string error) => FormatResource("UpdateApplyErrorFormat", error);
+    /// <summary>Gets update service unavailable text.</summary>
+    public string UpdateServiceUnavailable => Get();
 }

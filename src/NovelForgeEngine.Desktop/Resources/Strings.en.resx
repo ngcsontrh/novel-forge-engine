@@ -411,4 +411,20 @@ cover</value></data>
   <data name="PickerExportEpubFolderFormat" xml:space="preserve"><value>Select folder to save {0} EPUB files</value></data>
   <data name="PickerSaveEpubTitle" xml:space="preserve"><value>Save EPUB 3 File</value></data>
   <data name="PickerSaveZipTitle" xml:space="preserve"><value>Save Chapters ZIP (.txt)</value></data>
+  <data name="BatchRunnerTitle" xml:space="preserve"><value>Batch translation</value></data>
+  <data name="BatchCancelledLabel" xml:space="preserve"><value>Batch translation cancelled.</value></data>
+  <data name="UnsupportedLanguagePairFormat" xml:space="preserve"><value>Selected model only supports: {0}.</value></data>
+  <data name="CheckForUpdates" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="DownloadUpdate" xml:space="preserve"><value>Download update</value></data>
+  <data name="RestartAndInstall" xml:space="preserve"><value>Restart &amp; install</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>Checking for updates…</value></data>
+  <data name="UpdateUpToDate" xml:space="preserve"><value>You are on the latest version.</value></data>
+  <data name="UpdateAvailableFormat" xml:space="preserve"><value>New version available: {0}.</value></data>
+  <data name="UpdateDownloadingFormat" xml:space="preserve"><value>Downloading update… {0}%</value></data>
+  <data name="UpdateReadyToInstall" xml:space="preserve"><value>Download complete. Click Restart &amp; install to apply.</value></data>
+  <data name="UpdateCancelled" xml:space="preserve"><value>Update cancelled.</value></data>
+  <data name="UpdateCheckErrorFormat" xml:space="preserve"><value>Could not check for updates: {0}</value></data>
+  <data name="UpdateDownloadErrorFormat" xml:space="preserve"><value>Could not download update: {0}</value></data>
+  <data name="UpdateApplyErrorFormat" xml:space="preserve"><value>Could not launch updater: {0}</value></data>
+  <data name="UpdateServiceUnavailable" xml:space="preserve"><value>Update service is unavailable.</value></data>
 </root>

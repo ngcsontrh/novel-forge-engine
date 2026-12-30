@@ -73,6 +73,7 @@ internal sealed partial class MainViewModel
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(BatchTranslateButtonText))]
     [NotifyPropertyChangedFor(nameof(RunBatchSelectedText))]
+    [NotifyPropertyChangedFor(nameof(CanRunBatchSelected))]
     [NotifyPropertyChangedFor(nameof(AllChaptersSelectionState))]
     [NotifyPropertyChangedFor(nameof(HasSelectedChapters))]
     [NotifyPropertyChangedFor(nameof(DeleteSelectedChaptersButtonText))]

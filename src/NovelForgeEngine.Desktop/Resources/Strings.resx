@@ -411,4 +411,20 @@
   <data name="PickerExportEpubFolderFormat" xml:space="preserve"><value>Chọn thư mục lưu {0} tệp EPUB</value></data>
   <data name="PickerSaveEpubTitle" xml:space="preserve"><value>Lưu tệp EPUB 3</value></data>
   <data name="PickerSaveZipTitle" xml:space="preserve"><value>Lưu gói chương ZIP (.txt)</value></data>
+  <data name="BatchRunnerTitle" xml:space="preserve"><value>Dịch hàng loạt</value></data>
+  <data name="BatchCancelledLabel" xml:space="preserve"><value>Đã hủy dịch hàng loạt.</value></data>
+  <data name="UnsupportedLanguagePairFormat" xml:space="preserve"><value>Model đang chọn chỉ hỗ trợ: {0}.</value></data>
+  <data name="CheckForUpdates" xml:space="preserve"><value>Kiểm tra cập nhật</value></data>
+  <data name="DownloadUpdate" xml:space="preserve"><value>Tải bản cập nhật</value></data>
+  <data name="RestartAndInstall" xml:space="preserve"><value>Khởi động lại &amp; cài đặt</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>Đang kiểm tra bản mới…</value></data>
+  <data name="UpdateUpToDate" xml:space="preserve"><value>Bạn đang dùng phiên bản mới nhất.</value></data>
+  <data name="UpdateAvailableFormat" xml:space="preserve"><value>Đã có bản mới: {0}.</value></data>
+  <data name="UpdateDownloadingFormat" xml:space="preserve"><value>Đang tải bản cập nhật… {0}%</value></data>
+  <data name="UpdateReadyToInstall" xml:space="preserve"><value>Đã tải xong. Bấm Khởi động lại &amp; cài đặt để cập nhật.</value></data>
+  <data name="UpdateCancelled" xml:space="preserve"><value>Đã hủy cập nhật.</value></data>
+  <data name="UpdateCheckErrorFormat" xml:space="preserve"><value>Không thể kiểm tra cập nhật: {0}</value></data>
+  <data name="UpdateDownloadErrorFormat" xml:space="preserve"><value>Không thể tải bản cập nhật: {0}</value></data>
+  <data name="UpdateApplyErrorFormat" xml:space="preserve"><value>Không thể khởi chạy trình cập nhật: {0}</value></data>
+  <data name="UpdateServiceUnavailable" xml:space="preserve"><value>Dịch vụ cập nhật chưa khả dụng.</value></data>
 </root>

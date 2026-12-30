@@ -411,4 +411,20 @@
   <data name="PickerExportEpubFolderFormat" xml:space="preserve"><value>选择用于保存 {0} 个 EPUB 文件的文件夹</value></data>
   <data name="PickerSaveEpubTitle" xml:space="preserve"><value>保存 EPUB 3 文件</value></data>
   <data name="PickerSaveZipTitle" xml:space="preserve"><value>保存章节压缩包 ZIP (.txt)</value></data>
+  <data name="BatchRunnerTitle" xml:space="preserve"><value>批量翻译</value></data>
+  <data name="BatchCancelledLabel" xml:space="preserve"><value>已取消批量翻译。</value></data>
+  <data name="UnsupportedLanguagePairFormat" xml:space="preserve"><value>当前所选模型仅支持：{0}。</value></data>
+  <data name="CheckForUpdates" xml:space="preserve"><value>检查更新</value></data>
+  <data name="DownloadUpdate" xml:space="preserve"><value>下载更新</value></data>
+  <data name="RestartAndInstall" xml:space="preserve"><value>重启并安装</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>正在检查更新…</value></data>
+  <data name="UpdateUpToDate" xml:space="preserve"><value>当前已是最新版本。</value></data>
+  <data name="UpdateAvailableFormat" xml:space="preserve"><value>发现新版本：{0}。</value></data>
+  <data name="UpdateDownloadingFormat" xml:space="preserve"><value>正在下载更新… {0}%</value></data>
+  <data name="UpdateReadyToInstall" xml:space="preserve"><value>下载完成。点击“重启并安装”以应用更新。</value></data>
+  <data name="UpdateCancelled" xml:space="preserve"><value>已取消更新。</value></data>
+  <data name="UpdateCheckErrorFormat" xml:space="preserve"><value>检查更新失败：{0}</value></data>
+  <data name="UpdateDownloadErrorFormat" xml:space="preserve"><value>下载更新失败：{0}</value></data>
+  <data name="UpdateApplyErrorFormat" xml:space="preserve"><value>无法启动更新程序：{0}</value></data>
+  <data name="UpdateServiceUnavailable" xml:space="preserve"><value>更新服务不可用。</value></data>
 </root>

@@ -677,11 +677,18 @@ internal sealed partial class MainViewModel
             return;
         }
 
+        if (IsLanguagePairUnsupported)
+        {
+            ShowToast(UnsupportedLanguagePairWarning);
+            return;
+        }
+
         var target = ActiveChapter;
         var glossary = ActiveBook.DictionaryEntries
             .Where(e => !string.IsNullOrWhiteSpace(e.Source))
             .Select(e => new GlossaryItemDto(e.Source, e.Target))
             .ToList();
+        var (model, dtype) = GetSelectedModelAndDtype();
 
         IsTranslatingSingle = true;
         StatusText = Loc.FormatTranslateRunningStatus(target.OrigTitle);
@@ -691,6 +698,8 @@ internal sealed partial class MainViewModel
                 new TranslateParamsDto(
                     Text: target.OrigContent,
                     Title: target.OrigTitle,
+                    Model: model,
+                    Dtype: dtype,
                     Glossary: glossary.Count > 0 ? glossary : null),
                 cancellationToken);
 

@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -7,12 +9,19 @@ using NovelForgeEngine.Desktop.Data;
 using NovelForgeEngine.Desktop.Models;
 using NovelForgeEngine.Desktop.Services.Export;
 using NovelForgeEngine.Desktop.Services.Sidecar;
+using NovelForgeEngine.Desktop.Services.Updates;
 
 namespace NovelForgeEngine.Desktop.ViewModels;
 
 internal sealed partial class MainViewModel
 {
     private CancellationTokenSource? _downloadModelCts;
+    private CancellationTokenSource? _batchTranslateCts;
+    private CancellationTokenSource? _updateCts;
+    private UpdateReleaseInfo? _availableUpdateRelease;
+    private string? _downloadedUpdatePackagePath;
+
+    private static readonly IReadOnlyList<LanguagePairDto> DefaultSupportedPairs = [new("zh", "vi")];
 
     // ===== AI TRANSLATION VIEW =====
 
@@ -31,6 +40,8 @@ internal sealed partial class MainViewModel
     /// <summary>Gets or sets the source language dropdown index.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(OrigLangBadgeText))]
+    [NotifyPropertyChangedFor(nameof(IsLanguagePairUnsupported))]
+    [NotifyPropertyChangedFor(nameof(UnsupportedLanguagePairWarning))]
     public partial int SelectedSrcLangIndex { get; set; }
 
     /// <summary>Gets the compact source language badge displayed on the read-only editor pane.</summary>
@@ -44,6 +55,8 @@ internal sealed partial class MainViewModel
     /// <summary>Gets or sets the target language dropdown index.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(EditLangBadgeText))]
+    [NotifyPropertyChangedFor(nameof(IsLanguagePairUnsupported))]
+    [NotifyPropertyChangedFor(nameof(UnsupportedLanguagePairWarning))]
     public partial int SelectedTgtLangIndex { get; set; }
 
     /// <summary>Gets the compact target language badge displayed on the editable editor pane.</summary>
@@ -56,7 +69,37 @@ internal sealed partial class MainViewModel
 
     /// <summary>Gets or sets the selected AI model index.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLanguagePairUnsupported))]
+    [NotifyPropertyChangedFor(nameof(UnsupportedLanguagePairWarning))]
     public partial int SelectedAiModelIndex { get; set; }
+
+    /// <summary>Gets a value indicating whether the selected language pair is unsupported by the active model.</summary>
+    public bool IsLanguagePairUnsupported
+    {
+        get
+        {
+            var (src, tgt) = GetSelectedLanguagePair();
+            return !GetSelectedModelSupportedPairs().Any(p =>
+                string.Equals(p.Source, src, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(p.Target, tgt, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    /// <summary>Gets a localized warning message when the selected language pair is unsupported by the active model.</summary>
+    public string UnsupportedLanguagePairWarning
+    {
+        get
+        {
+            if (!IsLanguagePairUnsupported)
+                return string.Empty;
+
+            string pairs = string.Join(", ", GetSelectedModelSupportedPairs().Select(p => $"{p.Source}→{p.Target}"));
+            return Loc.FormatUnsupportedLanguagePair(pairs);
+        }
+    }
+
+    /// <summary>Gets a value indicating whether selected chapters can be batch translated right now.</summary>
+    public bool CanRunBatchSelected => SelectedChaptersCount > 0 && !IsBatchRunning;
 
     /// <summary>Gets the list of AI model display names reported by the sidecar.</summary>
     public ObservableCollection<string> AvailableAiModels { get; } = [];
@@ -275,7 +318,45 @@ internal sealed partial class MainViewModel
         ScheduleSettingsAutoSave();
     }
 
-    partial void OnIsBatchRunningChanged(bool value) => OnPropertyChanged(nameof(CanRunBatchUntranslated));
+    partial void OnIsBatchRunningChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanRunBatchUntranslated));
+        OnPropertyChanged(nameof(CanRunBatchSelected));
+    }
+
+    private (string? Model, string? Dtype) GetSelectedModelAndDtype() =>
+        SelectedAiModelIndex >= 0 && SelectedAiModelIndex < _discoveredModels.Count
+            ? (_discoveredModels[SelectedAiModelIndex].Id, _discoveredModels[SelectedAiModelIndex].Dtype)
+            : (null, null);
+
+    private (string Source, string Target) GetSelectedLanguagePair()
+    {
+        string src = SelectedSrcLangIndex switch
+        {
+            1 => "en",
+            2 => "vi",
+            _ => "zh",
+        };
+        string tgt = SelectedTgtLangIndex switch
+        {
+            1 => "en",
+            2 => "zh",
+            _ => "vi",
+        };
+        return (src, tgt);
+    }
+
+    private IReadOnlyList<LanguagePairDto> GetSelectedModelSupportedPairs()
+    {
+        if (SelectedAiModelIndex >= 0 && SelectedAiModelIndex < _discoveredModels.Count)
+        {
+            var pairs = _discoveredModels[SelectedAiModelIndex].SupportedPairs;
+            if (pairs.Count > 0)
+                return pairs;
+        }
+
+        return DefaultSupportedPairs;
+    }
 
     // ===== AI TRANSLATION COMMANDS =====
 
@@ -338,10 +419,19 @@ internal sealed partial class MainViewModel
     [RelayCommand]
     private Task RunBatchSelectedAsync() => RunBatchAsync(onlyUntranslated: false);
 
+    [RelayCommand]
+    private void CancelBatchTranslation() => _batchTranslateCts?.Cancel();
+
     private async Task RunBatchAsync(bool onlyUntranslated)
     {
         if (ActiveBook is null || IsBatchRunning)
             return;
+
+        if (IsLanguagePairUnsupported)
+        {
+            ShowToast(UnsupportedLanguagePairWarning);
+            return;
+        }
 
         var targets = ActiveBook.Chapters
             .Where(c => onlyUntranslated ? c.Status == ChapterStatus.Untranslated : c.IsSelected)
@@ -363,56 +453,93 @@ internal sealed partial class MainViewModel
             .Where(e => !string.IsNullOrWhiteSpace(e.Source))
             .Select(e => new GlossaryItemDto(e.Source, e.Target))
             .ToList();
+        var (model, dtype) = GetSelectedModelAndDtype();
+        int chunkSize = Math.Clamp(BatchSize, 1, 10);
+
+        _batchTranslateCts?.Cancel();
+        _batchTranslateCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        _batchTranslateCts = cts;
 
         IsBatchRunning = true;
         BatchProgressPercent = 0;
-        AppendLog(Loc.FormatBatchStartLog(targets.Count, BatchSize), "info");
+        AppendLog(Loc.FormatBatchStartLog(targets.Count, chunkSize), "info");
         try
         {
             int done = 0;
-            foreach (var ch in targets)
+            foreach (var chunk in targets.Chunk(chunkSize))
             {
-                var result = await _sidecarClient.TranslateAsync(
-                    new TranslateParamsDto(
-                        Text: ch.OrigContent,
-                        Title: ch.OrigTitle,
-                        Glossary: glossary.Count > 0 ? glossary : null));
+                cts.Token.ThrowIfCancellationRequested();
 
-                if (!string.IsNullOrWhiteSpace(result.Title))
-                    ch.TransTitle = result.Title;
+                var byId = new Dictionary<string, ChapterItem>(chunk.Length, StringComparer.Ordinal);
+                var requests = new ChapterRequestDto[chunk.Length];
+                for (int i = 0; i < chunk.Length; i++)
+                {
+                    var ch = chunk[i];
+                    byId[ch.Id] = ch;
+                    requests[i] = new ChapterRequestDto(ch.Id, ch.OrigContent, ch.OrigTitle);
+                }
 
-                ch.TransContent = result.Translation;
-                ch.Status = ch.Status == ChapterStatus.Edited ? ChapterStatus.Edited : ChapterStatus.Translated;
+                var result = await _sidecarClient.TranslateBatchAsync(
+                    new BatchTranslateParamsDto(
+                        Chapters: requests,
+                        Model: model,
+                        Dtype: dtype,
+                        Glossary: glossary.Count > 0 ? glossary : null),
+                    cts.Token);
 
-                long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                ActiveBook.UpdatedTimestamp = now;
-                if (_chapterRepository is not null)
-                    await _chapterRepository.SaveAsync(ActiveBook.Id, ch, now);
+                foreach (var item in result.Chapters)
+                {
+                    if (!byId.TryGetValue(item.Id, out var ch))
+                        continue;
 
-                if (ch.Id == ActiveChapter?.Id)
-                    LoadEditorChapter(ch);
+                    if (!string.IsNullOrWhiteSpace(item.Title))
+                        ch.TransTitle = item.Title;
 
-                done++;
-                BatchProgressPercent = Math.Round((double)done / targets.Count * 100);
-                BatchProgressLabel = Loc.FormatBatchProgress(done, targets.Count, ch.DisplayTitle);
-                AppendLog(Loc.FormatBatchChapterDoneLog(ch.DisplayTitle), "normal");
+                    ch.TransContent = item.Translation;
+                    ch.Status = ch.Status == ChapterStatus.Edited ? ChapterStatus.Edited : ChapterStatus.Translated;
+
+                    long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    ActiveBook.UpdatedTimestamp = now;
+                    if (_chapterRepository is not null)
+                        await _chapterRepository.SaveAsync(ActiveBook.Id, ch, now);
+
+                    if (ch.Id == ActiveChapter?.Id)
+                        LoadEditorChapter(ch);
+
+                    done++;
+                    BatchProgressPercent = Math.Round((double)done / targets.Count * 100);
+                    BatchProgressLabel = Loc.FormatBatchProgress(done, targets.Count, ch.DisplayTitle);
+                    AppendLog(Loc.FormatBatchChapterDoneLog(ch.DisplayTitle), "normal");
+                }
             }
 
             BatchProgressLabel = Loc.FormatBatchDoneLabel(targets.Count);
             SetDirty(false, Loc.FormatBatchDoneStatus(targets.Count));
-            RebuildChapterTree();
-            UpdateStats();
             AppendLog(Loc.FormatBatchDoneLog(targets.Count), "ok");
             ShowToast(Loc.FormatBatchDoneToast(targets.Count));
         }
-        catch (Exception ex) when (ex is SidecarException or OperationCanceledException)
+        catch (OperationCanceledException)
+        {
+            BatchProgressLabel = Loc.BatchCancelledLabel;
+            AppendLog(Loc.BatchCancelledLabel, "warn");
+            ShowToast(Loc.BatchCancelledLabel);
+        }
+        catch (SidecarException ex)
         {
             AppendLog(Loc.FormatBatchErrorLog(ex.Message), "warn");
             ShowToast(Loc.FormatBatchErrorToast(ex.Message));
         }
         finally
         {
+            RebuildChapterTree();
+            UpdateStats();
             IsBatchRunning = false;
+            if (ReferenceEquals(_batchTranslateCts, cts))
+            {
+                _batchTranslateCts.Dispose();
+                _batchTranslateCts = null;
+            }
         }
     }
 
@@ -1072,6 +1199,196 @@ internal sealed partial class MainViewModel
 
     [RelayCommand]
     private void CancelDownloadModel() => _downloadModelCts?.Cancel();
+
+    // ===== APPLICATION UPDATES =====
+
+    /// <summary>Gets or sets a value indicating whether an update check is in progress.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanCheckUpdates))]
+    [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))]
+    public partial bool IsCheckingUpdates { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether an update archive download is in progress.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanCheckUpdates))]
+    [NotifyPropertyChangedFor(nameof(CanDownloadUpdate))]
+    [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DownloadUpdateCommand))]
+    public partial bool IsDownloadingUpdate { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether a newer release is available to download.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanDownloadUpdate))]
+    [NotifyCanExecuteChangedFor(nameof(DownloadUpdateCommand))]
+    public partial bool IsUpdateAvailable { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether a downloaded update package is ready to install.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanDownloadUpdate))]
+    [NotifyCanExecuteChangedFor(nameof(DownloadUpdateCommand))]
+    public partial bool IsUpdateReadyToApply { get; set; }
+
+    /// <summary>Gets or sets the update archive download progress percentage (0–100).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UpdateDownloadPercentText))]
+    public partial double UpdateDownloadPercent { get; set; }
+
+    /// <summary>Gets the formatted update download percentage label.</summary>
+    public string UpdateDownloadPercentText => $"{(int)Math.Round(UpdateDownloadPercent)}%";
+
+    /// <summary>Gets or sets the latest update status message displayed in Settings.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowUpdateStatus))]
+    public partial string UpdateStatusText { get; set; } = string.Empty;
+
+    /// <summary>Gets a value indicating whether the check-for-updates button is enabled.</summary>
+    public bool CanCheckUpdates => !IsCheckingUpdates && !IsDownloadingUpdate;
+
+    /// <summary>Gets a value indicating whether the download-update button is enabled.</summary>
+    public bool CanDownloadUpdate => IsUpdateAvailable && !IsDownloadingUpdate && !IsUpdateReadyToApply;
+
+    /// <summary>Gets a value indicating whether the update status line should be shown.</summary>
+    public bool ShowUpdateStatus => !string.IsNullOrWhiteSpace(UpdateStatusText);
+
+    [RelayCommand(CanExecute = nameof(CanCheckUpdates))]
+    private async Task CheckForUpdatesAsync()
+    {
+        if (_updateService is null)
+        {
+            UpdateStatusText = Loc.UpdateServiceUnavailable;
+            ShowToast(Loc.UpdateServiceUnavailable);
+            return;
+        }
+
+        IsCheckingUpdates = true;
+        IsUpdateAvailable = false;
+        IsUpdateReadyToApply = false;
+        _availableUpdateRelease = null;
+        _downloadedUpdatePackagePath = null;
+        UpdateStatusText = Loc.UpdateChecking;
+
+        try
+        {
+            var result = await _updateService.CheckForUpdatesAsync(CancellationToken.None);
+            if (result.IsUpdateAvailable && result.LatestRelease is not null)
+            {
+                _availableUpdateRelease = result.LatestRelease;
+                IsUpdateAvailable = true;
+                string message = Loc.FormatUpdateAvailable($"v{result.LatestRelease.Version}");
+                UpdateStatusText = message;
+                ShowToast(message);
+            }
+            else
+            {
+                UpdateStatusText = Loc.UpdateUpToDate;
+                ShowToast(Loc.UpdateUpToDate);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            UpdateStatusText = Loc.UpdateCancelled;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or IOException)
+        {
+            string message = Loc.FormatUpdateCheckError(ex.Message);
+            UpdateStatusText = message;
+            ShowToast(message);
+        }
+        finally
+        {
+            IsCheckingUpdates = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanDownloadUpdate))]
+    private async Task DownloadUpdateAsync()
+    {
+        if (_updateService is null || _availableUpdateRelease is null)
+            return;
+
+        _updateCts?.Cancel();
+        _updateCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        _updateCts = cts;
+
+        IsDownloadingUpdate = true;
+        UpdateDownloadPercent = 0;
+        UpdateStatusText = Loc.FormatUpdateDownloading(0);
+
+        var progress = new InlineProgress<double>(pct =>
+        {
+            double clamped = Math.Clamp(pct, 0, 100);
+            int rounded = (int)Math.Round(clamped);
+            if (Dispatcher.UIThread.CheckAccess())
+            {
+                UpdateDownloadPercent = clamped;
+                UpdateStatusText = Loc.FormatUpdateDownloading(rounded);
+            }
+            else
+            {
+                Dispatcher.UIThread.Post(() =>
+                {
+                    UpdateDownloadPercent = clamped;
+                    UpdateStatusText = Loc.FormatUpdateDownloading(rounded);
+                });
+            }
+        });
+
+        try
+        {
+            string packagePath = await _updateService.DownloadUpdatePackageAsync(
+                _availableUpdateRelease,
+                progress,
+                cts.Token);
+
+            _downloadedUpdatePackagePath = packagePath;
+            UpdateDownloadPercent = 100;
+            IsUpdateReadyToApply = true;
+            UpdateStatusText = Loc.UpdateReadyToInstall;
+            ShowToast(Loc.UpdateReadyToInstall);
+        }
+        catch (OperationCanceledException)
+        {
+            UpdateStatusText = Loc.UpdateCancelled;
+            ShowToast(Loc.UpdateCancelled);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or IOException or UnauthorizedAccessException)
+        {
+            string message = Loc.FormatUpdateDownloadError(ex.Message);
+            UpdateStatusText = message;
+            ShowToast(message);
+        }
+        finally
+        {
+            IsDownloadingUpdate = false;
+            if (ReferenceEquals(_updateCts, cts))
+            {
+                _updateCts.Dispose();
+                _updateCts = null;
+            }
+        }
+    }
+
+    [RelayCommand]
+    private void CancelUpdateDownload() => _updateCts?.Cancel();
+
+    [RelayCommand]
+    private void ApplyUpdateAndRestart()
+    {
+        if (_updateService is null || string.IsNullOrWhiteSpace(_downloadedUpdatePackagePath))
+            return;
+
+        if (!_updateService.TryLaunchUpdaterAndApply(_downloadedUpdatePackagePath, out string error))
+        {
+            string message = Loc.FormatUpdateApplyError(error);
+            UpdateStatusText = message;
+            ShowToast(message);
+            return;
+        }
+
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            desktop.Shutdown();
+    }
 
     private void AppendLog(string message, string level)
     {
