@@ -413,7 +413,7 @@ internal sealed partial class MainViewModel
         FilteredDictionaryEntries.Clear();
         if (ActiveBook is null)
         {
-            DictionaryCountText = "0 mục từ điển";
+            DictionaryCountText = Loc.FormatDictionaryCount(0, 0, isFiltered: false);
             return;
         }
 
@@ -429,8 +429,6 @@ internal sealed partial class MainViewModel
         }
 
         int total = ActiveBook.DictionaryEntries.Count;
-        DictionaryCountText = q.Length > 0
-            ? $"{FilteredDictionaryEntries.Count}/{total} mục từ điển"
-            : $"{total} mục từ điển";
+        DictionaryCountText = Loc.FormatDictionaryCount(FilteredDictionaryEntries.Count, total, q.Length > 0);
     }
 }

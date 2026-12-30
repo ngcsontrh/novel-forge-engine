@@ -56,8 +56,14 @@
                     </StackPanel>
 
                     <!-- Right Tools + Custom Window Caption Buttons -->
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
-                        <ComboBox Height="26" FontSize="12" Margin="0,0,4,0"
+                    <StackPanel Name="TitleBarRightTools"
+                                Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="0"
+                                VerticalAlignment="Center"
+                                WindowDecorationProperties.ElementRole="User">
+                        <ComboBox Name="LanguageComboBox"
+                                  Height="26" FontSize="12" Margin="0,0,4,0"
                                   BorderThickness="0" Background="Transparent"
                                   VerticalAlignment="Center"
                                   WindowDecorationProperties.ElementRole="User"
@@ -71,7 +77,7 @@
                                 VerticalAlignment="Center"
                                 Classes="tb-tool-btn"
                                 WindowDecorationProperties.ElementRole="User"
-                                ToolTip.Tip="Chuyển chế độ Sáng / Tối"
+                                ToolTip.Tip="{Binding Loc.ThemeToggleTooltip}"
                                 Command="{Binding ToggleThemeCommand}">
                             <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                                 <TextBlock Text="◐" FontSize="13" VerticalAlignment="Center" />
@@ -80,7 +86,7 @@
                         </Button>
                         <Button Classes="caption-btn"
                                 WindowDecorationProperties.ElementRole="MinimizeButton"
-                                ToolTip.Tip="Thu nhỏ"
+                                ToolTip.Tip="{Binding Loc.WindowMinimizeTooltip}"
                                 Click="OnMinimizeClick">
                             <Path Data="M0 0.5 H10"
                                   Stroke="{DynamicResource TextPrimaryBrush}"
@@ -90,7 +96,7 @@
                         </Button>
                         <Button Classes="caption-btn"
                                 WindowDecorationProperties.ElementRole="MaximizeButton"
-                                ToolTip.Tip="Phóng to / Khôi phục"
+                                ToolTip.Tip="{Binding Loc.WindowMaximizeTooltip}"
                                 Click="OnMaximizeRestoreClick">
                             <Panel Width="10" Height="10">
                                 <Path Name="MaximizeIcon"
@@ -106,7 +112,7 @@
                         </Button>
                         <Button Classes="caption-btn caption-close"
                                 WindowDecorationProperties.ElementRole="CloseButton"
-                                ToolTip.Tip="Đóng"
+                                ToolTip.Tip="{Binding Loc.WindowCloseTooltip}"
                                 Click="OnCloseClick">
                             <Path Data="M0.5 0.5 L9.5 9.5 M9.5 0.5 L0.5 9.5"
                                   Stroke="{DynamicResource TextPrimaryBrush}"
@@ -135,7 +141,7 @@
                                 Background="Transparent" BorderThickness="0"
                                 CornerRadius="4"
                                 HorizontalAlignment="Left"
-                                ToolTip.Tip="Thu gọn / mở rộng menu"
+                                ToolTip.Tip="{Binding Loc.NavCollapseTooltip}"
                                 Command="{Binding ToggleNavCommand}">
                             <Viewbox Width="17" Height="17">
                                 <Canvas Width="24" Height="24">
@@ -149,7 +155,7 @@
 
                         <!-- Top Nav Items -->
                         <StackPanel Grid.Row="1" Spacing="2">
-                            <TextBlock Text="Dự án &amp; Biên tập"
+                            <TextBlock Text="{Binding Loc.NavSectionProject}"
                                        Classes="nav-section-label"
                                        IsVisible="{Binding !IsNavCollapsed}" />
 
@@ -157,7 +163,7 @@
                             <Button Name="NavImportButton"
                                     Classes="nav-item"
                                     Classes.active="{Binding IsImportPage}"
-                                    ToolTip.Tip="Thư viện"
+                                    ToolTip.Tip="{Binding Loc.NavImport}"
                                     Command="{Binding NavigateCommand}"
                                     CommandParameter="{x:Static m:NavPage.Import}">
                                 <Grid ColumnDefinitions="4,22,*" Margin="4,0,8,0">
@@ -171,7 +177,7 @@
                                                   StrokeLineCap="Round" StrokeJoin="Round" />
                                         </Canvas>
                                     </Viewbox>
-                                    <TextBlock Grid.Column="2" Text="Thư viện"
+                                    <TextBlock Grid.Column="2" Text="{Binding Loc.NavImport}"
                                                FontSize="13" Margin="10,0,0,0"
                                                VerticalAlignment="Center"
                                                TextTrimming="CharacterEllipsis"
@@ -183,7 +189,7 @@
                             <Button Name="NavWorkspaceButton"
                                     Classes="nav-item"
                                     Classes.active="{Binding IsWorkspacePage}"
-                                    ToolTip.Tip="Biên tập truyện"
+                                    ToolTip.Tip="{Binding Loc.NavWorkspace}"
                                     Command="{Binding NavigateCommand}"
                                     CommandParameter="{x:Static m:NavPage.Workspace}">
                                 <Grid ColumnDefinitions="4,22,*,Auto" Margin="4,0,8,0">
@@ -197,7 +203,7 @@
                                                   StrokeLineCap="Round" StrokeJoin="Round" />
                                         </Canvas>
                                     </Viewbox>
-                                    <TextBlock Grid.Column="2" Text="Biên tập truyện"
+                                    <TextBlock Grid.Column="2" Text="{Binding Loc.NavWorkspace}"
                                                FontSize="13" Margin="10,0,0,0"
                                                VerticalAlignment="Center"
                                                TextTrimming="CharacterEllipsis"
@@ -213,7 +219,7 @@
                                 </Grid>
                             </Button>
 
-                            <TextBlock Text="Xử lý &amp; Xuất bản"
+                            <TextBlock Text="{Binding Loc.NavSectionPipeline}"
                                        Classes="nav-section-label"
                                        IsVisible="{Binding !IsNavCollapsed}" />
 
@@ -221,7 +227,7 @@
                             <Button Name="NavTranslationButton"
                                     Classes="nav-item"
                                     Classes.active="{Binding IsTranslationPage}"
-                                    ToolTip.Tip="Dịch thuật AI"
+                                    ToolTip.Tip="{Binding Loc.NavTranslation}"
                                     Command="{Binding NavigateCommand}"
                                     CommandParameter="{x:Static m:NavPage.Translation}">
                                 <Grid ColumnDefinitions="4,22,*,Auto" Margin="4,0,8,0">
@@ -235,7 +241,7 @@
                                                   StrokeLineCap="Round" StrokeJoin="Round" />
                                         </Canvas>
                                     </Viewbox>
-                                    <TextBlock Grid.Column="2" Text="Dịch thuật AI"
+                                    <TextBlock Grid.Column="2" Text="{Binding Loc.NavTranslation}"
                                                FontSize="13" Margin="10,0,0,0"
                                                VerticalAlignment="Center"
                                                TextTrimming="CharacterEllipsis"
@@ -255,7 +261,7 @@
                             <Button Name="NavExportButton"
                                     Classes="nav-item"
                                     Classes.active="{Binding IsExportPage}"
-                                    ToolTip.Tip="Xuất EPUB &amp; ZIP"
+                                    ToolTip.Tip="{Binding Loc.NavExport}"
                                     Command="{Binding NavigateCommand}"
                                     CommandParameter="{x:Static m:NavPage.Export}">
                                 <Grid ColumnDefinitions="4,22,*" Margin="4,0,8,0">
@@ -269,7 +275,7 @@
                                                   StrokeLineCap="Round" StrokeJoin="Round" />
                                         </Canvas>
                                     </Viewbox>
-                                    <TextBlock Grid.Column="2" Text="Xuất EPUB &amp; ZIP"
+                                    <TextBlock Grid.Column="2" Text="{Binding Loc.NavExport}"
                                                FontSize="13" Margin="10,0,0,0"
                                                VerticalAlignment="Center"
                                                TextTrimming="CharacterEllipsis"
@@ -286,7 +292,7 @@
                             <Button Name="NavHistoryButton"
                                     Classes="nav-item"
                                     Classes.active="{Binding IsHistoryPage}"
-                                    ToolTip.Tip="Lịch sử biên tập"
+                                    ToolTip.Tip="{Binding Loc.NavHistory}"
                                     Command="{Binding NavigateCommand}"
                                     CommandParameter="{x:Static m:NavPage.History}">
                                 <Grid ColumnDefinitions="4,22,*" Margin="4,0,8,0">
@@ -300,7 +306,7 @@
                                                   StrokeLineCap="Round" StrokeJoin="Round" />
                                         </Canvas>
                                     </Viewbox>
-                                    <TextBlock Grid.Column="2" Text="Lịch sử biên tập"
+                                    <TextBlock Grid.Column="2" Text="{Binding Loc.NavHistory}"
                                                FontSize="13" Margin="10,0,0,0"
                                                VerticalAlignment="Center"
                                                TextTrimming="CharacterEllipsis"
@@ -312,7 +318,7 @@
                             <Button Name="NavSettingsButton"
                                     Classes="nav-item"
                                     Classes.active="{Binding IsSettingsPage}"
-                                    ToolTip.Tip="Cài đặt"
+                                    ToolTip.Tip="{Binding Loc.NavSettings}"
                                     Command="{Binding NavigateCommand}"
                                     CommandParameter="{x:Static m:NavPage.Settings}">
                                 <Grid ColumnDefinitions="4,22,*" Margin="4,0,8,0">
@@ -328,7 +334,7 @@
                                                   StrokeLineCap="Round" />
                                         </Canvas>
                                     </Viewbox>
-                                    <TextBlock Grid.Column="2" Text="Cài đặt"
+                                    <TextBlock Grid.Column="2" Text="{Binding Loc.NavSettings}"
                                                FontSize="13" Margin="10,0,0,0"
                                                VerticalAlignment="Center"
                                                TextTrimming="CharacterEllipsis"
@@ -359,13 +365,13 @@
                                            Foreground="{DynamicResource WarningFgBrush}"
                                            VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="1"
-                                           Text="Có thay đổi chưa lưu. Hãy hoàn tất biên tập để cập nhật và bật lại nút xuất EPUB / ZIP."
+                                           Text="{Binding Loc.UnsavedBannerMessage}"
                                            FontSize="12.5"
                                            Foreground="{DynamicResource WarningFgBrush}"
                                            VerticalAlignment="Center"
                                            TextWrapping="Wrap" />
                                 <Button Grid.Column="2"
-                                        Content="Hoàn tất biên tập"
+                                        Content="{Binding Loc.FinishEditing}"
                                         Classes="btn-primary btn-sm"
                                         Command="{Binding SaveEditionCommand}" />
                             </Grid>
@@ -438,7 +444,7 @@
                             BorderThickness="0,1,0,0"
                             Padding="22,14">
                         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                            <Button Content="Hủy" Classes="fluent-btn" Command="{Binding ConfirmCancelCommand}" />
+                            <Button Content="{Binding Loc.Cancel}" Classes="fluent-btn" Command="{Binding ConfirmCancelCommand}" />
                             <Button Content="{Binding ConfirmDialogOkLabel}"
                                     Classes="btn-primary"
                                     IsVisible="{Binding !IsConfirmDialogDanger}"

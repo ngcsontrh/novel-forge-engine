@@ -28,6 +28,9 @@ internal sealed class HistoryEntryEntity
     /// <summary>Gets or sets the Unix timestamp (seconds) when the snapshot was recorded.</summary>
     public long CreatedTimestamp { get; set; }
 
+    /// <summary>Gets or sets the Zstandard-compressed UTF-8 JSON snapshot (excluding <c>OrigContent</c>).</summary>
+    public byte[]? SnapshotData { get; set; }
+
     /// <summary>Gets or sets the associated book navigation property.</summary>
     public BookEntity? Book { get; set; }
 }

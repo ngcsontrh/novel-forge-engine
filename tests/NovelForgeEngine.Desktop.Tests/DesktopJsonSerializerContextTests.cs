@@ -1,4 +1,5 @@
 using System.Text.Json;
+using NovelForgeEngine.Desktop.Models;
 using NovelForgeEngine.Desktop.Services.Sidecar;
 
 namespace NovelForgeEngine.Desktop.Tests;
@@ -103,5 +104,41 @@ public sealed class DesktopJsonSerializerContextTests
         string resJson = JsonSerializer.Serialize(result, DesktopJsonSerializerContext.Default.DownloadModelResultDto);
         var resCopy = JsonSerializer.Deserialize(resJson, DesktopJsonSerializerContext.Default.DownloadModelResultDto);
         Assert.Equal(result, resCopy);
+    }
+
+    [Fact]
+    public void BookSnapshotDto_RoundTrip_PreservesVolumesChaptersAndDictionary()
+    {
+        string longBody = string.Join("\n\n", Enumerable.Repeat("Đây là một đoạn văn bản tiếng Việt lặp lại để kiểm tra nén Zstandard trong .NET 11.", 20));
+        var snapshot = new BookSnapshotDto(
+            BookId: "b1",
+            Title: "Vấn Đạo",
+            Author: "Tác Giả",
+            Language: "vi",
+            Tags: "Tiên hiệp, Kiếm hiệp",
+            Description: "Mô tả ngắn.",
+            SourceFile: "van_dao.epub",
+            ActiveChapterId: "c1",
+            Volumes: [new VolumeSnapshotDto("v1", "Tập 1", IsExpanded: true)],
+            Chapters:
+            [
+                new ChapterSnapshotDto("c1", "v1", IsSelected: true, ChapterStatus.Edited, "第一章", "Chương 1", longBody),
+            ],
+            DictionaryEntries: [new DictionaryEntrySnapshotDto("林轩", "Lâm Hiên")]);
+
+        byte[] rawJsonBytes = JsonSerializer.SerializeToUtf8Bytes(snapshot, DesktopJsonSerializerContext.Default.BookSnapshotDto);
+        byte[] compressed = BookSnapshotCodec.Encode(snapshot);
+        Assert.True(compressed.Length < rawJsonBytes.Length);
+
+        var copy = BookSnapshotCodec.Decode(compressed);
+        Assert.NotNull(copy);
+        Assert.Equal("b1", copy.BookId);
+        Assert.Equal("Vấn Đạo", copy.Title);
+        Assert.Single(copy.Volumes);
+        Assert.Single(copy.Chapters);
+        Assert.Equal(ChapterStatus.Edited, copy.Chapters[0].Status);
+        Assert.Equal(longBody, copy.Chapters[0].TransContent);
+        Assert.Single(copy.DictionaryEntries);
+        Assert.Equal("Lâm Hiên", copy.DictionaryEntries[0].Target);
     }
 }

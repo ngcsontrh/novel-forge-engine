@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
+using NovelForgeEngine.Desktop.Localization;
 
 namespace NovelForgeEngine.Desktop.Models;
 
@@ -262,17 +263,23 @@ internal sealed partial class BookProject : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowPlaceholderCover))]
     [NotifyPropertyChangedFor(nameof(CoverDimLabel))]
+    [NotifyPropertyChangedFor(nameof(HasCoverDimensions))]
     public partial bool HasCover { get; set; }
 
     /// <summary>Gets or sets the cover image width in pixels (<c>0</c> when absent).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CoverDimLabel))]
+    [NotifyPropertyChangedFor(nameof(HasCoverDimensions))]
     public partial int CoverWidth { get; set; }
 
     /// <summary>Gets or sets the cover image height in pixels (<c>0</c> when absent).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CoverDimLabel))]
+    [NotifyPropertyChangedFor(nameof(HasCoverDimensions))]
     public partial int CoverHeight { get; set; }
+
+    /// <summary>Gets a value indicating whether valid cover dimensions are available.</summary>
+    public bool HasCoverDimensions => HasCover && CoverWidth > 0 && CoverHeight > 0;
 
     /// <summary>Gets the formatted cover dimensions badge label for the UI.</summary>
     public string CoverDimLabel =>
@@ -362,7 +369,13 @@ internal sealed partial class DictionaryEntryItem : ObservableObject
 /// <summary>
 /// Represents a saved edition snapshot in the local history table.
 /// </summary>
-internal sealed record HistoryEntry(string Id, string Title, string Source, int Chapters, string Date)
+internal sealed record HistoryEntry(
+    string Id,
+    string Title,
+    string Source,
+    int Chapters,
+    string Date,
+    string? BookId = null)
 {
     /// <summary>Gets the formatted chapter count cell text.</summary>
     public string ChaptersLabel => $"{Chapters} chương";
@@ -464,8 +477,9 @@ internal sealed partial class ModelVariantItem : ObservableObject
     /// <summary>Gets the precision badge label.</summary>
     public string DtypeLabel { get; }
 
-    /// <summary>Gets the short hint describing speed/quality tradeoff.</summary>
-    public string Hint { get; }
+    /// <summary>Gets or sets the short hint describing speed/quality tradeoff.</summary>
+    [ObservableProperty]
+    public partial string Hint { get; set; } = string.Empty;
 
     /// <summary>Gets or sets a value indicating whether all files for this variant exist locally.</summary>
     [ObservableProperty]
@@ -473,9 +487,33 @@ internal sealed partial class ModelVariantItem : ObservableObject
     [NotifyPropertyChangedFor(nameof(ActionLabel))]
     public partial bool IsInstalled { get; set; }
 
+    private string _installedLabel = "Đã cài";
+    private string _notInstalledLabel = "Chưa cài";
+    private string _redownloadLabel = "Tải lại";
+    private string _downloadLabel = "Tải về";
+
     /// <summary>Gets the localized installation status text.</summary>
-    public string StatusLabel => IsInstalled ? "Đã cài" : "Chưa cài";
+    public string StatusLabel => IsInstalled ? _installedLabel : _notInstalledLabel;
 
     /// <summary>Gets the localized download button text.</summary>
-    public string ActionLabel => IsInstalled ? "Tải lại" : "Tải về";
+    public string ActionLabel => IsInstalled ? _redownloadLabel : _downloadLabel;
+
+    /// <summary>
+    /// Updates localized display labels for this model variant.
+    /// </summary>
+    /// <param name="loc">Active localization strings instance.</param>
+    public void ApplyLocalization(AppStrings loc)
+    {
+        ArgumentNullException.ThrowIfNull(loc);
+        string localizedHint = loc.GetModelHint(ModelId, Dtype);
+        if (!string.IsNullOrEmpty(localizedHint))
+            Hint = localizedHint;
+
+        _installedLabel = loc.ModelInstalled;
+        _notInstalledLabel = loc.ModelNotInstalled;
+        _redownloadLabel = loc.ModelRedownload;
+        _downloadLabel = loc.ModelDownload;
+        OnPropertyChanged(nameof(StatusLabel));
+        OnPropertyChanged(nameof(ActionLabel));
+    }
 }

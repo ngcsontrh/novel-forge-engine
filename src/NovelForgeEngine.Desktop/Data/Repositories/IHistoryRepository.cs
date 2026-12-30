@@ -20,12 +20,22 @@ internal interface IHistoryRepository
     /// <param name="bookId">Optional owning book identifier.</param>
     /// <param name="entry">History entry to insert.</param>
     /// <param name="createdTimestamp">Unix timestamp (seconds) for sorting.</param>
+    /// <param name="snapshotData">Optional Zstandard-compressed snapshot payload.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     Task AddAsync(
         string? bookId,
         HistoryEntry entry,
         long createdTimestamp,
+        byte[]? snapshotData = null,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Loads the Zstandard-compressed snapshot bytes for a single history entry.
+    /// </summary>
+    /// <param name="historyId">History entry identifier.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The stored snapshot bytes, or <see langword="null"/> if absent.</returns>
+    Task<byte[]?> LoadSnapshotAsync(string historyId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Updates an existing edition history snapshot.
@@ -34,12 +44,16 @@ internal interface IHistoryRepository
     /// <param name="title">Updated snapshot title.</param>
     /// <param name="chapters">Updated chapter count.</param>
     /// <param name="updatedTimestamp">Unix timestamp (seconds) for the overwrite.</param>
+    /// <param name="bookId">Optional owning book identifier to update.</param>
+    /// <param name="snapshotData">Optional Zstandard-compressed snapshot payload to overwrite.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     Task UpdateAsync(
         string historyId,
         string title,
         int chapters,
         long updatedTimestamp,
+        string? bookId = null,
+        byte[]? snapshotData = null,
         CancellationToken cancellationToken = default);
 
     /// <summary>

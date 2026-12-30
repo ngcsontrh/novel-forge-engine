@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 
 namespace NovelForgeEngine.Desktop.Views;
 
@@ -34,8 +35,15 @@ public partial class MainWindow : Window
 
     private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (e.Handled || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
+
+        if (e.Source is Visual visual
+            && visual.GetSelfAndVisualAncestors().Any(v =>
+                ReferenceEquals(v, TitleBarRightTools) || v is ComboBox or Button or TextBox))
+        {
+            return;
+        }
 
         if (e.ClickCount == 2)
         {

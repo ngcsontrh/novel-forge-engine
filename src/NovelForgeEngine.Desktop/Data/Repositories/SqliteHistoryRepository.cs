@@ -14,19 +14,29 @@ internal sealed class SqliteHistoryRepository(INovelDbContextFactory contextFact
         Task.Run<IReadOnlyList<HistoryEntry>>(async () =>
         {
             await using var db = await contextFactory.CreateContextAsync(cancellationToken).ConfigureAwait(false);
-            var entities = await db.HistoryEntries
+            var rows = await db.HistoryEntries
                 .AsNoTracking()
                 .OrderByDescending(h => h.CreatedTimestamp)
+                .Select(h => new
+                {
+                    h.Id,
+                    h.Title,
+                    h.Source,
+                    h.Chapters,
+                    h.CreatedTimestamp,
+                    h.BookId,
+                })
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
 
-            return entities
+            return rows
                 .Select(h => new HistoryEntry(
                     h.Id,
                     h.Title,
                     h.Source,
                     h.Chapters,
-                    SqliteNovelDbContextFactory.FormatTimestamp(h.CreatedTimestamp)))
+                    SqliteNovelDbContextFactory.FormatTimestamp(h.CreatedTimestamp),
+                    h.BookId))
                 .ToList();
         }, cancellationToken);
 
@@ -35,6 +45,7 @@ internal sealed class SqliteHistoryRepository(INovelDbContextFactory contextFact
         string? bookId,
         HistoryEntry entry,
         long createdTimestamp,
+        byte[]? snapshotData = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(entry);
@@ -50,9 +61,27 @@ internal sealed class SqliteHistoryRepository(INovelDbContextFactory contextFact
                 Source = entry.Source,
                 Chapters = entry.Chapters,
                 CreatedTimestamp = createdTimestamp,
+                SnapshotData = snapshotData,
             });
 
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<byte[]?> LoadSnapshotAsync(string historyId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(historyId);
+
+        return Task.Run(async () =>
+        {
+            await using var db = await contextFactory.CreateContextAsync(cancellationToken).ConfigureAwait(false);
+            return await db.HistoryEntries
+                .AsNoTracking()
+                .Where(h => h.Id == historyId)
+                .Select(h => h.SnapshotData)
+                .FirstOrDefaultAsync(cancellationToken)
+                .ConfigureAwait(false);
         }, cancellationToken);
     }
 
@@ -62,6 +91,8 @@ internal sealed class SqliteHistoryRepository(INovelDbContextFactory contextFact
         string title,
         int chapters,
         long updatedTimestamp,
+        string? bookId = null,
+        byte[]? snapshotData = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(historyId);
@@ -78,6 +109,10 @@ internal sealed class SqliteHistoryRepository(INovelDbContextFactory contextFact
             entity.Title = title;
             entity.Chapters = chapters;
             entity.CreatedTimestamp = updatedTimestamp;
+            if (bookId is not null)
+                entity.BookId = bookId;
+            if (snapshotData is not null)
+                entity.SnapshotData = snapshotData;
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }, cancellationToken);
     }

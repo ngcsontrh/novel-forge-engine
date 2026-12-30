@@ -345,6 +345,144 @@ public sealed class DesktopUiViewModelTests : IDisposable
         Assert.Equal(string.Empty, vm.TransContent);
     }
 
+    [Fact]
+    public async Task History_SaveEditReopenAndOverwrite_RestoresRealSnapshot()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        string epubPath = Path.Combine(_tempDir, "history_book.epub");
+        CreateSampleEpub(epubPath);
+
+        using var factory = new SqliteNovelDbContextFactory(_dbPath);
+        var bookRepo = new SqliteBookRepository(factory);
+        var chapterRepo = new SqliteChapterRepository(factory);
+        var dictRepo = new SqliteDictionaryRepository(factory);
+        var historyRepo = new SqliteHistoryRepository(factory);
+
+        var vm = new MainViewModel(
+            new EbookImportService(),
+            bookRepo,
+            chapterRepo,
+            dictRepo,
+            historyRepo);
+        await vm.LoadLibraryAsync(ct);
+        await vm.ImportEbookCommand.ExecuteAsync(epubPath);
+
+        // Save edition #1
+        vm.MetaTitle = "Vấn Đạo v1";
+        vm.TransTitle = "Chương 1 v1";
+        vm.TransContent = "Nội dung v1.";
+        await vm.SaveChapterCommand.ExecuteAsync(null);
+        vm.NewDictSource = "林轩";
+        vm.NewDictTarget = "Lâm Hiên v1";
+        await vm.AddDictionaryEntryCommand.ExecuteAsync(null);
+        await vm.SaveEditionCommand.ExecuteAsync(null);
+        Assert.Single(vm.HistoryEntries);
+        var snap1 = vm.HistoryEntries[0];
+
+        // Modify book to v2
+        vm.MetaTitle = "Vấn Đạo v2";
+        vm.TransTitle = "Chương 1 v2";
+        vm.TransContent = "Nội dung v2 đã đổi.";
+        await vm.SaveChapterCommand.ExecuteAsync(null);
+        await vm.DeleteDictionaryEntryCommand.ExecuteAsync(vm.ActiveBook!.DictionaryEntries[0]);
+        Assert.Equal("Vấn Đạo v2", vm.ActiveBook.Title);
+        Assert.Empty(vm.ActiveBook.DictionaryEntries);
+
+        // Reopen snapshot #1 -> restores metadata, chapter content, and dictionary in memory & SQLite
+        // while preserving OrigContent even though it is omitted from the Zstd snapshot payload.
+        await vm.OpenHistoryCommand.ExecuteAsync(snap1);
+        Assert.Equal(NavPage.Workspace, vm.SelectedPage);
+        Assert.Equal("Vấn Đạo v1", vm.ActiveBook.Title);
+        Assert.Equal("Chương 1 v1", vm.ActiveChapter?.TransTitle);
+        Assert.Equal("Nội dung v1.", vm.ActiveChapter?.TransContent);
+        Assert.Equal("Nội dung một.", vm.ActiveChapter?.OrigContent);
+        Assert.Single(vm.ActiveBook.DictionaryEntries);
+        Assert.Equal("Lâm Hiên v1", vm.ActiveBook.DictionaryEntries[0].Target);
+
+        var reloadedFromDb = (await bookRepo.LoadAllAsync(ct)).Single();
+        Assert.Equal("Vấn Đạo v1", reloadedFromDb.Title);
+        Assert.Equal("Nội dung v1.", reloadedFromDb.Chapters[0].TransContent);
+        Assert.Equal("Nội dung một.", reloadedFromDb.Chapters[0].OrigContent);
+
+        // Edit to v3 and overwrite snapshot #1
+        vm.MetaTitle = "Vấn Đạo v3";
+        vm.TransContent = "Nội dung v3.";
+        await vm.SaveChapterCommand.ExecuteAsync(null);
+        vm.RequestOverwriteHistoryCommand.Execute(snap1);
+        vm.ConfirmOkCommand.Execute(null);
+        for (int i = 0; i < 30 && !vm.HistoryEntries[0].Title.StartsWith("Vấn Đạo v3", StringComparison.Ordinal); i++)
+            await Task.Delay(25, ct);
+        Assert.StartsWith("Vấn Đạo v3", vm.HistoryEntries[0].Title, StringComparison.Ordinal);
+
+        // Delete the book from library, then reopen overwritten snapshot #1 -> recreates book with v3 content
+        string deletedBookId = vm.ActiveBook.Id;
+        vm.RequestDeleteBookCommand.Execute(vm.ActiveBook);
+        vm.ConfirmOkCommand.Execute(null);
+        for (int i = 0; i < 30 && vm.Books.Count > 0; i++)
+            await Task.Delay(25, ct);
+        Assert.Empty(vm.Books);
+
+        await vm.OpenHistoryCommand.ExecuteAsync(vm.HistoryEntries[0]);
+        Assert.Single(vm.Books);
+        Assert.Equal(deletedBookId, vm.ActiveBook?.Id);
+        Assert.Equal("Vấn Đạo v3", vm.ActiveBook?.Title);
+        Assert.Equal("Nội dung v3.", vm.ActiveChapter?.TransContent);
+    }
+
+    [Fact]
+    public void Localization_SwitchingLanguage_UpdatesLocAndDynamicStrings()
+    {
+        var vm = new MainViewModel();
+
+        // Default Vietnamese (Strings.resx)
+        Assert.Equal("Thư viện", vm.Loc.NavImport);
+        Assert.Equal("Tối", vm.ThemeToggleLabel);
+        Assert.Equal("Đã lưu cục bộ", vm.EditionStateText);
+        Assert.Equal("Engine: Chưa kết nối", vm.StatusBarEngineText);
+        Assert.Equal("Không nhúng", vm.ExportCoverSummary);
+        Assert.Equal("Chưa cài", vm.ModelCatalog[0].StatusLabel);
+        Assert.Equal("Cài đặt ứng dụng", vm.Loc.SettingsPageTitle);
+        Assert.Equal("Chia thành 3 tập (quyển)", vm.Loc.FormatVolumesCount(3));
+        Assert.Contains("SQLite", vm.Loc.HistoryPageSubtitle, StringComparison.Ordinal);
+        Assert.DoesNotContain("IndexedDB", vm.Loc.HistoryPageSubtitle, StringComparison.OrdinalIgnoreCase);
+
+        // Switch to English (Strings.en.resx satellite assembly)
+        vm.SelectedLanguageIndex = 1;
+        Assert.Equal("Library", vm.Loc.NavImport);
+        Assert.Equal("Dark", vm.ThemeToggleLabel);
+        Assert.Equal("Saved locally", vm.EditionStateText);
+        Assert.Equal("Engine: Disconnected", vm.StatusBarEngineText);
+        Assert.Equal("None", vm.ExportCoverSummary);
+        Assert.Equal("Not installed", vm.ModelCatalog[0].StatusLabel);
+        Assert.Equal("Download", vm.ModelCatalog[0].ActionLabel);
+        Assert.Equal("Application Settings", vm.Loc.SettingsPageTitle);
+        Assert.Equal("Split into 3 volumes", vm.Loc.FormatVolumesCount(3));
+        Assert.Contains("SQLite", vm.Loc.HistoryPageSubtitle, StringComparison.Ordinal);
+        Assert.DoesNotContain("bản mẫu", vm.ToastMessage, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("English", vm.ToastMessage, StringComparison.Ordinal);
+
+        // Switch to Simplified Chinese (Strings.zh-Hans.resx satellite assembly)
+        vm.SelectedLanguageIndex = 2;
+        Assert.Equal("书库", vm.Loc.NavImport);
+        Assert.Equal("深色", vm.ThemeToggleLabel);
+        Assert.Equal("已本地保存", vm.EditionStateText);
+        Assert.Equal("引擎：未连接", vm.StatusBarEngineText);
+        Assert.Equal("不嵌入", vm.ExportCoverSummary);
+        Assert.Equal("未安装", vm.ModelCatalog[0].StatusLabel);
+        Assert.Equal("下载", vm.ModelCatalog[0].ActionLabel);
+        Assert.Equal("应用设置", vm.Loc.SettingsPageTitle);
+        Assert.Equal("分为 3 卷", vm.Loc.FormatVolumesCount(3));
+        Assert.Contains("SQLite", vm.Loc.HistoryPageSubtitle, StringComparison.Ordinal);
+        Assert.Contains("简体中文", vm.ToastMessage, StringComparison.Ordinal);
+
+        // Switch back to Vietnamese
+        vm.SelectedLanguageIndex = 0;
+        Assert.Equal("Thư viện", vm.Loc.NavImport);
+        Assert.Equal("Tối", vm.ThemeToggleLabel);
+        Assert.Equal("Chưa cài", vm.ModelCatalog[0].StatusLabel);
+        Assert.Equal("Tải về", vm.ModelCatalog[0].ActionLabel);
+    }
+
     private static void CreateSampleEpub(string path)
     {
         using var stream = File.Create(path);

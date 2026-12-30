@@ -10,8 +10,8 @@
 
             <!-- Page Header -->
             <StackPanel Spacing="4">
-                <TextBlock Text="Nhập Ebook &amp; Thư viện" Classes="page-title" />
-                <TextBlock Text="Nhập tệp ebook (EPUB, MOBI, AZW3, AZW, PRC) từ máy; chỉ giữ lại văn bản thuần để biên tập và dịch AI."
+                <TextBlock Text="{Binding Loc.ImportPageTitle}" Classes="page-title" />
+                <TextBlock Text="{Binding Loc.ImportPageSubtitle}"
                            Classes="page-subtitle" />
             </StackPanel>
 
@@ -36,16 +36,16 @@
                             </Canvas>
                         </Viewbox>
                     </Border>
-                    <TextBlock Text="Kéo thả tệp ebook vào đây"
+                    <TextBlock Text="{Binding Loc.DropzoneTitle}"
                                FontSize="16" FontWeight="SemiBold"
                                HorizontalAlignment="Center" />
-                    <TextBlock Text="Hỗ trợ EPUB, MOBI, AZW3, AZW, PRC (qua OxyMobi). Sau khi nhập sẽ tự động loại bỏ hình ảnh/định dạng, chỉ giữ lại văn bản thuần và tách tập/chương sẵn sàng để biên tập hoặc dịch AI."
+                    <TextBlock Text="{Binding Loc.DropzoneDescription}"
                                FontSize="13"
                                Foreground="{DynamicResource TextSecondaryBrush}"
                                TextAlignment="Center"
                                TextWrapping="Wrap"
                                MaxWidth="580" />
-                    <Button Content="Chọn tệp từ máy tính"
+                    <Button Content="{Binding Loc.PickEbookButton}"
                             Classes="fluent-btn"
                             HorizontalAlignment="Center"
                             Margin="0,2,0,0"
@@ -57,21 +57,21 @@
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
                 <Border Grid.Column="0" Classes="stat-tile">
                     <StackPanel Spacing="4">
-                        <TextBlock Text="Chương đã nạp" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding Loc.StatLoadedChapters}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                         <TextBlock Text="{Binding TotalChaptersText}" FontSize="22" FontWeight="SemiBold" />
                         <TextBlock Text="{Binding VolumesCountText}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="1" Classes="stat-tile">
                     <StackPanel Spacing="4">
-                        <TextBlock Text="Tiến độ dịch AI" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding Loc.StatTranslationProgress}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                         <TextBlock Text="{Binding TranslatedPercentText}" FontSize="22" FontWeight="SemiBold" />
                         <ProgressBar Classes="fluent-progress" Value="{Binding TranslatedPercent}" Margin="0,5,0,0" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="2" Classes="stat-tile">
                     <StackPanel Spacing="4">
-                        <TextBlock Text="Trạng thái bản biên tập" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding Loc.StatEditionState}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                         <TextBlock Text="{Binding EditionStateText}"
                                    FontSize="17"
                                    FontWeight="SemiBold"
@@ -87,7 +87,7 @@
             <StackPanel Spacing="10">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <TextBlock Text="Tất cả sách" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Loc.AllBooks}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
                         <Border Classes="badge badge-neutral">
                             <TextBlock Text="{Binding LibraryCountText}"
                                        FontSize="11" FontWeight="SemiBold"
@@ -100,21 +100,21 @@
                                  Height="30"
                                  Classes="fluent-input"
                                  FontSize="12"
-                                 PlaceholderText="Tìm tên truyện, tác giả..."
+                                 PlaceholderText="{Binding Loc.LibrarySearchPlaceholder}"
                                  Text="{Binding LibrarySearchQuery, Mode=TwoWay}" />
-                        <TextBlock Text="Sắp xếp:" FontSize="12"
+                        <TextBlock Text="{Binding Loc.SortLabel}" FontSize="12"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    VerticalAlignment="Center" />
                         <ComboBox Width="185"
                                   Height="30"
                                   FontSize="12"
                                   SelectedIndex="{Binding SelectedLibrarySortIndex, Mode=TwoWay}">
-                            <ComboBoxItem Content="Cập nhật mới nhất" />
-                            <ComboBoxItem Content="Tên truyện (A → Z)" />
-                            <ComboBoxItem Content="Tên truyện (Z → A)" />
-                            <ComboBoxItem Content="Số chương (Nhiều nhất)" />
-                            <ComboBoxItem Content="Số chương (Ít nhất)" />
-                            <ComboBoxItem Content="Tác giả (A → Z)" />
+                            <ComboBoxItem Content="{Binding Loc.SortNewest}" />
+                            <ComboBoxItem Content="{Binding Loc.SortTitleAsc}" />
+                            <ComboBoxItem Content="{Binding Loc.SortTitleDesc}" />
+                            <ComboBoxItem Content="{Binding Loc.SortChaptersDesc}" />
+                            <ComboBoxItem Content="{Binding Loc.SortChaptersAsc}" />
+                            <ComboBoxItem Content="{Binding Loc.SortAuthorAsc}" />
                         </ComboBox>
                     </StackPanel>
                 </Grid>
@@ -174,12 +174,23 @@
                                                            Margin="0,2,0,0" />
                                                 <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                                     <Border Classes="book-badge" Classes.active="{Binding IsActive}">
-                                                        <TextBlock Text="{Binding StateBadgeText}" Classes="book-badge-text" />
+                                                        <Panel>
+                                                            <TextBlock Text="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Loc.BookBadgeActive}"
+                                                                       Classes="book-badge-text"
+                                                                       IsVisible="{Binding IsActive}" />
+                                                            <TextBlock Text="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Loc.BookBadgeSaved}"
+                                                                       Classes="book-badge-text"
+                                                                       IsVisible="{Binding !IsActive}" />
+                                                        </Panel>
                                                     </Border>
-                                                    <TextBlock Text="{Binding ChapterCountText}"
-                                                               FontSize="11.5"
-                                                               Foreground="{DynamicResource TextTertiaryBrush}"
-                                                               VerticalAlignment="Center" />
+                                                    <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding ChapterCount}"
+                                                                   FontSize="11.5"
+                                                                   Foreground="{DynamicResource TextTertiaryBrush}" />
+                                                        <TextBlock Text="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Loc.ChapterUnit}"
+                                                                   FontSize="11.5"
+                                                                   Foreground="{DynamicResource TextTertiaryBrush}" />
+                                                    </StackPanel>
                                                     <TextBlock Text="{Binding UpdatedSuffix}"
                                                                FontSize="11.5"
                                                                Foreground="{DynamicResource TextTertiaryBrush}"
@@ -197,7 +208,7 @@
                                             FontWeight="SemiBold"
                                             HorizontalAlignment="Right"
                                             VerticalAlignment="Top"
-                                            ToolTip.Tip="Xóa sách"
+                                            ToolTip.Tip="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Loc.DeleteBookTooltip}"
                                             Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).RequestDeleteBookCommand}"
                                             CommandParameter="{Binding}" />
                                 </Grid>

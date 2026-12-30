@@ -26,7 +26,7 @@ internal sealed partial class MainViewModel
     public partial string EngineStatusText { get; set; } = "Chưa kiểm tra";
 
     /// <summary>Gets the bottom status bar engine text.</summary>
-    public string StatusBarEngineText => IsEngineOnline ? "Engine: Đang chạy" : "Engine: Chưa kết nối";
+    public string StatusBarEngineText => IsEngineOnline ? Loc.StatusBarEngineOnline : Loc.StatusBarEngineOffline;
 
     /// <summary>Gets or sets the source language dropdown index.</summary>
     [ObservableProperty]
@@ -93,7 +93,7 @@ internal sealed partial class MainViewModel
     public partial int BatchSize { get; set; } = 5;
 
     /// <summary>Gets the formatted batch size badge label.</summary>
-    public string BatchSizeText => $"{BatchSize} chương / batch";
+    public string BatchSizeText => Loc.FormatBatchSize(BatchSize);
 
     /// <summary>Gets or sets the batch translation progress percentage (0–100).</summary>
     [ObservableProperty]
@@ -270,14 +270,14 @@ internal sealed partial class MainViewModel
         if (_sidecarClient is null)
         {
             IsEngineOnline = false;
-            EngineStatusText = "Chưa kết nối";
+            EngineStatusText = Loc.EngineDisconnected;
             AppendLog("Chưa kết nối Novel Forge Engine sidecar.", "warn");
             ShowToast("Chưa kết nối Novel Forge Engine.");
             return;
         }
 
         IsEngineOnline = false;
-        EngineStatusText = "Đang kiểm tra…";
+        EngineStatusText = Loc.EngineChecking;
         try
         {
             var health = await _sidecarClient.GetHealthAsync(CancellationToken.None);
@@ -287,7 +287,7 @@ internal sealed partial class MainViewModel
             if (health.Ok)
             {
                 IsEngineOnline = true;
-                EngineStatusText = "Sẵn sàng";
+                EngineStatusText = Loc.EngineReady;
                 StatusText = $"Healthy · default={health.DefaultModel} ({health.DefaultDtype}) · loaded={health.InferenceLoadedModels.Count}";
                 AppendLog($"Kiểm tra Novel Forge Engine: OK ({health.Models.Count} model).", "ok");
                 ShowToast("Novel Forge Engine (stdin) sẵn sàng.");
@@ -295,7 +295,7 @@ internal sealed partial class MainViewModel
             else
             {
                 IsEngineOnline = false;
-                EngineStatusText = "Không sẵn sàng";
+                EngineStatusText = Loc.EngineUnhealthy;
                 StatusText = "Sidecar reported unhealthy";
                 AppendLog("Novel Forge Engine phản hồi không khỏe mạnh.", "warn");
                 ShowToast("Novel Forge Engine không sẵn sàng.");
@@ -304,7 +304,7 @@ internal sealed partial class MainViewModel
         catch (Exception ex) when (ex is SidecarException or OperationCanceledException)
         {
             IsEngineOnline = false;
-            EngineStatusText = "Lỗi kết nối";
+            EngineStatusText = Loc.EngineError;
             StatusText = ex is OperationCanceledException
                 ? "Health check cancelled."
                 : $"Error: {ex.Message}";
@@ -709,40 +709,92 @@ internal sealed partial class MainViewModel
         bool hasCover = ActiveBook?.HasCover == true && ExportIncludeCover;
         var options = BuildCurrentEpubOptions();
 
-        ExportCountSummary = $"{selected} chương";
+        ExportCountSummary = Loc.FormatExportCount(selected);
         ExportTranslatedSummary = $"{trans}/{selected}";
         ExportCoverSummary = !hasCover
-            ? "Không nhúng"
+            ? Loc.ExportCoverNone
             : ExportCompressCover
                 ? $"JPEG {options.CoverMaxWidth}px ({options.CoverQuality}%)"
-                : "Ảnh gốc";
-        ExportZipSummary = $"Mức {options.CompressionLevel}";
+                : Loc.ExportCoverOriginal;
+        ExportZipSummary = Loc.FormatExportZipLevel(options.CompressionLevel);
 
         IsSplitValueEnabled = options.SplitMode != EpubSplitMode.None;
-        SplitValueLabel = options.SplitMode == EpubSplitMode.Parts ? "Số phần muốn chia" : "Số chương mỗi phần";
+        SplitValueLabel = options.SplitMode == EpubSplitMode.Parts ? Loc.SplitValueLabelParts : Loc.SplitValueLabelChapters;
 
         int parts = EpubChapterSplitter.EstimatePartCount(selected, options);
         if (options.SplitMode == EpubSplitMode.None || selected <= 1 || parts <= 1)
         {
-            SplitPreviewText = $"{selected} chương đã chọn sẽ được xuất thành 1 tệp EPUB duy nhất.";
+            SplitPreviewText = Loc.FormatSplitSingle(selected);
         }
         else
         {
             int perPart = (int)Math.Ceiling((double)selected / parts);
-            SplitPreviewText = $"Sẽ xuất {parts} tệp EPUB (~{perPart} chương/phần).";
+            SplitPreviewText = Loc.FormatSplitMultiple(parts, perPart);
         }
     }
 
     // ===== HISTORY COMMANDS =====
 
     [RelayCommand]
-    private void OpenHistory(HistoryEntry? entry)
+    private async Task OpenHistoryAsync(HistoryEntry? entry)
     {
         if (entry is null)
             return;
 
-        ShowToast("Đã nạp lại bản biên tập từ lịch sử.");
-        SelectedPage = NavPage.Workspace;
+        byte[]? snapshotData = _historyRepository is not null
+            ? await _historyRepository.LoadSnapshotAsync(entry.Id)
+            : null;
+        if (snapshotData is not { Length: > 0 })
+            _inMemoryHistorySnapshots.TryGetValue(entry.Id, out snapshotData);
+
+        var snapshot = BookSnapshotCodec.Decode(snapshotData);
+        if (snapshot is not null)
+        {
+            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            string targetId = string.IsNullOrWhiteSpace(snapshot.BookId) ? (entry.BookId ?? string.Empty) : snapshot.BookId;
+            var existing = !string.IsNullOrWhiteSpace(targetId)
+                ? Books.FirstOrDefault(b => string.Equals(b.Id, targetId, StringComparison.Ordinal))
+                : null;
+
+            BookProject targetBook;
+            if (existing is not null)
+            {
+                ApplySnapshotToBook(existing, snapshot, now);
+                targetBook = existing;
+            }
+            else
+            {
+                targetBook = CreateBookFromSnapshot(snapshot, now);
+                Books.Insert(0, targetBook);
+            }
+
+            if (_bookRepository is not null)
+                await _bookRepository.SaveAsync(targetBook);
+            if (_dictionaryFileExporter is not null)
+                await _dictionaryFileExporter.SyncBookDictionaryAsync(targetBook.Id, targetBook.Title, targetBook.DictionaryEntries);
+
+            SwitchToBook(targetBook, notifyToast: false);
+            RebuildLibraryFilter();
+            EditorDirtyText = Loc.EditorSaved;
+            SetDirty(false, Loc.FormatHistoryRestoredStatus(entry.Title));
+            SelectedPage = NavPage.Workspace;
+            ShowToast(Loc.FormatHistoryRestoredToast(entry.Title));
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(entry.BookId))
+        {
+            var existingBook = Books.FirstOrDefault(b => string.Equals(b.Id, entry.BookId, StringComparison.Ordinal));
+            if (existingBook is not null)
+            {
+                SwitchToBook(existingBook, notifyToast: false);
+                SelectedPage = NavPage.Workspace;
+                ShowToast(Loc.FormatHistoryLegacyOpened(existingBook.Title));
+                return;
+            }
+        }
+
+        ShowToast(Loc.ToastHistoryUnavailable);
     }
 
     [RelayCommand]
@@ -752,9 +804,9 @@ internal sealed partial class MainViewModel
             return;
 
         OpenConfirmDialog(
-            "Ghi đè bản biên tập",
-            "Ghi đè bản biên tập này bằng nội dung hiện tại?",
-            "Ghi đè",
+            Loc.DialogOverwriteHistoryTitle,
+            Loc.DialogOverwriteHistoryMessage,
+            Loc.HistoryOverwrite,
             () => _ = OverwriteHistoryAsync(entry));
     }
 
@@ -765,9 +817,9 @@ internal sealed partial class MainViewModel
             return;
 
         OpenConfirmDialog(
-            "Xóa bản biên tập",
-            "Xóa bản biên tập này khỏi lịch sử cục bộ?",
-            "Xóa",
+            Loc.DialogDeleteHistoryTitle,
+            Loc.DialogDeleteHistoryMessage,
+            Loc.Delete,
             () => _ = DeleteHistoryAsync(entry),
             isDanger: true);
     }
@@ -777,18 +829,35 @@ internal sealed partial class MainViewModel
         if (ActiveBook is null)
             return;
 
+        await CommitActiveChapterIfModifiedAsync();
+        await FlushPendingDictionaryAutoSaveAsync();
+
         long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         int selected = ActiveBook.Chapters.Count(c => c.IsSelected);
+        string ext = Path.GetExtension(ActiveBook.SourceFile).TrimStart('.').ToUpperInvariant();
+        string source = string.IsNullOrWhiteSpace(ext) ? "EPUB" : ext;
         string title = $"{ActiveBook.Title} — {DateTime.Now.ToString("dd/MM HH:mm", CultureInfo.InvariantCulture)}";
+        byte[] snapshotData = CreateBookSnapshotBytes(ActiveBook);
 
         if (_historyRepository is not null)
-            await _historyRepository.UpdateAsync(entry.Id, title, selected, now);
+            await _historyRepository.UpdateAsync(entry.Id, title, selected, now, ActiveBook.Id, snapshotData);
+
+        _inMemoryHistorySnapshots[entry.Id] = snapshotData;
 
         int index = HistoryEntries.IndexOf(entry);
         if (index >= 0)
-            HistoryEntries[index] = entry with { Title = title, Chapters = selected, Date = SqliteNovelDbContextFactory.FormatTimestamp(now) };
+        {
+            HistoryEntries[index] = entry with
+            {
+                Title = title,
+                Source = source,
+                Chapters = selected,
+                Date = SqliteNovelDbContextFactory.FormatTimestamp(now),
+                BookId = ActiveBook.Id,
+            };
+        }
 
-        ShowToast("Đã ghi đè bản biên tập.");
+        ShowToast(Loc.ToastHistoryOverwritten);
     }
 
     private async Task DeleteHistoryAsync(HistoryEntry entry)
@@ -796,8 +865,106 @@ internal sealed partial class MainViewModel
         if (_historyRepository is not null)
             await _historyRepository.DeleteAsync(entry.Id);
 
+        _inMemoryHistorySnapshots.Remove(entry.Id);
         HistoryEntries.Remove(entry);
-        ShowToast("Đã xóa khỏi lịch sử.");
+        ShowToast(Loc.ToastHistoryDeleted);
+    }
+
+    private static byte[] CreateBookSnapshotBytes(BookProject book)
+    {
+        var dto = new BookSnapshotDto(
+            BookId: book.Id,
+            Title: book.Title,
+            Author: book.Author,
+            Language: book.Language,
+            Tags: book.Tags,
+            Description: book.Description,
+            SourceFile: book.SourceFile,
+            ActiveChapterId: book.ActiveChapterId,
+            Volumes: [.. book.Volumes.Select(v => new VolumeSnapshotDto(v.Id, v.Name, v.IsExpanded))],
+            Chapters: [.. book.Chapters.Select(c => new ChapterSnapshotDto(
+                c.Id,
+                c.VolumeId,
+                c.IsSelected,
+                c.Status,
+                c.OrigTitle,
+                c.TransTitle,
+                c.TransContent))],
+            DictionaryEntries: [.. book.DictionaryEntries.Select(d => new DictionaryEntrySnapshotDto(d.Source, d.Target))]);
+
+        return BookSnapshotCodec.Encode(dto);
+    }
+
+    private static void ApplySnapshotToBook(BookProject target, BookSnapshotDto snapshot, long updatedTimestamp)
+    {
+        var origContentById = target.Chapters.ToDictionary(c => c.Id, c => c.OrigContent, StringComparer.Ordinal);
+
+        target.Title = snapshot.Title;
+        target.Author = snapshot.Author;
+        target.Language = snapshot.Language;
+        target.Tags = snapshot.Tags;
+        target.Description = snapshot.Description;
+        target.SourceFile = snapshot.SourceFile;
+        target.ActiveChapterId = snapshot.ActiveChapterId;
+        target.UpdatedTimestamp = updatedTimestamp;
+        target.UpdatedDisplay = SqliteNovelDbContextFactory.FormatTimestamp(updatedTimestamp);
+
+        target.Volumes.Clear();
+        foreach (var v in snapshot.Volumes)
+            target.Volumes.Add(new VolumeItem(v.Id, v.Name, v.IsExpanded));
+
+        target.Chapters.Clear();
+        foreach (var c in snapshot.Chapters)
+        {
+            string origContent = origContentById.GetValueOrDefault(c.Id) ?? string.Empty;
+            target.Chapters.Add(new ChapterItem(c.Id, c.VolumeId, c.IsSelected, c.Status, c.OrigTitle, origContent, c.TransTitle, c.TransContent));
+        }
+
+        target.ChapterCount = target.Chapters.Count;
+
+        target.DictionaryEntries.Clear();
+        foreach (var d in snapshot.DictionaryEntries)
+            target.DictionaryEntries.Add(new DictionaryEntryItem(d.Source, d.Target));
+    }
+
+    private static BookProject CreateBookFromSnapshot(BookSnapshotDto snapshot, long updatedTimestamp)
+    {
+        var volumes = new ObservableCollection<VolumeItem>(
+            snapshot.Volumes.Select(v => new VolumeItem(v.Id, v.Name, v.IsExpanded)));
+        var chapters = new ObservableCollection<ChapterItem>(
+            snapshot.Chapters.Select(c => new ChapterItem(
+                c.Id,
+                c.VolumeId,
+                c.IsSelected,
+                c.Status,
+                c.OrigTitle,
+                origContent: string.Empty,
+                c.TransTitle,
+                c.TransContent)));
+        var dictionary = snapshot.DictionaryEntries
+            .Select(d => new DictionaryEntryItem(d.Source, d.Target));
+
+        string bookId = string.IsNullOrWhiteSpace(snapshot.BookId)
+            ? "b" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture)
+            : snapshot.BookId;
+
+        return new BookProject(
+            id: bookId,
+            title: snapshot.Title,
+            author: snapshot.Author,
+            language: snapshot.Language,
+            tags: snapshot.Tags,
+            description: snapshot.Description,
+            sourceFile: snapshot.SourceFile,
+            updatedDisplay: SqliteNovelDbContextFactory.FormatTimestamp(updatedTimestamp),
+            updatedTimestamp: updatedTimestamp,
+            displayChapterCount: chapters.Count,
+            hasCover: false,
+            coverBitmap: null,
+            volumes: volumes,
+            chapters: chapters,
+            activeChapterId: snapshot.ActiveChapterId,
+            dictionaryEntries: dictionary);
     }
 
     [RelayCommand(CanExecute = nameof(CanDownloadModel))]

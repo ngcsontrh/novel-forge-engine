@@ -158,20 +158,26 @@ public sealed class SqliteNovelRepositoryTests : IDisposable
         var book = CreateSampleBook("b5", "Già Thiên");
         await _books.SaveAsync(book, ct);
 
-        var entry = new HistoryEntry("h1", "Già Thiên — Bản 1", "EPUB", 2, "30/12/2026 10:00");
-        await _history.AddAsync(book.Id, entry, createdTimestamp: 100, ct);
+        var entry = new HistoryEntry("h1", "Già Thiên — Bản 1", "EPUB", 2, "30/12/2026 10:00", book.Id);
+        byte[] snap1 = [1, 2, 3];
+        byte[] snap2 = [4, 5, 6, 7];
+        await _history.AddAsync(book.Id, entry, createdTimestamp: 100, snapshotData: snap1, ct);
 
         var loaded = await _history.LoadAllAsync(ct);
         Assert.Single(loaded);
         Assert.Equal("Già Thiên — Bản 1", loaded[0].Title);
+        Assert.Equal(book.Id, loaded[0].BookId);
+        Assert.Equal(snap1, await _history.LoadSnapshotAsync("h1", ct));
 
-        await _history.UpdateAsync("h1", "Già Thiên — Bản 2", 5, updatedTimestamp: 200, ct);
+        await _history.UpdateAsync("h1", "Già Thiên — Bản 2", 5, updatedTimestamp: 200, bookId: book.Id, snapshotData: snap2, ct);
         loaded = await _history.LoadAllAsync(ct);
         Assert.Equal("Già Thiên — Bản 2", loaded[0].Title);
         Assert.Equal(5, loaded[0].Chapters);
+        Assert.Equal(snap2, await _history.LoadSnapshotAsync("h1", ct));
 
         await _history.DeleteAsync("h1", ct);
         Assert.Empty(await _history.LoadAllAsync(ct));
+        Assert.Null(await _history.LoadSnapshotAsync("h1", ct));
     }
 
     [Fact]

@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Common & Shell (MainWindow) -->
+  <data name="ThemeToggleTooltip" xml:space="preserve"><value>Chuyển chế độ Sáng / Tối</value></data>
+  <data name="ThemeLightShort" xml:space="preserve"><value>Sáng</value></data>
+  <data name="ThemeDarkShort" xml:space="preserve"><value>Tối</value></data>
+  <data name="WindowMinimizeTooltip" xml:space="preserve"><value>Thu nhỏ</value></data>
+  <data name="WindowMaximizeTooltip" xml:space="preserve"><value>Phóng to / Khôi phục</value></data>
+  <data name="WindowCloseTooltip" xml:space="preserve"><value>Đóng</value></data>
+  <data name="NavCollapseTooltip" xml:space="preserve"><value>Thu gọn / mở rộng menu</value></data>
+  <data name="NavSectionProject" xml:space="preserve"><value>Dự án &amp; Biên tập</value></data>
+  <data name="NavSectionPipeline" xml:space="preserve"><value>Xử lý &amp; Xuất bản</value></data>
+  <data name="NavImport" xml:space="preserve"><value>Thư viện</value></data>
+  <data name="NavWorkspace" xml:space="preserve"><value>Biên tập truyện</value></data>
+  <data name="NavTranslation" xml:space="preserve"><value>Dịch thuật AI</value></data>
+  <data name="NavExport" xml:space="preserve"><value>Xuất EPUB &amp; ZIP</value></data>
+  <data name="NavHistory" xml:space="preserve"><value>Lịch sử biên tập</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Cài đặt</value></data>
+  <data name="UnsavedBannerMessage" xml:space="preserve"><value>Có thay đổi chưa lưu. Hãy hoàn tất biên tập để cập nhật và bật lại nút xuất EPUB / ZIP.</value></data>
+  <data name="FinishEditing" xml:space="preserve"><value>Hoàn tất biên tập</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Hủy</value></data>
+  <data name="ConfirmTitle" xml:space="preserve"><value>Xác nhận</value></data>
+  <data name="Ok" xml:space="preserve"><value>Đồng ý</value></data>
+  <data name="Delete" xml:space="preserve"><value>Xóa</value></data>
+  <data name="NoBookSelected" xml:space="preserve"><value>Chưa chọn truyện</value></data>
+  <data name="ReadyStatus" xml:space="preserve"><value>Sẵn sàng</value></data>
+  <data name="StatusBarEngineOnline" xml:space="preserve"><value>Engine: Đang chạy</value></data>
+  <data name="StatusBarEngineOffline" xml:space="preserve"><value>Engine: Chưa kết nối</value></data>
+  <data name="EditionDirty" xml:space="preserve"><value>Có thay đổi chưa lưu</value></data>
+  <data name="EditionSaved" xml:space="preserve"><value>Đã lưu cục bộ</value></data>
+
+  <!-- Import & Library View -->
+  <data name="ImportPageTitle" xml:space="preserve"><value>Nhập Ebook &amp; Thư viện</value></data>
+  <data name="ImportPageSubtitle" xml:space="preserve"><value>Nhập tệp ebook (EPUB, MOBI, AZW3, AZW, PRC) từ máy; chỉ giữ lại văn bản thuần để biên tập và dịch AI.</value></data>
+  <data name="DropzoneTitle" xml:space="preserve"><value>Kéo thả tệp ebook vào đây</value></data>
+  <data name="DropzoneDescription" xml:space="preserve"><value>Hỗ trợ EPUB, MOBI, AZW3, AZW, PRC (qua OxyMobi). Sau khi nhập sẽ tự động loại bỏ hình ảnh/định dạng, chỉ giữ lại văn bản thuần và tách tập/chương sẵn sàng để biên tập hoặc dịch AI.</value></data>
+  <data name="PickEbookButton" xml:space="preserve"><value>Chọn tệp từ máy tính</value></data>
+  <data name="StatLoadedChapters" xml:space="preserve"><value>Chương đã nạp</value></data>
+  <data name="StatTranslationProgress" xml:space="preserve"><value>Tiến độ dịch AI</value></data>
+  <data name="StatEditionState" xml:space="preserve"><value>Trạng thái bản biên tập</value></data>
+  <data name="AllBooks" xml:space="preserve"><value>Tất cả sách</value></data>
+  <data name="LibrarySearchPlaceholder" xml:space="preserve"><value>Tìm tên truyện, tác giả...</value></data>
+  <data name="SortLabel" xml:space="preserve"><value>Sắp xếp:</value></data>
+  <data name="SortNewest" xml:space="preserve"><value>Cập nhật mới nhất</value></data>
+  <data name="SortTitleAsc" xml:space="preserve"><value>Tên truyện (A → Z)</value></data>
+  <data name="SortTitleDesc" xml:space="preserve"><value>Tên truyện (Z → A)</value></data>
+  <data name="SortChaptersDesc" xml:space="preserve"><value>Số chương (Nhiều nhất)</value></data>
+  <data name="SortChaptersAsc" xml:space="preserve"><value>Số chương (Ít nhất)</value></data>
+  <data name="SortAuthorAsc" xml:space="preserve"><value>Tác giả (A → Z)</value></data>
+  <data name="DeleteBookTooltip" xml:space="preserve"><value>Xóa sách</value></data>
+
+  <!-- Workspace View -->
+  <data name="ToggleSidebarTooltip" xml:space="preserve"><value>Ẩn / hiện bảng Mục lục &amp; Thông tin sách</value></data>
+  <data name="FormatSelected" xml:space="preserve"><value>Định dạng đã chọn</value></data>
+  <data name="FormatSelectedTooltip" xml:space="preserve"><value>Định dạng tất cả chương đã chọn</value></data>
+  <data name="DeleteSelectedTooltip" xml:space="preserve"><value>Xóa tất cả chương đã chọn</value></data>
+  <data name="Save" xml:space="preserve"><value>Lưu</value></data>
+  <data name="TabMetadata" xml:space="preserve"><value>Thông tin &amp; Bìa</value></data>
+  <data name="TabDictionary" xml:space="preserve"><value>Từ điển dịch</value></data>
+  <data name="ChapterSearchPlaceholder" xml:space="preserve"><value>Tìm chương...</value></data>
+  <data name="SelectAllTooltip" xml:space="preserve"><value>Chọn tất cả / Bỏ chọn tất cả</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>Tất cả</value></data>
+  <data name="FilterTranslated" xml:space="preserve"><value>Đã dịch</value></data>
+  <data name="FilterUntranslated" xml:space="preserve"><value>Chưa dịch</value></data>
+  <data name="FilterEdited" xml:space="preserve"><value>Đã sửa</value></data>
+  <data name="NoMatchingChapters" xml:space="preserve"><value>Không có chương khớp bộ lọc.</value></data>
+  <data name="LegendEdited" xml:space="preserve"><value>Sửa</value></data>
+  <data name="LegendTranslated" xml:space="preserve"><value>Dịch</value></data>
+  <data name="LegendUntranslated" xml:space="preserve"><value>Chưa</value></data>
+  <data name="NoCoverPlaceholder" xml:space="preserve"><value>Chưa có
+ảnh bìa</value></data>
+  <data name="CoverImageLabel" xml:space="preserve"><value>Ảnh bìa</value></data>
+  <data name="PickCoverTooltip" xml:space="preserve"><value>Chọn ảnh bìa mới</value></data>
+  <data name="FitCoverTooltip" xml:space="preserve"><value>Cắt ảnh bìa chuẩn tỷ lệ Kindle (1:1.6)</value></data>
+  <data name="RestoreCoverTooltip" xml:space="preserve"><value>Khôi phục ảnh bìa gốc</value></data>
+  <data name="RemoveCoverTooltip" xml:space="preserve"><value>Xóa ảnh bìa</value></data>
+  <data name="KindleRatioHint" xml:space="preserve"><value>Tỷ lệ chuẩn Kindle: 1:1.6</value></data>
+  <data name="BookTitleLabel" xml:space="preserve"><value>Tên truyện</value></data>
+  <data name="BookAuthorLabel" xml:space="preserve"><value>Tác giả</value></data>
+  <data name="BookLanguageLabel" xml:space="preserve"><value>Ngôn ngữ sách (dc:language)</value></data>
+  <data name="LangViFull" xml:space="preserve"><value>Tiếng Việt (vi)</value></data>
+  <data name="LangZhFull" xml:space="preserve"><value>Tiếng Trung (zh)</value></data>
+  <data name="LangEnFull" xml:space="preserve"><value>Tiếng Anh (en)</value></data>
+  <data name="TagsLabel" xml:space="preserve"><value>Tag truyện</value></data>
+  <data name="TagsHint" xml:space="preserve"><value>cách nhau dấu phẩy</value></data>
+  <data name="DescriptionLabel" xml:space="preserve"><value>Mô tả</value></data>
+  <data name="DictTableMode" xml:space="preserve"><value>Bảng (2 cột)</value></data>
+  <data name="DictRawMode" xml:space="preserve"><value>Raw (source=target)</value></data>
+  <data name="DictSearchPlaceholder" xml:space="preserve"><value>Tìm source hoặc target...</value></data>
+  <data name="DictAddTooltip" xml:space="preserve"><value>Thêm mục từ điển</value></data>
+  <data name="DictRawHint" xml:space="preserve"><value>Định dạng mỗi dòng: source=target (tự động lưu)</value></data>
+  <data name="DictDeleteTooltip" xml:space="preserve"><value>Xóa mục</value></data>
+  <data name="DictRawPlaceholder" xml:space="preserve"><value>Chưa có dữ liệu. Nhập mỗi dòng dạng source=target (dòng bắt đầu bằng # sẽ được bỏ qua)...</value></data>
+  <data name="DictImportTxt" xml:space="preserve"><value>Nhập .txt</value></data>
+  <data name="DictImportTxtTooltip" xml:space="preserve"><value>Nhập và gộp một hoặc nhiều tệp .txt (source=target)</value></data>
+  <data name="PrevChapterTooltip" xml:space="preserve"><value>Chương trước</value></data>
+  <data name="NextChapterTooltip" xml:space="preserve"><value>Chương sau</value></data>
+  <data name="TranslateThisChapter" xml:space="preserve"><value>Dịch chương này</value></data>
+  <data name="Format" xml:space="preserve"><value>Định dạng</value></data>
+  <data name="FormatChapterTooltip" xml:space="preserve"><value>Chuẩn hóa dấu ngoặc kép, khoảng trắng và ngắt dòng</value></data>
+  <data name="Restore" xml:space="preserve"><value>Khôi phục</value></data>
+  <data name="DeleteChapter" xml:space="preserve"><value>Xóa chương</value></data>
+  <data name="SaveChapter" xml:space="preserve"><value>Lưu chương</value></data>
+  <data name="OriginalTextHeader" xml:space="preserve"><value>Văn bản gốc (Chỉ đọc)</value></data>
+  <data name="SideBySideFooter" xml:space="preserve"><value>Đối chiếu song song</value></data>
+  <data name="EditableTextHeader" xml:space="preserve"><value>Nội dung biên tập (Sửa / Dịch)</value></data>
+  <data name="TransTitlePlaceholder" xml:space="preserve"><value>Nhập tiêu đề biên tập...</value></data>
+  <data name="TransContentPlaceholder" xml:space="preserve"><value>Tự điền từ bản gốc khi nhập sách. Sửa trực tiếp hoặc bấm 'Dịch chương này' để dịch AI...</value></data>
+  <data name="EditorSynced" xml:space="preserve"><value>Đã đồng bộ</value></data>
+  <data name="EditorSaved" xml:space="preserve"><value>Đã lưu</value></data>
+  <data name="EditorUnsavedChapter" xml:space="preserve"><value>Chưa lưu chương</value></data>
+  <data name="EditorFormattedUnsaved" xml:space="preserve"><value>Đã định dạng (chưa lưu)</value></data>
+  <data name="EditorRestoredUnsaved" xml:space="preserve"><value>Đã khôi phục (chưa lưu)</value></data>
+  <data name="EditorAiTranslatedUnsaved" xml:space="preserve"><value>Vừa dịch AI (bấm Lưu)</value></data>
+
+  <!-- Translation View -->
+  <data name="TranslationPageTitle" xml:space="preserve"><value>Dịch thuật AI</value></data>
+  <data name="TranslationPageSubtitle" xml:space="preserve"><value>Cấu hình Novel Forge Engine cục bộ, tải model từ Hugging Face và thiết lập kích thước batch.</value></data>
+  <data name="CheckEngine" xml:space="preserve"><value>Kiểm tra Engine</value></data>
+  <data name="LocalProtocolLabel" xml:space="preserve"><value>Giao thức giao tiếp cục bộ</value></data>
+  <data name="SourceLanguage" xml:space="preserve"><value>Ngôn ngữ gốc</value></data>
+  <data name="TargetLanguage" xml:space="preserve"><value>Ngôn ngữ đích</value></data>
+  <data name="AvailableAiModelLabel" xml:space="preserve"><value>Model AI khả dụng</value></data>
+  <data name="ModelAndBatchTitle" xml:space="preserve"><value>Quản lý Model &amp; Batch</value></data>
+  <data name="BatchSizeLabel" xml:space="preserve"><value>Số chương mỗi batch</value></data>
+  <data name="BatchSizeHint" xml:space="preserve"><value>Số chương xử lý trong mỗi lần dịch hàng loạt. Giảm nếu CPU yếu để chạy nhẹ hơn.</value></data>
+  <data name="LogConsoleTitle" xml:space="preserve"><value>Nhật ký phiên dịch</value></data>
+  <data name="ClearLogs" xml:space="preserve"><value>Xóa nhật ký</value></data>
+  <data name="ModelInstalled" xml:space="preserve"><value>Đã cài</value></data>
+  <data name="ModelNotInstalled" xml:space="preserve"><value>Chưa cài</value></data>
+  <data name="ModelRedownload" xml:space="preserve"><value>Tải lại</value></data>
+  <data name="ModelDownload" xml:space="preserve"><value>Tải về</value></data>
+  <data name="ModelHint_hachimi60_int8" xml:space="preserve"><value>Nhẹ, nhanh</value></data>
+  <data name="ModelHint_hachimi60_fp32" xml:space="preserve"><value>Chất lượng cao</value></data>
+  <data name="ModelHint_hachimi40_int8" xml:space="preserve"><value>Siêu nhẹ</value></data>
+  <data name="ModelHint_hachimi40_fp32" xml:space="preserve"><value>Cân bằng</value></data>
+  <data name="EngineNotChecked" xml:space="preserve"><value>Chưa kiểm tra</value></data>
+  <data name="EngineChecking" xml:space="preserve"><value>Đang kiểm tra…</value></data>
+  <data name="EngineReady" xml:space="preserve"><value>Sẵn sàng</value></data>
+  <data name="EngineUnhealthy" xml:space="preserve"><value>Không sẵn sàng</value></data>
+  <data name="EngineError" xml:space="preserve"><value>Lỗi kết nối</value></data>
+  <data name="EngineDisconnected" xml:space="preserve"><value>Chưa kết nối</value></data>
+
+  <!-- Export View -->
+  <data name="ExportPageTitle" xml:space="preserve"><value>Xuất EPUB 3 &amp; ZIP</value></data>
+  <data name="ExportPageSubtitle" xml:space="preserve"><value>Thuần EPUB 3 (nav.xhtml), không nhúng CSS để máy đọc sách (Kindle, Kobo, Boox, KOReader) tự căn chỉnh.</value></data>
+  <data name="ExportBookLabel" xml:space="preserve"><value>Truyện xuất:</value></data>
+  <data name="IncludeCoverTitle" xml:space="preserve"><value>Nhúng ảnh bìa</value></data>
+  <data name="IncludeCoverDesc" xml:space="preserve"><value>Tắt để xuất file chữ thuần siêu nhẹ</value></data>
+  <data name="CompressCoverTitle" xml:space="preserve"><value>Nén ảnh bìa sang JPEG</value></data>
+  <data name="CompressCoverDesc" xml:space="preserve"><value>Thu nhỏ kích thước và chuyển JPEG để tương thích mọi máy đọc sách</value></data>
+  <data name="MaxWidthLabel" xml:space="preserve"><value>Chiều rộng tối đa</value></data>
+  <data name="MaxWidth400" xml:space="preserve"><value>400px (Siêu nhẹ)</value></data>
+  <data name="MaxWidth600" xml:space="preserve"><value>600px (Chuẩn E-Ink)</value></data>
+  <data name="MaxWidth800" xml:space="preserve"><value>800px (Sắc nét)</value></data>
+  <data name="MaxWidth1000" xml:space="preserve"><value>1000px (Lớn)</value></data>
+  <data name="JpegQualityLabel" xml:space="preserve"><value>Chất lượng JPEG</value></data>
+  <data name="Jpeg55" xml:space="preserve"><value>55% (Siêu nhẹ)</value></data>
+  <data name="Jpeg70" xml:space="preserve"><value>70% (Cân bằng)</value></data>
+  <data name="Jpeg85" xml:space="preserve"><value>85% (Cao)</value></data>
+  <data name="ZipCompressionLabel" xml:space="preserve"><value>Mức nén tệp EPUB</value></data>
+  <data name="Zip9" xml:space="preserve"><value>Mức 9 — Tối đa (Nhẹ nhất)</value></data>
+  <data name="Zip6" xml:space="preserve"><value>Mức 6 — Tiêu chuẩn</value></data>
+  <data name="Zip1" xml:space="preserve"><value>Mức 1 — Nhanh</value></data>
+  <data name="SplitSectionTitle" xml:space="preserve"><value>Chia thành nhiều phần EPUB</value></data>
+  <data name="SplitSectionDesc" xml:space="preserve"><value>Hữu ích cho truyện dài trên máy đọc sách đời cũ (Kindle, Kobo).</value></data>
+  <data name="SplitModeLabel" xml:space="preserve"><value>Chế độ chia</value></data>
+  <data name="SplitNone" xml:space="preserve"><value>Một tệp duy nhất (không chia)</value></data>
+  <data name="SplitByChapters" xml:space="preserve"><value>Theo số chương mỗi phần</value></data>
+  <data name="SplitByParts" xml:space="preserve"><value>Theo số phần muốn chia</value></data>
+  <data name="ExportSummaryTitle" xml:space="preserve"><value>Tóm tắt gói xuất</value></data>
+  <data name="SummaryBook" xml:space="preserve"><value>Tác phẩm</value></data>
+  <data name="SummaryChapters" xml:space="preserve"><value>Số chương xuất</value></data>
+  <data name="SummaryTranslated" xml:space="preserve"><value>Đã dịch</value></data>
+  <data name="SummaryCover" xml:space="preserve"><value>Ảnh bìa</value></data>
+  <data name="SummaryZip" xml:space="preserve"><value>Mức nén ZIP</value></data>
+  <data name="SummaryFormat" xml:space="preserve"><value>Định dạng</value></data>
+  <data name="ExportEpubButton" xml:space="preserve"><value>Tạo và tải EPUB</value></data>
+  <data name="ExportZipButton" xml:space="preserve"><value>Tải chương dạng ZIP (.txt)</value></data>
+  <data name="SaveToHistoryButton" xml:space="preserve"><value>Hoàn tất &amp; lưu vào Lịch sử</value></data>
+
+  <!-- History View -->
+  <data name="HistoryPageTitle" xml:space="preserve"><value>Lịch sử biên tập</value></data>
+  <data name="HistoryPageSubtitle" xml:space="preserve"><value>Các bản chụp biên tập được lưu cục bộ (SQLite) để mở lại, khôi phục phiên bản hoặc ghi đè.</value></data>
+  <data name="HistoryColTitle" xml:space="preserve"><value>Tên bản biên tập</value></data>
+  <data name="HistoryColSource" xml:space="preserve"><value>Nguồn nhập</value></data>
+  <data name="HistoryColChapters" xml:space="preserve"><value>Số chương</value></data>
+  <data name="HistoryColDate" xml:space="preserve"><value>Cập nhật lúc</value></data>
+  <data name="HistoryColActions" xml:space="preserve"><value>Thao tác</value></data>
+  <data name="HistoryReopen" xml:space="preserve"><value>Mở lại</value></data>
+  <data name="HistoryOverwrite" xml:space="preserve"><value>Ghi đè</value></data>
+
+  <!-- Settings View -->
+  <data name="SettingsPageTitle" xml:space="preserve"><value>Cài đặt ứng dụng</value></data>
+  <data name="SettingsPageSubtitle" xml:space="preserve"><value>Tùy chỉnh giao diện Fluent UI 2, ngôn ngữ và trình biên tập.</value></data>
+  <data name="SettingThemeTitle" xml:space="preserve"><value>Chế độ giao diện</value></data>
+  <data name="SettingThemeDesc" xml:space="preserve"><value>Áp dụng tức thì cho hiệu ứng nền Mica và toàn bộ thẻ điều khiển</value></data>
+  <data name="ThemeLightOption" xml:space="preserve"><value>Sáng (Light)</value></data>
+  <data name="ThemeDarkOption" xml:space="preserve"><value>Tối (Dark)</value></data>
+  <data name="SettingFontSizeTitle" xml:space="preserve"><value>Cỡ chữ trình biên tập</value></data>
+  <data name="SettingFontSizeDesc" xml:space="preserve"><value>Điều chỉnh hiển thị cho hai khung đối chiếu gốc &amp; bản dịch</value></data>
+  <data name="SettingLineHeightTitle" xml:space="preserve"><value>Giãn dòng văn bản</value></data>
+  <data name="SettingLineHeightDesc" xml:space="preserve"><value>Độ thoáng giữa các dòng khi đọc soát lỗi</value></data>
+  <data name="SettingVersionTitle" xml:space="preserve"><value>Phiên bản</value></data>
+
+  <!-- Dynamic & Formatted Strings -->
+  <data name="LanguageChangedFormat" xml:space="preserve"><value>Đã chuyển ngôn ngữ giao diện sang: {0}.</value></data>
+  <data name="TocPivotFormat" xml:space="preserve"><value>Mục lục ({0})</value></data>
+  <data name="BatchTranslateFormat" xml:space="preserve"><value>Dịch hàng loạt ({0})</value></data>
+  <data name="DeleteSelectedCountFormat" xml:space="preserve"><value>Xóa đã chọn ({0})</value></data>
+  <data name="DeleteSelectedEmpty" xml:space="preserve"><value>Xóa đã chọn</value></data>
+  <data name="BatchUntranslatedFormat" xml:space="preserve"><value>Dịch hàng loạt ({0} chương chưa dịch)</value></data>
+  <data name="BatchSelectedFormat" xml:space="preserve"><value>Dịch tất cả đã chọn ({0})</value></data>
+  <data name="VolumesCountEmpty" xml:space="preserve"><value>Chưa có tập nào</value></data>
+  <data name="VolumesCountFormat" xml:space="preserve"><value>Chia thành {0} tập (quyển)</value></data>
+  <data name="SelectedHintFormat" xml:space="preserve"><value>{0}/{1} chương đã chọn để xuất</value></data>
+  <data name="ChaptersSummaryFormat" xml:space="preserve"><value>Đã chọn {0}/{1} chương</value></data>
+  <data name="StatusBarChaptersFormat" xml:space="preserve"><value>{0}/{1} chương</value></data>
+  <data name="WorkspaceStripEmpty" xml:space="preserve"><value>Chưa có sách — nhập tệp ebook để bắt đầu</value></data>
+  <data name="UnknownAuthor" xml:space="preserve"><value>Không rõ</value></data>
+  <data name="WorkspaceStripMetaFormat" xml:space="preserve"><value>{0} · {1}/{2} chương đã chọn · Nguồn: {3}</value></data>
+  <data name="MetaSourceFormat" xml:space="preserve"><value>Nguồn nhập: {0}</value></data>
+  <data name="CoverDimEmpty" xml:space="preserve"><value>Trống</value></data>
+  <data name="BookBadgeActive" xml:space="preserve"><value>Đang mở</value></data>
+  <data name="BookBadgeSaved" xml:space="preserve"><value>Đã lưu</value></data>
+  <data name="ChapterUnit" xml:space="preserve"><value>chương</value></data>
+  <data name="CharCountFormat" xml:space="preserve"><value>{0} ký tự</value></data>
+  <data name="WordCountFormat" xml:space="preserve"><value>{0} từ</value></data>
+  <data name="DictionaryCountFilteredFormat" xml:space="preserve"><value>{0}/{1} mục từ điển</value></data>
+  <data name="DictionaryCountFormat" xml:space="preserve"><value>{0} mục từ điển</value></data>
+  <data name="BatchSizeFormat" xml:space="preserve"><value>{0} chương / batch</value></data>
+  <data name="ExportCoverNone" xml:space="preserve"><value>Không nhúng</value></data>
+  <data name="ExportCoverOriginal" xml:space="preserve"><value>Ảnh gốc</value></data>
+  <data name="ExportZipLevelFormat" xml:space="preserve"><value>Mức {0}</value></data>
+  <data name="ExportCountFormat" xml:space="preserve"><value>{0} chương</value></data>
+  <data name="SplitValueLabelParts" xml:space="preserve"><value>Số phần muốn chia</value></data>
+  <data name="SplitValueLabelChapters" xml:space="preserve"><value>Số chương mỗi phần</value></data>
+  <data name="SplitSingleFormat" xml:space="preserve"><value>{0} chương đã chọn sẽ được xuất thành 1 tệp EPUB duy nhất.</value></data>
+  <data name="SplitMultipleFormat" xml:space="preserve"><value>Sẽ xuất {0} tệp EPUB (~{1} chương/phần).</value></data>
+  <data name="ToastNoBookToSave" xml:space="preserve"><value>Chưa có sách nào để lưu.</value></data>
+  <data name="ToastSaved" xml:space="preserve"><value>Đã lưu.</value></data>
+  <data name="HistoryRestoredStatusFormat" xml:space="preserve"><value>Đã khôi phục bản biên tập "{0}".</value></data>
+  <data name="HistoryRestoredToastFormat" xml:space="preserve"><value>Đã khôi phục bản chụp: {0}</value></data>
+  <data name="HistoryLegacyOpenedFormat" xml:space="preserve"><value>Bản ghi cũ không có snapshot — đã mở bản hiện tại của "{0}".</value></data>
+  <data name="ToastHistoryUnavailable" xml:space="preserve"><value>Bản ghi này không có dữ liệu snapshot để khôi phục.</value></data>
+  <data name="ToastHistoryOverwritten" xml:space="preserve"><value>Đã ghi đè bản biên tập.</value></data>
+  <data name="ToastHistoryDeleted" xml:space="preserve"><value>Đã xóa khỏi lịch sử.</value></data>
+  <data name="DialogOverwriteHistoryTitle" xml:space="preserve"><value>Ghi đè bản biên tập</value></data>
+  <data name="DialogOverwriteHistoryMessage" xml:space="preserve"><value>Ghi đè bản biên tập này bằng nội dung hiện tại?</value></data>
+  <data name="DialogDeleteHistoryTitle" xml:space="preserve"><value>Xóa bản biên tập</value></data>
+  <data name="DialogDeleteHistoryMessage" xml:space="preserve"><value>Xóa bản biên tập này khỏi lịch sử cục bộ?</value></data>
+  <data name="StatusEmptyLibrary" xml:space="preserve"><value>Chưa có sách trong thư viện. Hãy nhập tệp ebook để bắt đầu.</value></data>
+  <data name="LoadedBooksStatusFormat" xml:space="preserve"><value>Đã tải {0} sách từ SQLite.</value></data>
+  <data name="ChapterStatusUntranslated" xml:space="preserve"><value>Chưa dịch</value></data>
+  <data name="ChapterStatusTranslated" xml:space="preserve"><value>Đã dịch</value></data>
+  <data name="ChapterStatusEdited" xml:space="preserve"><value>Đã sửa</value></data>
+  <data name="BatchReadyLabel" xml:space="preserve"><value>Sẵn sàng khởi chạy</value></data>
+</root>

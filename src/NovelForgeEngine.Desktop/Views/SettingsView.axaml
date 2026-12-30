@@ -9,8 +9,8 @@
 
             <!-- Page Header -->
             <StackPanel Spacing="4" Margin="0,0,0,10">
-                <TextBlock Text="Cài đặt ứng dụng" Classes="page-title" />
-                <TextBlock Text="Tùy chỉnh giao diện Fluent UI 2, ngôn ngữ và trình biên tập."
+                <TextBlock Text="{Binding Loc.SettingsPageTitle}" Classes="page-title" />
+                <TextBlock Text="{Binding Loc.SettingsPageSubtitle}"
                            Classes="page-subtitle" />
             </StackPanel>
 
@@ -26,14 +26,14 @@
                         </Canvas>
                     </Viewbox>
                     <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                        <TextBlock Text="Chế độ giao diện" FontSize="13.5" FontWeight="Medium" />
-                        <TextBlock Text="Áp dụng tức thì cho hiệu ứng nền Mica và toàn bộ thẻ điều khiển"
+                        <TextBlock Text="{Binding Loc.SettingThemeTitle}" FontSize="13.5" FontWeight="Medium" />
+                        <TextBlock Text="{Binding Loc.SettingThemeDesc}"
                                    FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </StackPanel>
                     <ComboBox Grid.Column="2" Width="150"
                               SelectedIndex="{Binding SelectedThemeIndex, Mode=TwoWay}">
-                        <ComboBoxItem Content="Sáng (Light)" />
-                        <ComboBoxItem Content="Tối (Dark)" />
+                        <ComboBoxItem Content="{Binding Loc.ThemeLightOption}" />
+                        <ComboBoxItem Content="{Binding Loc.ThemeDarkOption}" />
                     </ComboBox>
                 </Grid>
             </Border>
@@ -49,8 +49,8 @@
                         </Canvas>
                     </Viewbox>
                     <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                        <TextBlock Text="Cỡ chữ trình biên tập" FontSize="13.5" FontWeight="Medium" />
-                        <TextBlock Text="Điều chỉnh hiển thị cho hai khung đối chiếu gốc &amp; bản dịch"
+                        <TextBlock Text="{Binding Loc.SettingFontSizeTitle}" FontSize="13.5" FontWeight="Medium" />
+                        <TextBlock Text="{Binding Loc.SettingFontSizeDesc}"
                                    FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
@@ -74,8 +74,8 @@
                         </Canvas>
                     </Viewbox>
                     <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                        <TextBlock Text="Giãn dòng văn bản" FontSize="13.5" FontWeight="Medium" />
-                        <TextBlock Text="Độ thoáng giữa các dòng khi đọc soát lỗi"
+                        <TextBlock Text="{Binding Loc.SettingLineHeightTitle}" FontSize="13.5" FontWeight="Medium" />
+                        <TextBlock Text="{Binding Loc.SettingLineHeightDesc}"
                                    FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
@@ -100,7 +100,7 @@
                         </Canvas>
                     </Viewbox>
                     <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                        <TextBlock Text="Phiên bản" FontSize="13.5" FontWeight="Medium" />
+                        <TextBlock Text="{Binding Loc.SettingVersionTitle}" FontSize="13.5" FontWeight="Medium" />
                         <TextBlock Text="NovelForge Desktop"
                                    FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </StackPanel>

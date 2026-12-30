@@ -129,7 +129,12 @@ internal sealed partial class MainViewModel
     public ChapterStatus EditorStatus => ActiveChapter?.Status ?? ChapterStatus.Untranslated;
 
     /// <summary>Gets the current chapter status badge label.</summary>
-    public string EditorStatusLabel => ActiveChapter?.StatusLabel ?? "Chưa dịch";
+    public string EditorStatusLabel => EditorStatus switch
+    {
+        ChapterStatus.Edited => Loc.ChapterStatusEdited,
+        ChapterStatus.Translated => Loc.ChapterStatusTranslated,
+        _ => Loc.ChapterStatusUntranslated,
+    };
 
     /// <summary>Gets a value indicating whether the active chapter status is Edited.</summary>
     public bool IsEditorStatusEdited => EditorStatus == ChapterStatus.Edited;
@@ -217,14 +222,14 @@ internal sealed partial class MainViewModel
     partial void OnTransTitleChanged(string value)
     {
         if (!_suppressEditorDirty)
-            EditorDirtyText = "Chưa lưu chương";
+            EditorDirtyText = Loc.EditorUnsavedChapter;
     }
 
     partial void OnTransContentChanged(string value)
     {
         UpdateEditorCounts();
         if (!_suppressEditorDirty)
-            EditorDirtyText = "Chưa lưu chương";
+            EditorDirtyText = Loc.EditorUnsavedChapter;
     }
 
     // ===== SIDEBAR, TOC & CHAPTER COMMANDS =====
@@ -583,7 +588,7 @@ internal sealed partial class MainViewModel
     private void FormatSingleChapter()
     {
         TransContent = NovelTextFormatter.Normalize(TransContent);
-        EditorDirtyText = "Đã định dạng (chưa lưu)";
+        EditorDirtyText = Loc.EditorFormattedUnsaved;
         UpdateEditorCounts();
         ShowToast("Đã chuẩn hóa ngoặc kép, khoảng trắng và ngắt dòng.");
     }
@@ -628,7 +633,7 @@ internal sealed partial class MainViewModel
             {
                 TransTitle = OrigTitle;
                 TransContent = OrigContent;
-                EditorDirtyText = "Đã khôi phục (chưa lưu)";
+                EditorDirtyText = Loc.EditorRestoredUnsaved;
                 UpdateEditorCounts();
             });
     }
@@ -652,7 +657,7 @@ internal sealed partial class MainViewModel
         if (_chapterRepository is not null)
             await _chapterRepository.SaveAsync(ActiveBook.Id, ActiveChapter, now);
 
-        EditorDirtyText = "Đã lưu";
+        EditorDirtyText = Loc.EditorSaved;
         NotifyEditorStatusChanged();
         SetDirty(false, $"Đã lưu chương \"{ActiveChapter.DisplayTitle}\".");
         RebuildChapterTree();
@@ -691,7 +696,7 @@ internal sealed partial class MainViewModel
 
             TransTitle = string.IsNullOrWhiteSpace(result.Title) ? target.OrigTitle : result.Title;
             TransContent = result.Translation;
-            EditorDirtyText = "Vừa dịch AI (bấm Lưu)";
+            EditorDirtyText = Loc.EditorAiTranslatedUnsaved;
             UpdateEditorCounts();
             ShowToast("Đã dịch xong chương bằng AI.");
             StatusText = $"Đã dịch chương: {target.OrigTitle} ({result.ElapsedMs} ms).";
@@ -924,7 +929,7 @@ internal sealed partial class MainViewModel
             OrigContent = chapter.OrigContent;
             TransTitle = chapter.TransTitle;
             TransContent = chapter.TransContent;
-            EditorDirtyText = "Đã đồng bộ";
+            EditorDirtyText = Loc.EditorSynced;
             UpdateEditorCounts();
             NotifyEditorStatusChanged();
         }
@@ -973,7 +978,7 @@ internal sealed partial class MainViewModel
             ? 0
             : TransContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
 
-        OrigCharCountText = $"{chars.ToString("N0", ViCulture)} ký tự";
-        TransWordCountText = $"{words.ToString("N0", ViCulture)} từ";
+        OrigCharCountText = Loc.FormatCharCount(chars);
+        TransWordCountText = Loc.FormatWordCount(words);
     }
 }

@@ -11,8 +11,8 @@
             <!-- Page Header -->
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
                 <StackPanel Spacing="4">
-                    <TextBlock Text="Dịch thuật AI" Classes="page-title" />
-                    <TextBlock Text="Cấu hình Novel Forge Engine cục bộ, tải model từ Hugging Face và thiết lập kích thước batch."
+                    <TextBlock Text="{Binding Loc.TranslationPageTitle}" Classes="page-title" />
+                    <TextBlock Text="{Binding Loc.TranslationPageSubtitle}"
                                Classes="page-subtitle" />
                 </StackPanel>
                 <Border Grid.Column="1"
@@ -39,7 +39,7 @@
                             <TextBlock Text="Novel Forge Engine (stdin/stdout)"
                                        Classes="card-title" VerticalAlignment="Center" />
                             <Button Grid.Column="1"
-                                    Content="Kiểm tra Engine"
+                                    Content="{Binding Loc.CheckEngine}"
                                     Classes="fluent-btn btn-sm"
                                     Command="{Binding CheckEngineUiCommand}" />
                         </Grid>
@@ -50,7 +50,7 @@
                                 CornerRadius="4"
                                 Padding="10,8">
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="Giao thức giao tiếp cục bộ"
+                                <TextBlock Text="{Binding Loc.LocalProtocolLabel}"
                                            FontSize="12"
                                            Foreground="{DynamicResource TextSecondaryBrush}"
                                            VerticalAlignment="Center" />
@@ -65,27 +65,27 @@
 
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                             <StackPanel Grid.Column="0" Spacing="5">
-                                <TextBlock Text="Ngôn ngữ gốc" Classes="field-label" />
+                                <TextBlock Text="{Binding Loc.SourceLanguage}" Classes="field-label" />
                                 <ComboBox HorizontalAlignment="Stretch"
                                           SelectedIndex="{Binding SelectedSrcLangIndex, Mode=TwoWay}">
-                                    <ComboBoxItem Content="Tiếng Trung (zh)" />
-                                    <ComboBoxItem Content="Tiếng Anh (en)" />
-                                    <ComboBoxItem Content="Tiếng Việt (vi)" />
+                                    <ComboBoxItem Content="{Binding Loc.LangZhFull}" />
+                                    <ComboBoxItem Content="{Binding Loc.LangEnFull}" />
+                                    <ComboBoxItem Content="{Binding Loc.LangViFull}" />
                                 </ComboBox>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Spacing="5">
-                                <TextBlock Text="Ngôn ngữ đích" Classes="field-label" />
+                                <TextBlock Text="{Binding Loc.TargetLanguage}" Classes="field-label" />
                                 <ComboBox HorizontalAlignment="Stretch"
                                           SelectedIndex="{Binding SelectedTgtLangIndex, Mode=TwoWay}">
-                                    <ComboBoxItem Content="Tiếng Việt (vi)" />
-                                    <ComboBoxItem Content="Tiếng Anh (en)" />
-                                    <ComboBoxItem Content="Tiếng Trung (zh)" />
+                                    <ComboBoxItem Content="{Binding Loc.LangViFull}" />
+                                    <ComboBoxItem Content="{Binding Loc.LangEnFull}" />
+                                    <ComboBoxItem Content="{Binding Loc.LangZhFull}" />
                                 </ComboBox>
                             </StackPanel>
                         </Grid>
 
                         <StackPanel Spacing="5">
-                            <TextBlock Text="Model AI khả dụng" Classes="field-label" />
+                            <TextBlock Text="{Binding Loc.AvailableAiModelLabel}" Classes="field-label" />
                             <ComboBox HorizontalAlignment="Stretch"
                                       ItemsSource="{Binding AvailableAiModels}"
                                       SelectedIndex="{Binding SelectedAiModelIndex, Mode=TwoWay}" />
@@ -96,7 +96,7 @@
                 <!-- Config & Download Card -->
                 <Border Grid.Column="1" Classes="card">
                     <StackPanel Spacing="12">
-                        <TextBlock Text="Quản lý Model &amp; Batch" Classes="card-title" />
+                        <TextBlock Text="{Binding Loc.ModelAndBatchTitle}" Classes="card-title" />
 
                         <ItemsControl ItemsSource="{Binding ModelCatalog}">
                             <ItemsControl.ItemTemplate>
@@ -153,7 +153,7 @@
                                              VerticalAlignment="Center"
                                              Value="{Binding ModelDownloadPercent}" />
                                 <Button Grid.Column="1"
-                                        Content="Hủy"
+                                        Content="{Binding Loc.Cancel}"
                                         Classes="fluent-btn btn-sm"
                                         Height="24" Padding="8,0" FontSize="11"
                                         IsVisible="{Binding IsDownloadingModel}"
@@ -176,7 +176,7 @@
 
                         <StackPanel Spacing="6">
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="Số chương mỗi batch" Classes="field-label" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Loc.BatchSizeLabel}" Classes="field-label" VerticalAlignment="Center" />
                                 <Border Grid.Column="1" Classes="badge badge-neutral">
                                     <TextBlock Text="{Binding BatchSizeText}"
                                                FontSize="11" FontWeight="SemiBold"
@@ -187,7 +187,7 @@
                                     Value="{Binding BatchSize, Mode=TwoWay}"
                                     TickFrequency="1"
                                     IsSnapToTickEnabled="True" />
-                            <TextBlock Text="Số chương xử lý trong mỗi lần dịch hàng loạt. Giảm nếu CPU yếu để chạy nhẹ hơn."
+                            <TextBlock Text="{Binding Loc.BatchSizeHint}"
                                        Classes="field-hint" />
                         </StackPanel>
                     </StackPanel>
@@ -198,9 +198,9 @@
             <Border Classes="card">
                 <StackPanel Spacing="10">
                     <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="Nhật ký phiên dịch" Classes="card-title" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Loc.LogConsoleTitle}" Classes="card-title" VerticalAlignment="Center" />
                         <Button Grid.Column="1"
-                                Content="Xóa nhật ký"
+                                Content="{Binding Loc.ClearLogs}"
                                 Classes="btn-subtle btn-sm"
                                 Command="{Binding ClearLogsCommand}" />
                     </Grid>

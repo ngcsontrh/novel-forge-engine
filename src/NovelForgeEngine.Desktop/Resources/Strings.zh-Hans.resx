@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Common & Shell (MainWindow) -->
+  <data name="ThemeToggleTooltip" xml:space="preserve"><value>切换浅色 / 深色主题</value></data>
+  <data name="ThemeLightShort" xml:space="preserve"><value>浅色</value></data>
+  <data name="ThemeDarkShort" xml:space="preserve"><value>深色</value></data>
+  <data name="WindowMinimizeTooltip" xml:space="preserve"><value>最小化</value></data>
+  <data name="WindowMaximizeTooltip" xml:space="preserve"><value>最大化 / 还原</value></data>
+  <data name="WindowCloseTooltip" xml:space="preserve"><value>关闭</value></data>
+  <data name="NavCollapseTooltip" xml:space="preserve"><value>折叠 / 展开菜单</value></data>
+  <data name="NavSectionProject" xml:space="preserve"><value>项目与编辑</value></data>
+  <data name="NavSectionPipeline" xml:space="preserve"><value>处理与导出</value></data>
+  <data name="NavImport" xml:space="preserve"><value>书库</value></data>
+  <data name="NavWorkspace" xml:space="preserve"><value>小说编辑</value></data>
+  <data name="NavTranslation" xml:space="preserve"><value>AI 翻译</value></data>
+  <data name="NavExport" xml:space="preserve"><value>导出 EPUB 与 ZIP</value></data>
+  <data name="NavHistory" xml:space="preserve"><value>编辑历史</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>设置</value></data>
+  <data name="UnsavedBannerMessage" xml:space="preserve"><value>存在未保存的更改。请保存版本以更新历史快照并导出 EPUB / ZIP。</value></data>
+  <data name="FinishEditing" xml:space="preserve"><value>完成并保存</value></data>
+  <data name="Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="ConfirmTitle" xml:space="preserve"><value>确认</value></data>
+  <data name="Ok" xml:space="preserve"><value>确定</value></data>
+  <data name="Delete" xml:space="preserve"><value>删除</value></data>
+  <data name="NoBookSelected" xml:space="preserve"><value>未选择书籍</value></data>
+  <data name="ReadyStatus" xml:space="preserve"><value>就绪</value></data>
+  <data name="StatusBarEngineOnline" xml:space="preserve"><value>引擎：运行中</value></data>
+  <data name="StatusBarEngineOffline" xml:space="preserve"><value>引擎：未连接</value></data>
+  <data name="EditionDirty" xml:space="preserve"><value>有未保存更改</value></data>
+  <data name="EditionSaved" xml:space="preserve"><value>已本地保存</value></data>
+
+  <!-- Import & Library View -->
+  <data name="ImportPageTitle" xml:space="preserve"><value>导入电子书与书库</value></data>
+  <data name="ImportPageSubtitle" xml:space="preserve"><value>从本地导入电子书（EPUB、MOBI、AZW3、AZW、PRC）；仅保留纯文本用于编辑与 AI 翻译。</value></data>
+  <data name="DropzoneTitle" xml:space="preserve"><value>将电子书文件拖放到此处</value></data>
+  <data name="DropzoneDescription" xml:space="preserve"><value>支持 EPUB、MOBI、AZW3、AZW、PRC（通过 OxyMobi）。导入后会自动去除图片与样式，保留纯文本并按卷/章拆分，可直接编辑或 AI 翻译。</value></data>
+  <data name="PickEbookButton" xml:space="preserve"><value>从电脑选择文件</value></data>
+  <data name="StatLoadedChapters" xml:space="preserve"><value>已加载章节</value></data>
+  <data name="StatTranslationProgress" xml:space="preserve"><value>AI 翻译进度</value></data>
+  <data name="StatEditionState" xml:space="preserve"><value>版本状态</value></data>
+  <data name="AllBooks" xml:space="preserve"><value>全部书籍</value></data>
+  <data name="LibrarySearchPlaceholder" xml:space="preserve"><value>搜索书名、作者...</value></data>
+  <data name="SortLabel" xml:space="preserve"><value>排序：</value></data>
+  <data name="SortNewest" xml:space="preserve"><value>最近更新</value></data>
+  <data name="SortTitleAsc" xml:space="preserve"><value>书名（A → Z）</value></data>
+  <data name="SortTitleDesc" xml:space="preserve"><value>书名（Z → A）</value></data>
+  <data name="SortChaptersDesc" xml:space="preserve"><value>章节数（最多）</value></data>
+  <data name="SortChaptersAsc" xml:space="preserve"><value>章节数（最少）</value></data>
+  <data name="SortAuthorAsc" xml:space="preserve"><value>作者（A → Z）</value></data>
+  <data name="DeleteBookTooltip" xml:space="preserve"><value>删除书籍</value></data>
+
+  <!-- Workspace View -->
+  <data name="ToggleSidebarTooltip" xml:space="preserve"><value>显示 / 隐藏目录与书籍信息面板</value></data>
+  <data name="FormatSelected" xml:space="preserve"><value>格式化已选</value></data>
+  <data name="FormatSelectedTooltip" xml:space="preserve"><value>批量规范已选章节的引号、空格与换行</value></data>
+  <data name="DeleteSelectedTooltip" xml:space="preserve"><value>删除所有已选章节</value></data>
+  <data name="Save" xml:space="preserve"><value>保存</value></data>
+  <data name="TabMetadata" xml:space="preserve"><value>信息与封面</value></data>
+  <data name="TabDictionary" xml:space="preserve"><value>翻译词典</value></data>
+  <data name="ChapterSearchPlaceholder" xml:space="preserve"><value>搜索章节...</value></data>
+  <data name="SelectAllTooltip" xml:space="preserve"><value>全选 / 取消全选</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>全部</value></data>
+  <data name="FilterTranslated" xml:space="preserve"><value>已翻译</value></data>
+  <data name="FilterUntranslated" xml:space="preserve"><value>未翻译</value></data>
+  <data name="FilterEdited" xml:space="preserve"><value>已编辑</value></data>
+  <data name="NoMatchingChapters" xml:space="preserve"><value>没有符合筛选条件的章节。</value></data>
+  <data name="LegendEdited" xml:space="preserve"><value>已改</value></data>
+  <data name="LegendTranslated" xml:space="preserve"><value>已译</value></data>
+  <data name="LegendUntranslated" xml:space="preserve"><value>未译</value></data>
+  <data name="NoCoverPlaceholder" xml:space="preserve"><value>暂无
+封面</value></data>
+  <data name="CoverImageLabel" xml:space="preserve"><value>封面图片</value></data>
+  <data name="PickCoverTooltip" xml:space="preserve"><value>选择新封面</value></data>
+  <data name="FitCoverTooltip" xml:space="preserve"><value>裁剪封面为 Kindle 标准比例（1:1.6）</value></data>
+  <data name="RestoreCoverTooltip" xml:space="preserve"><value>恢复原始封面</value></data>
+  <data name="RemoveCoverTooltip" xml:space="preserve"><value>删除封面</value></data>
+  <data name="KindleRatioHint" xml:space="preserve"><value>Kindle 标准比例：1:1.6</value></data>
+  <data name="BookTitleLabel" xml:space="preserve"><value>书名</value></data>
+  <data name="BookAuthorLabel" xml:space="preserve"><value>作者</value></data>
+  <data name="BookLanguageLabel" xml:space="preserve"><value>书籍语言 (dc:language)</value></data>
+  <data name="LangViFull" xml:space="preserve"><value>越南语 (vi)</value></data>
+  <data name="LangZhFull" xml:space="preserve"><value>中文 (zh)</value></data>
+  <data name="LangEnFull" xml:space="preserve"><value>英语 (en)</value></data>
+  <data name="TagsLabel" xml:space="preserve"><value>标签</value></data>
+  <data name="TagsHint" xml:space="preserve"><value>用逗号分隔</value></data>
+  <data name="DescriptionLabel" xml:space="preserve"><value>简介</value></data>
+  <data name="DictTableMode" xml:space="preserve"><value>表格（双列）</value></data>
+  <data name="DictRawMode" xml:space="preserve"><value>原文 (source=target)</value></data>
+  <data name="DictSearchPlaceholder" xml:space="preserve"><value>搜索源词或译词...</value></data>
+  <data name="DictAddTooltip" xml:space="preserve"><value>添加词典条目</value></data>
+  <data name="DictRawHint" xml:space="preserve"><value>每行格式：source=target（自动保存）</value></data>
+  <data name="DictDeleteTooltip" xml:space="preserve"><value>删除条目</value></data>
+  <data name="DictRawPlaceholder" xml:space="preserve"><value>暂无数据。每行输入 source=target（以 # 开头的行将被忽略）...</value></data>
+  <data name="DictImportTxt" xml:space="preserve"><value>导入 .txt</value></data>
+  <data name="DictImportTxtTooltip" xml:space="preserve"><value>导入并合并一个或多个 .txt 词典文件（source=target）</value></data>
+  <data name="PrevChapterTooltip" xml:space="preserve"><value>上一章</value></data>
+  <data name="NextChapterTooltip" xml:space="preserve"><value>下一章</value></data>
+  <data name="TranslateThisChapter" xml:space="preserve"><value>翻译本章</value></data>
+  <data name="Format" xml:space="preserve"><value>格式化</value></data>
+  <data name="FormatChapterTooltip" xml:space="preserve"><value>规范引号、空格与换行</value></data>
+  <data name="Restore" xml:space="preserve"><value>恢复</value></data>
+  <data name="DeleteChapter" xml:space="preserve"><value>删除章节</value></data>
+  <data name="SaveChapter" xml:space="preserve"><value>保存章节</value></data>
+  <data name="OriginalTextHeader" xml:space="preserve"><value>原文（只读）</value></data>
+  <data name="SideBySideFooter" xml:space="preserve"><value>双栏对照</value></data>
+  <data name="EditableTextHeader" xml:space="preserve"><value>编辑内容（修改 / 翻译）</value></data>
+  <data name="TransTitlePlaceholder" xml:space="preserve"><value>输入编辑标题...</value></data>
+  <data name="TransContentPlaceholder" xml:space="preserve"><value>导入时自动填充原文。可直接编辑或点击“翻译本章”执行 AI 翻译...</value></data>
+  <data name="EditorSynced" xml:space="preserve"><value>已同步</value></data>
+  <data name="EditorSaved" xml:space="preserve"><value>已保存</value></data>
+  <data name="EditorUnsavedChapter" xml:space="preserve"><value>章节未保存</value></data>
+  <data name="EditorFormattedUnsaved" xml:space="preserve"><value>已格式化（未保存）</value></data>
+  <data name="EditorRestoredUnsaved" xml:space="preserve"><value>已恢复（未保存）</value></data>
+  <data name="EditorAiTranslatedUnsaved" xml:space="preserve"><value>AI 已翻译（请点击保存）</value></data>
+
+  <!-- Translation View -->
+  <data name="TranslationPageTitle" xml:space="preserve"><value>AI 翻译</value></data>
+  <data name="TranslationPageSubtitle" xml:space="preserve"><value>配置本地 Novel Forge Engine、从 Hugging Face 下载模型并设置批处理大小。</value></data>
+  <data name="CheckEngine" xml:space="preserve"><value>检查引擎</value></data>
+  <data name="LocalProtocolLabel" xml:space="preserve"><value>本地通信协议</value></data>
+  <data name="SourceLanguage" xml:space="preserve"><value>源语言</value></data>
+  <data name="TargetLanguage" xml:space="preserve"><value>目标语言</value></data>
+  <data name="AvailableAiModelLabel" xml:space="preserve"><value>可用 AI 模型</value></data>
+  <data name="ModelAndBatchTitle" xml:space="preserve"><value>模型管理与批处理</value></data>
+  <data name="BatchSizeLabel" xml:space="preserve"><value>每批章节数</value></data>
+  <data name="BatchSizeHint" xml:space="preserve"><value>每次批量翻译处理的章节数。CPU 较弱时可适当调小。</value></data>
+  <data name="LogConsoleTitle" xml:space="preserve"><value>翻译日志</value></data>
+  <data name="ClearLogs" xml:space="preserve"><value>清空日志</value></data>
+  <data name="ModelInstalled" xml:space="preserve"><value>已安装</value></data>
+  <data name="ModelNotInstalled" xml:space="preserve"><value>未安装</value></data>
+  <data name="ModelRedownload" xml:space="preserve"><value>重新下载</value></data>
+  <data name="ModelDownload" xml:space="preserve"><value>下载</value></data>
+  <data name="ModelHint_hachimi60_int8" xml:space="preserve"><value>轻量快速</value></data>
+  <data name="ModelHint_hachimi60_fp32" xml:space="preserve"><value>高质量</value></data>
+  <data name="ModelHint_hachimi40_int8" xml:space="preserve"><value>超轻量</value></data>
+  <data name="ModelHint_hachimi40_fp32" xml:space="preserve"><value>均衡</value></data>
+  <data name="EngineNotChecked" xml:space="preserve"><value>未检查</value></data>
+  <data name="EngineChecking" xml:space="preserve"><value>检查中…</value></data>
+  <data name="EngineReady" xml:space="preserve"><value>就绪</value></data>
+  <data name="EngineUnhealthy" xml:space="preserve"><value>不可用</value></data>
+  <data name="EngineError" xml:space="preserve"><value>连接错误</value></data>
+  <data name="EngineDisconnected" xml:space="preserve"><value>未连接</value></data>
+
+  <!-- Export View -->
+  <data name="ExportPageTitle" xml:space="preserve"><value>导出 EPUB 3 与 ZIP</value></data>
+  <data name="ExportPageSubtitle" xml:space="preserve"><value>纯净 EPUB 3（nav.xhtml），不嵌入 CSS，让阅读器（Kindle、Kobo、Boox、KOReader）自行排版。</value></data>
+  <data name="ExportBookLabel" xml:space="preserve"><value>导出书籍：</value></data>
+  <data name="IncludeCoverTitle" xml:space="preserve"><value>嵌入封面图片</value></data>
+  <data name="IncludeCoverDesc" xml:space="preserve"><value>关闭以导出超轻量的纯文本电子书</value></data>
+  <data name="CompressCoverTitle" xml:space="preserve"><value>将封面压缩为 JPEG</value></data>
+  <data name="CompressCoverDesc" xml:space="preserve"><value>缩放并转换为 JPEG 以兼容各类电子阅读器</value></data>
+  <data name="MaxWidthLabel" xml:space="preserve"><value>最大宽度</value></data>
+  <data name="MaxWidth400" xml:space="preserve"><value>400px（超轻量）</value></data>
+  <data name="MaxWidth600" xml:space="preserve"><value>600px（墨水屏标准）</value></data>
+  <data name="MaxWidth800" xml:space="preserve"><value>800px（清晰）</value></data>
+  <data name="MaxWidth1000" xml:space="preserve"><value>1000px（大图）</value></data>
+  <data name="JpegQualityLabel" xml:space="preserve"><value>JPEG 质量</value></data>
+  <data name="Jpeg55" xml:space="preserve"><value>55%（超轻量）</value></data>
+  <data name="Jpeg70" xml:space="preserve"><value>70%（均衡）</value></data>
+  <data name="Jpeg85" xml:space="preserve"><value>85%（高）</value></data>
+  <data name="ZipCompressionLabel" xml:space="preserve"><value>EPUB 压缩级别</value></data>
+  <data name="Zip9" xml:space="preserve"><value>级别 9 — 最大（最小体积）</value></data>
+  <data name="Zip6" xml:space="preserve"><value>级别 6 — 标准</value></data>
+  <data name="Zip1" xml:space="preserve"><value>级别 1 — 快速</value></data>
+  <data name="SplitSectionTitle" xml:space="preserve"><value>拆分为多个 EPUB 文件</value></data>
+  <data name="SplitSectionDesc" xml:space="preserve"><value>适用于在旧款阅读器（Kindle、Kobo）上阅读长篇小说。</value></data>
+  <data name="SplitModeLabel" xml:space="preserve"><value>拆分模式</value></data>
+  <data name="SplitNone" xml:space="preserve"><value>单一文件（不拆分）</value></data>
+  <data name="SplitByChapters" xml:space="preserve"><value>按每卷章节数</value></data>
+  <data name="SplitByParts" xml:space="preserve"><value>按总分卷数</value></data>
+  <data name="ExportSummaryTitle" xml:space="preserve"><value>导出摘要</value></data>
+  <data name="SummaryBook" xml:space="preserve"><value>作品</value></data>
+  <data name="SummaryChapters" xml:space="preserve"><value>导出章节</value></data>
+  <data name="SummaryTranslated" xml:space="preserve"><value>已翻译</value></data>
+  <data name="SummaryCover" xml:space="preserve"><value>封面</value></data>
+  <data name="SummaryZip" xml:space="preserve"><value>ZIP 压缩</value></data>
+  <data name="SummaryFormat" xml:space="preserve"><value>格式</value></data>
+  <data name="ExportEpubButton" xml:space="preserve"><value>生成并保存 EPUB</value></data>
+  <data name="ExportZipButton" xml:space="preserve"><value>导出 TXT 压缩包 (.zip)</value></data>
+  <data name="SaveToHistoryButton" xml:space="preserve"><value>完成并保存至历史</value></data>
+
+  <!-- History View -->
+  <data name="HistoryPageTitle" xml:space="preserve"><value>编辑历史</value></data>
+  <data name="HistoryPageSubtitle" xml:space="preserve"><value>编辑快照保存在本地 SQLite 数据库中，可用于重新打开、恢复版本或覆盖更新。</value></data>
+  <data name="HistoryColTitle" xml:space="preserve"><value>快照名称</value></data>
+  <data name="HistoryColSource" xml:space="preserve"><value>来源</value></data>
+  <data name="HistoryColChapters" xml:space="preserve"><value>章节数</value></data>
+  <data name="HistoryColDate" xml:space="preserve"><value>更新时间</value></data>
+  <data name="HistoryColActions" xml:space="preserve"><value>操作</value></data>
+  <data name="HistoryReopen" xml:space="preserve"><value>恢复</value></data>
+  <data name="HistoryOverwrite" xml:space="preserve"><value>覆盖</value></data>
+
+  <!-- Settings View -->
+  <data name="SettingsPageTitle" xml:space="preserve"><value>应用设置</value></data>
+  <data name="SettingsPageSubtitle" xml:space="preserve"><value>自定义 Fluent UI 2 外观、语言和编辑器偏好。</value></data>
+  <data name="SettingThemeTitle" xml:space="preserve"><value>主题模式</value></data>
+  <data name="SettingThemeDesc" xml:space="preserve"><value>即时应用于云母背景及所有控件</value></data>
+  <data name="ThemeLightOption" xml:space="preserve"><value>浅色 (Light)</value></data>
+  <data name="ThemeDarkOption" xml:space="preserve"><value>深色 (Dark)</value></data>
+  <data name="SettingFontSizeTitle" xml:space="preserve"><value>编辑器字号</value></data>
+  <data name="SettingFontSizeDesc" xml:space="preserve"><value>调整原文与译文双栏编辑框的显示字号</value></data>
+  <data name="SettingLineHeightTitle" xml:space="preserve"><value>编辑器行高</value></data>
+  <data name="SettingLineHeightDesc" xml:space="preserve"><value>校对阅读时的行间距</value></data>
+  <data name="SettingVersionTitle" xml:space="preserve"><value>版本</value></data>
+
+  <!-- Dynamic & Formatted Strings -->
+  <data name="LanguageChangedFormat" xml:space="preserve"><value>已将界面语言切换为：{0}。</value></data>
+  <data name="TocPivotFormat" xml:space="preserve"><value>目录 ({0})</value></data>
+  <data name="BatchTranslateFormat" xml:space="preserve"><value>批量翻译 ({0})</value></data>
+  <data name="DeleteSelectedCountFormat" xml:space="preserve"><value>删除已选 ({0})</value></data>
+  <data name="DeleteSelectedEmpty" xml:space="preserve"><value>删除已选</value></data>
+  <data name="BatchUntranslatedFormat" xml:space="preserve"><value>批量翻译（{0} 章未译）</value></data>
+  <data name="BatchSelectedFormat" xml:space="preserve"><value>翻译全部已选 ({0})</value></data>
+  <data name="VolumesCountEmpty" xml:space="preserve"><value>暂无分卷</value></data>
+  <data name="VolumesCountFormat" xml:space="preserve"><value>分为 {0} 卷</value></data>
+  <data name="SelectedHintFormat" xml:space="preserve"><value>已选 {0}/{1} 章用于导出</value></data>
+  <data name="ChaptersSummaryFormat" xml:space="preserve"><value>已选 {0}/{1} 章</value></data>
+  <data name="StatusBarChaptersFormat" xml:space="preserve"><value>{0}/{1} 章</value></data>
+  <data name="WorkspaceStripEmpty" xml:space="preserve"><value>暂无书籍 — 请先导入电子书</value></data>
+  <data name="UnknownAuthor" xml:space="preserve"><value>未知</value></data>
+  <data name="WorkspaceStripMetaFormat" xml:space="preserve"><value>{0} · 已选 {1}/{2} 章 · 来源：{3}</value></data>
+  <data name="MetaSourceFormat" xml:space="preserve"><value>来源：{0}</value></data>
+  <data name="CoverDimEmpty" xml:space="preserve"><value>空</value></data>
+  <data name="BookBadgeActive" xml:space="preserve"><value>打开中</value></data>
+  <data name="BookBadgeSaved" xml:space="preserve"><value>已保存</value></data>
+  <data name="ChapterUnit" xml:space="preserve"><value>章</value></data>
+  <data name="CharCountFormat" xml:space="preserve"><value>{0} 字符</value></data>
+  <data name="WordCountFormat" xml:space="preserve"><value>{0} 词</value></data>
+  <data name="DictionaryCountFilteredFormat" xml:space="preserve"><value>{0}/{1} 条词典</value></data>
+  <data name="DictionaryCountFormat" xml:space="preserve"><value>{0} 条词典</value></data>
+  <data name="BatchSizeFormat" xml:space="preserve"><value>{0} 章 / 批</value></data>
+  <data name="ExportCoverNone" xml:space="preserve"><value>不嵌入</value></data>
+  <data name="ExportCoverOriginal" xml:space="preserve"><value>原图</value></data>
+  <data name="ExportZipLevelFormat" xml:space="preserve"><value>级别 {0}</value></data>
+  <data name="ExportCountFormat" xml:space="preserve"><value>{0} 章</value></data>
+  <data name="SplitValueLabelParts" xml:space="preserve"><value>分卷数量</value></data>
+  <data name="SplitValueLabelChapters" xml:space="preserve"><value>每卷章节数</value></data>
+  <data name="SplitSingleFormat" xml:space="preserve"><value>已选 {0} 章将导出为单个 EPUB 文件。</value></data>
+  <data name="SplitMultipleFormat" xml:space="preserve"><value>将导出 {0} 个 EPUB 文件（每卷约 {1} 章）。</value></data>
+  <data name="ToastNoBookToSave" xml:space="preserve"><value>没有可保存的书籍。</value></data>
+  <data name="ToastSaved" xml:space="preserve"><value>已保存。</value></data>
+  <data name="HistoryRestoredStatusFormat" xml:space="preserve"><value>已恢复快照“{0}”。</value></data>
+  <data name="HistoryRestoredToastFormat" xml:space="preserve"><value>已恢复快照：{0}</value></data>
+  <data name="HistoryLegacyOpenedFormat" xml:space="preserve"><value>旧记录不含快照 — 已打开《{0}》的当前版本。</value></data>
+  <data name="ToastHistoryUnavailable" xml:space="preserve"><value>此历史记录不包含可恢复的快照数据。</value></data>
+  <data name="ToastHistoryOverwritten" xml:space="preserve"><value>已覆盖历史快照。</value></data>
+  <data name="ToastHistoryDeleted" xml:space="preserve"><value>已从历史记录删除。</value></data>
+  <data name="DialogOverwriteHistoryTitle" xml:space="preserve"><value>覆盖快照</value></data>
+  <data name="DialogOverwriteHistoryMessage" xml:space="preserve"><value>确定使用当前书籍内容覆盖此快照吗？</value></data>
+  <data name="DialogDeleteHistoryTitle" xml:space="preserve"><value>删除快照</value></data>
+  <data name="DialogDeleteHistoryMessage" xml:space="preserve"><value>确定从本地历史中删除此快照吗？</value></data>
+  <data name="StatusEmptyLibrary" xml:space="preserve"><value>书库为空。请导入电子书以开始使用。</value></data>
+  <data name="LoadedBooksStatusFormat" xml:space="preserve"><value>已从 SQLite 加载 {0} 本书。</value></data>
+  <data name="ChapterStatusUntranslated" xml:space="preserve"><value>未翻译</value></data>
+  <data name="ChapterStatusTranslated" xml:space="preserve"><value>已翻译</value></data>
+  <data name="ChapterStatusEdited" xml:space="preserve"><value>已编辑</value></data>
+  <data name="BatchReadyLabel" xml:space="preserve"><value>准备就绪</value></data>
+</root>

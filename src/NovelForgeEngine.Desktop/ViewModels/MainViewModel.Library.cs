@@ -34,7 +34,7 @@ internal sealed partial class MainViewModel
         get
         {
             if (ActiveBook is null)
-                return "Chưa chọn truyện";
+                return Loc.NoBookSelected;
 
             string ext = Path.GetExtension(ActiveBook.SourceFile).TrimStart('.').ToUpperInvariant();
             string formatLabel = string.IsNullOrWhiteSpace(ext) ? "EPUB" : ext;
@@ -43,10 +43,10 @@ internal sealed partial class MainViewModel
     }
 
     /// <summary>Gets the active book title for export summary.</summary>
-    public string ActiveBookTitle => string.IsNullOrWhiteSpace(ActiveBook?.Title) ? "Chưa đặt tên" : ActiveBook.Title;
+    public string ActiveBookTitle => string.IsNullOrWhiteSpace(ActiveBook?.Title) ? Loc.NoBookSelected : ActiveBook.Title;
 
     /// <summary>Gets the source EPUB caption inside the metadata pane.</summary>
-    public string MetaSourceText => $"Nguồn nhập: {ActiveBook?.SourceFile ?? string.Empty}";
+    public string MetaSourceText => Loc.FormatMetaSource(ActiveBook?.SourceFile ?? string.Empty);
 
     /// <summary>Gets or sets the search query for the library grid.</summary>
     [ObservableProperty]
@@ -82,8 +82,7 @@ internal sealed partial class MainViewModel
     public bool HasSelectedChapters => SelectedChaptersCount > 0;
 
     /// <summary>Gets the batch delete button label showing the selected chapter count.</summary>
-    public string DeleteSelectedChaptersButtonText =>
-        SelectedChaptersCount > 0 ? $"Xóa đã chọn ({SelectedChaptersCount})" : "Xóa đã chọn";
+    public string DeleteSelectedChaptersButtonText => Loc.FormatDeleteSelected(SelectedChaptersCount);
 
     /// <summary>
     /// Gets the tri-state checkbox value representing chapter selection across the active book
@@ -122,19 +121,19 @@ internal sealed partial class MainViewModel
     public string TranslatedPercentText => $"{TranslatedPercent}%";
 
     /// <summary>Gets the TOC pivot tab header.</summary>
-    public string TocPivotLabel => $"Mục lục ({TotalChaptersCount})";
+    public string TocPivotLabel => Loc.FormatTocPivot(TotalChaptersCount);
 
     /// <summary>Gets the batch translate button label on the workspace strip.</summary>
-    public string BatchTranslateButtonText => $"Dịch hàng loạt ({SelectedChaptersCount})";
+    public string BatchTranslateButtonText => Loc.FormatBatchTranslate(SelectedChaptersCount);
 
     /// <summary>Gets the run batch untranslated button label.</summary>
-    public string RunBatchUntranslatedText => $"Dịch hàng loạt ({UntranslatedChaptersCount} chương chưa dịch)";
+    public string RunBatchUntranslatedText => Loc.FormatBatchUntranslated(UntranslatedChaptersCount);
 
     /// <summary>Gets a value indicating whether untranslated chapters exist for batch run.</summary>
     public bool CanRunBatchUntranslated => UntranslatedChaptersCount > 0 && !IsBatchRunning;
 
     /// <summary>Gets the run batch selected button label.</summary>
-    public string RunBatchSelectedText => $"Dịch tất cả đã chọn ({SelectedChaptersCount})";
+    public string RunBatchSelectedText => Loc.FormatBatchSelected(SelectedChaptersCount);
 
     /// <summary>Gets or sets the volume count subtitle under the loaded chapters stat tile.</summary>
     [ObservableProperty]
@@ -394,11 +393,11 @@ internal sealed partial class MainViewModel
             TranslatedChaptersCount = 0;
             UntranslatedChaptersCount = 0;
             TranslatedPercent = 0;
-            VolumesCountText = "Chưa có tập nào";
-            SelectedHintText = "0/0 chương đã chọn để xuất";
-            ChaptersSummaryText = "Đã chọn 0/0 chương";
-            WorkspaceStripMeta = "Chưa có sách — nhập tệp ebook để bắt đầu";
-            StatusBarChaptersText = "0/0 chương";
+            VolumesCountText = Loc.FormatVolumesCount(0);
+            SelectedHintText = Loc.FormatSelectedHint(0, 0);
+            ChaptersSummaryText = Loc.FormatChaptersSummary(0, 0);
+            WorkspaceStripMeta = Loc.WorkspaceStripEmpty;
+            StatusBarChaptersText = Loc.FormatStatusBarChapters(0, 0);
             UpdateExportSummary();
             return;
         }
@@ -414,12 +413,11 @@ internal sealed partial class MainViewModel
         TranslatedChaptersCount = translated;
         UntranslatedChaptersCount = untranslated;
         TranslatedPercent = pct;
-        VolumesCountText = $"Chia thành {ActiveBook.Volumes.Count} tập (quyển)";
-        SelectedHintText = $"{selected}/{total} chương đã chọn để xuất";
-        ChaptersSummaryText = $"Đã chọn {selected}/{total} chương";
-        string author = string.IsNullOrWhiteSpace(ActiveBook.Author) ? "Không rõ" : ActiveBook.Author;
-        WorkspaceStripMeta = $"{author} · {selected}/{total} chương đã chọn · Nguồn: {ActiveBook.SourceFile}";
-        StatusBarChaptersText = $"{selected}/{total} chương";
+        VolumesCountText = Loc.FormatVolumesCount(ActiveBook.Volumes.Count);
+        SelectedHintText = Loc.FormatSelectedHint(selected, total);
+        ChaptersSummaryText = Loc.FormatChaptersSummary(selected, total);
+        WorkspaceStripMeta = Loc.FormatWorkspaceStripMeta(ActiveBook.Author, selected, total, ActiveBook.SourceFile);
+        StatusBarChaptersText = Loc.FormatStatusBarChapters(selected, total);
         UpdateExportSummary();
     }
 }

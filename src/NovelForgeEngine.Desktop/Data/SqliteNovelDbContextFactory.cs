@@ -54,6 +54,7 @@ internal sealed class SqliteNovelDbContextFactory : INovelDbContextFactory, IDis
                     await EnsureColumnAsync(initDb, "Books", "OriginalCoverBytes", "BLOB NULL", cancellationToken).ConfigureAwait(false);
                     await EnsureColumnAsync(initDb, "Books", "OriginalCoverWidth", "INTEGER NOT NULL DEFAULT 0", cancellationToken).ConfigureAwait(false);
                     await EnsureColumnAsync(initDb, "Books", "OriginalCoverHeight", "INTEGER NOT NULL DEFAULT 0", cancellationToken).ConfigureAwait(false);
+                    await EnsureColumnAsync(initDb, "HistoryEntries", "SnapshotData", "BLOB NULL", cancellationToken).ConfigureAwait(false);
                     _initialized = true;
                 }
             }
@@ -92,16 +93,21 @@ internal sealed class SqliteNovelDbContextFactory : INovelDbContextFactory, IDis
         if (conn.State != System.Data.ConnectionState.Open)
             await conn.OpenAsync(cancellationToken).ConfigureAwait(false);
 
+        bool tableExists = false;
         await using (var checkCmd = conn.CreateCommand())
         {
             checkCmd.CommandText = $"PRAGMA table_info(\"{tableName}\");";
             await using var reader = await checkCmd.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
             while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
             {
+                tableExists = true;
                 if (string.Equals(reader.GetString(1), columnName, StringComparison.OrdinalIgnoreCase))
                     return;
             }
         }
+
+        if (!tableExists)
+            return;
 
         await using var alterCmd = conn.CreateCommand();
         alterCmd.CommandText = $"ALTER TABLE \"{tableName}\" ADD COLUMN \"{columnName}\" {columnDefinition};";

@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NovelForgeEngine.Desktop.Data;
 using NovelForgeEngine.Desktop.Data.Repositories;
+using NovelForgeEngine.Desktop.Localization;
 using NovelForgeEngine.Desktop.Models;
 using NovelForgeEngine.Desktop.Services.Dictionary;
 using NovelForgeEngine.Desktop.Services.Export;
@@ -30,6 +31,7 @@ internal sealed partial class MainViewModel : ViewModelBase
     private readonly IHistoryRepository? _historyRepository;
     private readonly IDictionaryFileExporter? _dictionaryFileExporter;
     private readonly ISettingsRepository? _settingsRepository;
+    private readonly Dictionary<string, byte[]> _inMemoryHistorySnapshots = new(StringComparer.Ordinal);
     private bool _suppressBookSync;
     private bool _suppressMetaDirty;
     private bool _suppressEditorDirty;
@@ -196,7 +198,10 @@ internal sealed partial class MainViewModel : ViewModelBase
     /// <summary>Gets a value indicating whether the Settings page is active.</summary>
     public bool IsSettingsPage => SelectedPage == NavPage.Settings;
 
-    // ===== THEME & LANGUAGE =====
+    // ===== LOCALIZATION & THEME =====
+
+    /// <summary>Gets the per-instance localized UI strings bound by AXAML views.</summary>
+    public AppStrings Loc { get; } = new();
 
     /// <summary>Gets or sets a value indicating whether the Dark Fluent theme is active.</summary>
     [ObservableProperty]
@@ -204,7 +209,7 @@ internal sealed partial class MainViewModel : ViewModelBase
     public partial bool IsDarkTheme { get; set; }
 
     /// <summary>Gets the label for the title bar theme toggle button.</summary>
-    public string ThemeToggleLabel => IsDarkTheme ? "Sáng" : "Tối";
+    public string ThemeToggleLabel => IsDarkTheme ? Loc.ThemeLightShort : Loc.ThemeDarkShort;
 
     /// <summary>Gets or sets the theme dropdown index (<c>0</c> = Light, <c>1</c> = Dark).</summary>
     [ObservableProperty]
@@ -222,7 +227,7 @@ internal sealed partial class MainViewModel : ViewModelBase
     public partial bool IsDirty { get; set; }
 
     /// <summary>Gets the edition save state label for the library overview tile.</summary>
-    public string EditionStateText => IsDirty ? "Có thay đổi chưa lưu" : "Đã lưu cục bộ";
+    public string EditionStateText => IsDirty ? Loc.EditionDirty : Loc.EditionSaved;
 
     // ===== CONFIRM DIALOG & TOAST =====
 
@@ -266,6 +271,9 @@ internal sealed partial class MainViewModel : ViewModelBase
 
     partial void OnSelectedLanguageIndexChanged(int value)
     {
+        Loc.SetLanguage(value);
+        RefreshLocalizedDynamicStrings();
+
         if (!_suppressSettingsSave)
         {
             string lang = value switch
@@ -274,7 +282,7 @@ internal sealed partial class MainViewModel : ViewModelBase
                 2 => "简体中文",
                 _ => "Tiếng Việt",
             };
-            ShowToast($"Đã chọn ngôn ngữ hiển thị: {lang} (bản mẫu giữ Tiếng Việt).");
+            ShowToast(Loc.FormatLanguageChanged(lang));
         }
 
         ScheduleSettingsAutoSave();
@@ -372,7 +380,7 @@ internal sealed partial class MainViewModel : ViewModelBase
     {
         if (ActiveBook is null)
         {
-            ShowToast("Chưa có sách nào để lưu.");
+            ShowToast(Loc.ToastNoBookToSave);
             return;
         }
 
@@ -388,22 +396,25 @@ internal sealed partial class MainViewModel : ViewModelBase
             Title: $"{ActiveBook.Title} — {DateTime.Now.ToString("dd/MM HH:mm", CultureInfo.InvariantCulture)}",
             Source: source,
             Chapters: selected,
-            Date: SqliteNovelDbContextFactory.FormatTimestamp(now));
+            Date: SqliteNovelDbContextFactory.FormatTimestamp(now),
+            BookId: ActiveBook.Id);
 
         try
         {
             await CommitActiveChapterIfModifiedAsync();
             await FlushPendingDictionaryAutoSaveAsync();
+            byte[] snapshotData = CreateBookSnapshotBytes(ActiveBook);
             if (_bookRepository is not null)
                 await _bookRepository.UpdateMetadataAsync(ActiveBook);
             if (_historyRepository is not null)
-                await _historyRepository.AddAsync(ActiveBook.Id, snapshot, now);
+                await _historyRepository.AddAsync(ActiveBook.Id, snapshot, now, snapshotData);
 
+            _inMemoryHistorySnapshots[snapshot.Id] = snapshotData;
             HistoryEntries.Insert(0, snapshot);
             RebuildLibraryFilter();
-            EditorDirtyText = "Đã lưu";
-            SetDirty(false, "Đã lưu.");
-            ShowToast("Đã lưu.");
+            EditorDirtyText = Loc.EditorSaved;
+            SetDirty(false, Loc.ToastSaved);
+            ShowToast(Loc.ToastSaved);
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException)
         {
@@ -489,13 +500,13 @@ internal sealed partial class MainViewModel : ViewModelBase
                 }
 
                 SelectedPage = NavPage.Workspace;
-                StatusText = $"Đã tải {Books.Count} sách từ SQLite.";
+                StatusText = Loc.FormatLoadedBooksStatus(Books.Count);
             }
             else
             {
                 ClearActiveBook();
                 SelectedPage = NavPage.Import;
-                StatusText = "Chưa có sách trong thư viện. Hãy nhập tệp ebook để bắt đầu.";
+                StatusText = Loc.StatusEmptyLibrary;
             }
 
             RebuildLibraryFilter();
@@ -541,6 +552,7 @@ internal sealed partial class MainViewModel : ViewModelBase
         {
             ApplyTheme(settings.IsDarkTheme);
             SelectedLanguageIndex = Math.Clamp(settings.LanguageIndex, 0, 2);
+            Loc.SetLanguage(SelectedLanguageIndex);
             IsNavCollapsed = settings.IsNavCollapsed;
             EditorFontSize = Math.Clamp(settings.EditorFontSize, 12, 20);
             EditorLineHeightSlider = Math.Clamp(settings.EditorLineHeightSlider, 14, 22);
@@ -552,11 +564,45 @@ internal sealed partial class MainViewModel : ViewModelBase
             SelectedZipCompressionIndex = Math.Clamp(settings.SelectedZipCompressionIndex, 0, 2);
             SelectedSplitModeIndex = Math.Clamp(settings.SelectedSplitModeIndex, 0, 2);
             ExportSplitValue = Math.Max(1, settings.ExportSplitValue);
+            RefreshLocalizedDynamicStrings();
         }
         finally
         {
             _suppressSettingsSave = false;
         }
+    }
+
+    private void RefreshLocalizedDynamicStrings()
+    {
+        foreach (var variant in ModelCatalog)
+            variant.ApplyLocalization(Loc);
+
+        OnPropertyChanged(nameof(ThemeToggleLabel));
+        OnPropertyChanged(nameof(EditionStateText));
+        OnPropertyChanged(nameof(TitleBarBookText));
+        OnPropertyChanged(nameof(MetaSourceText));
+        OnPropertyChanged(nameof(TocPivotLabel));
+        OnPropertyChanged(nameof(BatchTranslateButtonText));
+        OnPropertyChanged(nameof(DeleteSelectedChaptersButtonText));
+        OnPropertyChanged(nameof(RunBatchUntranslatedText));
+        OnPropertyChanged(nameof(RunBatchSelectedText));
+        OnPropertyChanged(nameof(StatusBarEngineText));
+        OnPropertyChanged(nameof(BatchSizeText));
+        OnPropertyChanged(nameof(EditorStatusLabel));
+
+        if (!IsBusy && ActiveBook is null)
+            StatusText = Loc.ReadyStatus;
+        if (!IsEngineOnline)
+            EngineStatusText = _hasCheckedEngineOnce ? Loc.EngineError : Loc.EngineNotChecked;
+        else
+            EngineStatusText = Loc.EngineReady;
+        if (!IsBatchRunning && BatchProgressPercent <= 0)
+            BatchProgressLabel = Loc.BatchReadyLabel;
+
+        UpdateStats();
+        UpdateExportSummary();
+        RebuildDictionaryFilter();
+        UpdateEditorCounts();
     }
 
     private AppSettings BuildCurrentSettings() => new(
