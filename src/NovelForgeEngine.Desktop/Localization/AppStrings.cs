@@ -260,9 +260,6 @@ internal sealed class AppStrings : ObservableObject
     /// <summary>Gets the remove cover tooltip.</summary>
     public string RemoveCoverTooltip => Get();
 
-    /// <summary>Gets the Kindle aspect ratio hint.</summary>
-    public string KindleRatioHint => Get();
-
     /// <summary>Gets the book title field label.</summary>
     public string BookTitleLabel => Get();
 
@@ -795,9 +792,6 @@ internal sealed class AppStrings : ObservableObject
 
     // ===== ADDITIONAL WORKSPACE, LIBRARY, DICTIONARY, EXPORT, ENGINE & PICKER STRINGS =====
 
-    /// <summary>Gets the E-Ink cover preview toggle label.</summary>
-    public string EinkPreviewLabel => Get();
-
     /// <summary>Formats SQLite save error status.</summary>
     /// <param name="error">Error message.</param>
     public string FormatSaveSqliteErrorStatus(string error) => FormatResource("SaveSqliteErrorStatusFormat", error);
@@ -1217,4 +1211,34 @@ internal sealed class AppStrings : ObservableObject
     public string CompressionSectionTitle => Get();
     /// <summary>Gets the compression settings card description on the Export page.</summary>
     public string CompressionSectionDesc => Get();
+    /// <summary>Gets the export single TXT button label.</summary>
+    public string ExportTxtButton => Get();
+    /// <summary>Gets save TXT picker title.</summary>
+    public string PickerSaveTxtTitle => Get();
+    /// <summary>Gets status text while building a single TXT file.</summary>
+    public string ExportTxtBuildingStatus => Get();
+    /// <summary>Formats status text after single TXT export completes.</summary>
+    /// <param name="fileName">Output file name.</param>
+    /// <param name="chapterCount">Exported chapter count.</param>
+    public string FormatExportTxtDoneStatus(string fileName, int chapterCount) => FormatResource("ExportTxtDoneStatusFormat", fileName, chapterCount);
+    /// <summary>Formats toast text after single TXT export completes.</summary>
+    /// <param name="fileName">Output file name.</param>
+    /// <param name="chapterCount">Exported chapter count.</param>
+    public string FormatExportTxtDoneToast(string fileName, int chapterCount) => FormatResource("ExportTxtDoneToastFormat", fileName, chapterCount);
+    /// <summary>Gets status/toast text when single TXT export is cancelled.</summary>
+    public string ExportTxtCancelled => Get();
+    /// <summary>Formats status text on single TXT export error.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatExportTxtErrorStatus(string error) => FormatResource("ExportTxtErrorStatusFormat", error);
+    /// <summary>Formats toast text on single TXT export error.</summary>
+    /// <param name="error">Error message.</param>
+    public string FormatExportTxtErrorToast(string error) => FormatResource("ExportTxtErrorToastFormat", error);
+    /// <summary>Gets the short button label for picking a cover image.</summary>
+    public string CoverPickLabel => Get();
+    /// <summary>Gets the short button label for cropping a cover to Kindle ratio.</summary>
+    public string CoverCropLabel => Get();
+    /// <summary>Gets the short button label for restoring the original cover image.</summary>
+    public string CoverRestoreLabel => Get();
+    /// <summary>Gets the short button label for removing the cover image.</summary>
+    public string CoverRemoveLabel => Get();
 }

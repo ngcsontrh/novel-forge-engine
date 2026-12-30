@@ -120,10 +120,6 @@ internal static partial class EpubDocumentGenerator
             }
         }
 
-        string sourceUrl = metadata.SourceUrl.Trim();
-        if (sourceUrl.Length > 0)
-            metaBuilder.Append("<dc:source>").Append(EscapeXml(sourceUrl)).Append("</dc:source>");
-
         metaBuilder.Append("<meta property=\"dcterms:modified\">").Append(modified).Append("</meta>");
         if (cover is not null)
             metaBuilder.Append("<meta name=\"cover\" content=\"cover-image\"/>");

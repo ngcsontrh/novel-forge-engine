@@ -216,6 +216,10 @@
                                     Classes="fluent-btn" HorizontalAlignment="Stretch"
                                     IsEnabled="{Binding !IsExporting}"
                                     Click="OnExportZipClick" />
+                            <Button Content="{Binding Loc.ExportTxtButton}"
+                                    Classes="fluent-btn" HorizontalAlignment="Stretch"
+                                    IsEnabled="{Binding !IsExporting}"
+                                    Click="OnExportTxtClick" />
                         </StackPanel>
                     </StackPanel>
                 </Border>

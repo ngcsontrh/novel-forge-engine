@@ -86,10 +86,9 @@
   <data name="FitCoverTooltip" xml:space="preserve"><value>裁剪封面为 Kindle 标准比例（1:1.6）</value></data>
   <data name="RestoreCoverTooltip" xml:space="preserve"><value>恢复原始封面</value></data>
   <data name="RemoveCoverTooltip" xml:space="preserve"><value>删除封面</value></data>
-  <data name="KindleRatioHint" xml:space="preserve"><value>Kindle 标准比例：1:1.6</value></data>
   <data name="BookTitleLabel" xml:space="preserve"><value>书名</value></data>
   <data name="BookAuthorLabel" xml:space="preserve"><value>作者</value></data>
-  <data name="BookLanguageLabel" xml:space="preserve"><value>书籍语言 (dc:language)</value></data>
+  <data name="BookLanguageLabel" xml:space="preserve"><value>书籍语言</value></data>
   <data name="LangViFull" xml:space="preserve"><value>越南语 (vi)</value></data>
   <data name="LangZhFull" xml:space="preserve"><value>中文 (zh)</value></data>
   <data name="LangEnFull" xml:space="preserve"><value>英语 (en)</value></data>
@@ -264,7 +263,6 @@
   <data name="ChapterStatusEdited" xml:space="preserve"><value>已编辑</value></data>
 
   <!-- Additional Workspace, Library, Dictionary, Export, Engine & Picker Strings -->
-  <data name="EinkPreviewLabel" xml:space="preserve"><value>墨水屏预览</value></data>
   <data name="SaveSqliteErrorStatusFormat" xml:space="preserve"><value>SQLite 保存错误：{0}</value></data>
   <data name="SaveErrorToastFormat" xml:space="preserve"><value>无法保存：{0}</value></data>
   <data name="LoadSqliteErrorStatusFormat" xml:space="preserve"><value>SQLite 读取错误：{0}</value></data>
@@ -420,4 +418,16 @@
   <data name="UpdateServiceUnavailable" xml:space="preserve"><value>更新服务不可用。</value></data>
   <data name="CompressionSectionTitle" xml:space="preserve"><value>封面压缩与 EPUB 打包</value></data>
   <data name="CompressionSectionDesc" xml:space="preserve"><value>最大宽度和 JPEG 质量仅在启用封面压缩时生效；文件压缩级别作用于整个 EPUB 包。</value></data>
+  <data name="ExportTxtButton" xml:space="preserve"><value>导出合并 TXT (.txt)</value></data>
+  <data name="PickerSaveTxtTitle" xml:space="preserve"><value>保存文本文件 (.txt)</value></data>
+  <data name="ExportTxtBuildingStatus" xml:space="preserve"><value>正在生成 TXT 文件…</value></data>
+  <data name="ExportTxtDoneStatusFormat" xml:space="preserve"><value>已导出 TXT：{0}（{1} 章）。</value></data>
+  <data name="ExportTxtDoneToastFormat" xml:space="preserve"><value>已导出“{0}”（共合并 {1} 章）。</value></data>
+  <data name="ExportTxtCancelled" xml:space="preserve"><value>已取消导出 TXT。</value></data>
+  <data name="ExportTxtErrorStatusFormat" xml:space="preserve"><value>导出 TXT 错误：{0}</value></data>
+  <data name="ExportTxtErrorToastFormat" xml:space="preserve"><value>无法导出 TXT：{0}</value></data>
+  <data name="CoverPickLabel" xml:space="preserve"><value>更换封面</value></data>
+  <data name="CoverCropLabel" xml:space="preserve"><value>裁剪 1:1.6</value></data>
+  <data name="CoverRestoreLabel" xml:space="preserve"><value>恢复原图</value></data>
+  <data name="CoverRemoveLabel" xml:space="preserve"><value>删除封面</value></data>
 </root>

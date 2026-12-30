@@ -78,9 +78,9 @@ internal sealed partial class MainViewModel
     [ObservableProperty]
     public partial string MetaDescription { get; set; } = string.Empty;
 
-    /// <summary>Gets or sets a value indicating whether E-Ink preview mode is enabled for the cover.</summary>
+    /// <summary>Gets or sets a value indicating whether the cover preview lightbox is open.</summary>
     [ObservableProperty]
-    public partial bool IsEinkPreview { get; set; }
+    public partial bool IsCoverPreviewOpen { get; set; }
 
     // ===== SPLIT-PANE EDITOR =====
 
@@ -469,6 +469,16 @@ internal sealed partial class MainViewModel
             },
             isDanger: true);
     }
+
+    [RelayCommand]
+    private void OpenCoverPreview()
+    {
+        if (ActiveBook is { HasCover: true, CoverBitmap: not null })
+            IsCoverPreviewOpen = true;
+    }
+
+    [RelayCommand]
+    private void CloseCoverPreview() => IsCoverPreviewOpen = false;
 
     [RelayCommand]
     private void RestoreCover()

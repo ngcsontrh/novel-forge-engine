@@ -22,6 +22,7 @@
       <SolidColorBrush x:Key="ControlBgHoverBrush" Color="#F5F5F5" />
       <SolidColorBrush x:Key="ControlBgPressedBrush" Color="#ECECEC" />
       <SolidColorBrush x:Key="ControlInputBgBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="FlyoutBgBrush" Color="#FFFFFF" />
       <SolidColorBrush x:Key="ReadOnlyBgBrush" Color="#07808080" />
       <SolidColorBrush x:Key="ModalBackdropBrush" Color="#59000000" />
       <SolidColorBrush x:Key="DialogFooterBrush" Color="#F9F9F9" />
@@ -80,6 +81,7 @@
       <SolidColorBrush x:Key="ControlBgHoverBrush" Color="#1AFFFFFF" />
       <SolidColorBrush x:Key="ControlBgPressedBrush" Color="#0DFFFFFF" />
       <SolidColorBrush x:Key="ControlInputBgBrush" Color="#202020" />
+      <SolidColorBrush x:Key="FlyoutBgBrush" Color="#333333" />
       <SolidColorBrush x:Key="ReadOnlyBgBrush" Color="#08808080" />
       <SolidColorBrush x:Key="ModalBackdropBrush" Color="#80000000" />
       <SolidColorBrush x:Key="DialogFooterBrush" Color="#252525" />

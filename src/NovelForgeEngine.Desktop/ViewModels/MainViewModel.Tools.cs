@@ -533,7 +533,7 @@ internal sealed partial class MainViewModel
             2 => 800,
             3 => 1000,
             _ => 600,
-        };
+        };  
         int quality = SelectedJpegQualityIndex switch
         {
             0 => 55,
@@ -585,6 +585,16 @@ internal sealed partial class MainViewModel
     /// </summary>
     public string GetSuggestedZipFileName() =>
         EpubFilenameHelper.SafeZipFilename(
+            ActiveBook?.Title,
+            string.IsNullOrWhiteSpace(ActiveBook?.SourceFile)
+                ? null
+                : Path.GetFileNameWithoutExtension(ActiveBook.SourceFile));
+
+    /// <summary>
+    /// Gets the suggested filename for a single combined <c>.txt</c> export.
+    /// </summary>
+    public string GetSuggestedTxtFileName() =>
+        EpubFilenameHelper.SafeTxtFilename(
             ActiveBook?.Title,
             string.IsNullOrWhiteSpace(ActiveBook?.SourceFile)
                 ? null
@@ -778,6 +788,58 @@ internal sealed partial class MainViewModel
         {
             StatusText = Loc.FormatExportZipErrorStatus(ex.Message);
             ShowToast(Loc.FormatExportZipErrorToast(ex.Message));
+        }
+        finally
+        {
+            IsExporting = false;
+        }
+    }
+
+    /// <summary>
+    /// Exports all currently selected chapters into a single UTF-8 <c>.txt</c> file.
+    /// </summary>
+    /// <param name="filePath">Destination <c>.txt</c> file path.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    public async Task ExportTxtToFileAsync(string filePath, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        if (ActiveBook is null || IsExporting)
+            return;
+
+        var chapters = BuildSelectedExportChapters(ActiveBook);
+        if (chapters.Count == 0)
+        {
+            ShowToast(Loc.ExportNoChaptersToast);
+            return;
+        }
+
+        var metadata = BuildExportMetadata(ActiveBook);
+        string language = string.IsNullOrWhiteSpace(ActiveBook.Language) ? "vi" : ActiveBook.Language;
+
+        IsExporting = true;
+        StatusText = Loc.ExportTxtBuildingStatus;
+        try
+        {
+            byte[] txtBytes = await _ebookExportService.BuildSingleTextFileAsync(
+                metadata,
+                chapters,
+                language,
+                cancellationToken);
+
+            await File.WriteAllBytesAsync(filePath, txtBytes, cancellationToken);
+            string fileName = Path.GetFileName(filePath);
+            StatusText = Loc.FormatExportTxtDoneStatus(fileName, chapters.Count);
+            ShowToast(Loc.FormatExportTxtDoneToast(fileName, chapters.Count));
+        }
+        catch (OperationCanceledException)
+        {
+            StatusText = Loc.ExportTxtCancelled;
+            ShowToast(Loc.ExportTxtCancelled);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            StatusText = Loc.FormatExportTxtErrorStatus(ex.Message);
+            ShowToast(Loc.FormatExportTxtErrorToast(ex.Message));
         }
         finally
         {

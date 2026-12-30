@@ -86,10 +86,9 @@
   <data name="FitCoverTooltip" xml:space="preserve"><value>Cắt ảnh bìa chuẩn tỷ lệ Kindle (1:1.6)</value></data>
   <data name="RestoreCoverTooltip" xml:space="preserve"><value>Khôi phục ảnh bìa gốc</value></data>
   <data name="RemoveCoverTooltip" xml:space="preserve"><value>Xóa ảnh bìa</value></data>
-  <data name="KindleRatioHint" xml:space="preserve"><value>Tỷ lệ chuẩn Kindle: 1:1.6</value></data>
   <data name="BookTitleLabel" xml:space="preserve"><value>Tên truyện</value></data>
   <data name="BookAuthorLabel" xml:space="preserve"><value>Tác giả</value></data>
-  <data name="BookLanguageLabel" xml:space="preserve"><value>Ngôn ngữ sách (dc:language)</value></data>
+  <data name="BookLanguageLabel" xml:space="preserve"><value>Ngôn ngữ sách</value></data>
   <data name="LangViFull" xml:space="preserve"><value>Tiếng Việt (vi)</value></data>
   <data name="LangZhFull" xml:space="preserve"><value>Tiếng Trung (zh)</value></data>
   <data name="LangEnFull" xml:space="preserve"><value>Tiếng Anh (en)</value></data>
@@ -264,7 +263,6 @@
   <data name="ChapterStatusEdited" xml:space="preserve"><value>Đã sửa</value></data>
 
   <!-- Additional Workspace, Library, Dictionary, Export, Engine & Picker Strings -->
-  <data name="EinkPreviewLabel" xml:space="preserve"><value>Xem trước E-Ink</value></data>
   <data name="SaveSqliteErrorStatusFormat" xml:space="preserve"><value>Lỗi lưu SQLite: {0}</value></data>
   <data name="SaveErrorToastFormat" xml:space="preserve"><value>Không thể lưu: {0}</value></data>
   <data name="LoadSqliteErrorStatusFormat" xml:space="preserve"><value>Lỗi đọc SQLite: {0}</value></data>
@@ -420,4 +418,16 @@
   <data name="UpdateServiceUnavailable" xml:space="preserve"><value>Dịch vụ cập nhật chưa khả dụng.</value></data>
   <data name="CompressionSectionTitle" xml:space="preserve"><value>Nén ảnh bìa &amp; đóng gói EPUB</value></data>
   <data name="CompressionSectionDesc" xml:space="preserve"><value>Chiều rộng và chất lượng JPEG áp dụng khi bật nén ảnh bìa; mức nén tệp áp dụng cho toàn bộ gói EPUB.</value></data>
+  <data name="ExportTxtButton" xml:space="preserve"><value>Tải gộp 1 tệp (.txt)</value></data>
+  <data name="PickerSaveTxtTitle" xml:space="preserve"><value>Lưu tệp văn bản (.txt)</value></data>
+  <data name="ExportTxtBuildingStatus" xml:space="preserve"><value>Đang gộp tệp TXT…</value></data>
+  <data name="ExportTxtDoneStatusFormat" xml:space="preserve"><value>Đã xuất TXT: {0} ({1} chương).</value></data>
+  <data name="ExportTxtDoneToastFormat" xml:space="preserve"><value>Đã xuất "{0}" ({1} chương gộp chung).</value></data>
+  <data name="ExportTxtCancelled" xml:space="preserve"><value>Đã hủy xuất TXT.</value></data>
+  <data name="ExportTxtErrorStatusFormat" xml:space="preserve"><value>Lỗi xuất TXT: {0}</value></data>
+  <data name="ExportTxtErrorToastFormat" xml:space="preserve"><value>Không thể xuất TXT: {0}</value></data>
+  <data name="CoverPickLabel" xml:space="preserve"><value>Đổi ảnh bìa</value></data>
+  <data name="CoverCropLabel" xml:space="preserve"><value>Cắt tỷ lệ 1:1.6</value></data>
+  <data name="CoverRestoreLabel" xml:space="preserve"><value>Khôi phục gốc</value></data>
+  <data name="CoverRemoveLabel" xml:space="preserve"><value>Xóa ảnh bìa</value></data>
 </root>

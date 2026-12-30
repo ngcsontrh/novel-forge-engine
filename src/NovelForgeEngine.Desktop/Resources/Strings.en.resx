@@ -86,10 +86,9 @@ cover</value></data>
   <data name="FitCoverTooltip" xml:space="preserve"><value>Crop cover to Kindle aspect ratio (1:1.6)</value></data>
   <data name="RestoreCoverTooltip" xml:space="preserve"><value>Restore original cover</value></data>
   <data name="RemoveCoverTooltip" xml:space="preserve"><value>Remove cover</value></data>
-  <data name="KindleRatioHint" xml:space="preserve"><value>Kindle standard ratio: 1:1.6</value></data>
   <data name="BookTitleLabel" xml:space="preserve"><value>Title</value></data>
   <data name="BookAuthorLabel" xml:space="preserve"><value>Author</value></data>
-  <data name="BookLanguageLabel" xml:space="preserve"><value>Book language (dc:language)</value></data>
+  <data name="BookLanguageLabel" xml:space="preserve"><value>Book language</value></data>
   <data name="LangViFull" xml:space="preserve"><value>Vietnamese (vi)</value></data>
   <data name="LangZhFull" xml:space="preserve"><value>Chinese (zh)</value></data>
   <data name="LangEnFull" xml:space="preserve"><value>English (en)</value></data>
@@ -264,7 +263,6 @@ cover</value></data>
   <data name="ChapterStatusEdited" xml:space="preserve"><value>Edited</value></data>
 
   <!-- Additional Workspace, Library, Dictionary, Export, Engine & Picker Strings -->
-  <data name="EinkPreviewLabel" xml:space="preserve"><value>E-Ink preview</value></data>
   <data name="SaveSqliteErrorStatusFormat" xml:space="preserve"><value>SQLite save error: {0}</value></data>
   <data name="SaveErrorToastFormat" xml:space="preserve"><value>Could not save: {0}</value></data>
   <data name="LoadSqliteErrorStatusFormat" xml:space="preserve"><value>SQLite read error: {0}</value></data>
@@ -420,4 +418,16 @@ cover</value></data>
   <data name="UpdateServiceUnavailable" xml:space="preserve"><value>Update service is unavailable.</value></data>
   <data name="CompressionSectionTitle" xml:space="preserve"><value>Cover compression &amp; EPUB packaging</value></data>
   <data name="CompressionSectionDesc" xml:space="preserve"><value>Max width and JPEG quality apply when cover compression is enabled; file compression applies to the EPUB archive.</value></data>
+  <data name="ExportTxtButton" xml:space="preserve"><value>Export single file (.txt)</value></data>
+  <data name="PickerSaveTxtTitle" xml:space="preserve"><value>Save Plain Text (.txt)</value></data>
+  <data name="ExportTxtBuildingStatus" xml:space="preserve"><value>Building TXT file…</value></data>
+  <data name="ExportTxtDoneStatusFormat" xml:space="preserve"><value>Exported TXT: {0} ({1} chapters).</value></data>
+  <data name="ExportTxtDoneToastFormat" xml:space="preserve"><value>Exported "{0}" ({1} chapters combined).</value></data>
+  <data name="ExportTxtCancelled" xml:space="preserve"><value>TXT export cancelled.</value></data>
+  <data name="ExportTxtErrorStatusFormat" xml:space="preserve"><value>TXT export error: {0}</value></data>
+  <data name="ExportTxtErrorToastFormat" xml:space="preserve"><value>Could not export TXT: {0}</value></data>
+  <data name="CoverPickLabel" xml:space="preserve"><value>Change cover</value></data>
+  <data name="CoverCropLabel" xml:space="preserve"><value>Crop to 1:1.6</value></data>
+  <data name="CoverRestoreLabel" xml:space="preserve"><value>Restore original</value></data>
+  <data name="CoverRemoveLabel" xml:space="preserve"><value>Remove cover</value></data>
 </root>

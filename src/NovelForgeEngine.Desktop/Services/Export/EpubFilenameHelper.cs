@@ -54,6 +54,14 @@ internal static partial class EpubFilenameHelper
         $"{SafeBaseFilename(title, fallback)}.zip";
 
     /// <summary>
+    /// Returns the sanitized filename for a single combined <c>.txt</c> export.
+    /// </summary>
+    /// <param name="title">Book title.</param>
+    /// <param name="fallback">Optional fallback stem when <paramref name="title"/> is empty.</param>
+    public static string SafeTxtFilename(string? title, string? fallback = null) =>
+        $"{SafeBaseFilename(title, fallback)}.txt";
+
+    /// <summary>
     /// Returns the numbered <c>.txt</c> entry filename for a chapter inside a ZIP text archive.
     /// Uses <c>0001.txt</c> when the sanitized chapter title is empty.
     /// </summary>

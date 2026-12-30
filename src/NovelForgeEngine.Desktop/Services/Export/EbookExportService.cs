@@ -39,6 +39,21 @@ internal sealed class EbookExportService : IEbookExportService
             cancellationToken);
     }
 
+    /// <inheritdoc />
+    public Task<byte[]> BuildSingleTextFileAsync(
+        ExportBookMetadata metadata,
+        IReadOnlyList<ExportChapter> chapters,
+        string language = "vi",
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(metadata);
+        ArgumentNullException.ThrowIfNull(chapters);
+
+        return Task.Run(
+            () => BuildSingleTextFileCore(metadata, chapters, language, cancellationToken),
+            cancellationToken);
+    }
+
     private static List<BuiltEpubPart> BuildEpubPartsCore(
         ExportBookMetadata metadata,
         IReadOnlyList<ExportChapter> chapters,
@@ -159,6 +174,72 @@ internal sealed class EbookExportService : IEbookExportService
         }
 
         return memoryStream.ToArray();
+    }
+
+    private static byte[] BuildSingleTextFileCore(
+        ExportBookMetadata metadata,
+        IReadOnlyList<ExportChapter> chapters,
+        string language,
+        CancellationToken cancellationToken)
+    {
+        var (titleLabel, authorLabel, tagsLabel, descLabel) = language switch
+        {
+            "en" => ("Title: ", "Author: ", "Tags: ", "Description:"),
+            "zh" => ("书名：", "作者：", "标签：", "简介："),
+            _ => ("Tên truyện: ", "Tác giả: ", "Tags: ", "Mô tả:"),
+        };
+
+        var sb = new StringBuilder();
+        if (!string.IsNullOrWhiteSpace(metadata.Title))
+            sb.Append(titleLabel).AppendLine(metadata.Title.Trim());
+        if (!string.IsNullOrWhiteSpace(metadata.Author))
+            sb.Append(authorLabel).AppendLine(metadata.Author.Trim());
+        if (!string.IsNullOrWhiteSpace(metadata.Tags))
+            sb.Append(tagsLabel).AppendLine(metadata.Tags.Trim());
+        if (!string.IsNullOrWhiteSpace(metadata.Description))
+        {
+            sb.AppendLine(descLabel);
+            sb.AppendLine(EpubDocumentGenerator.NormalizeExportText(metadata.Description));
+        }
+
+        if (sb.Length > 0 && chapters.Count > 0)
+            sb.AppendLine().AppendLine("==============================");
+
+        bool includeVolumeHeaders = chapters
+            .Select(c => c.VolumeTitle)
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .Distinct(StringComparer.Ordinal)
+            .Skip(1)
+            .Any();
+
+        string? lastVolume = null;
+        for (int index = 0; index < chapters.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var chapter = chapters[index];
+
+            if (includeVolumeHeaders
+                && !string.IsNullOrWhiteSpace(chapter.VolumeTitle)
+                && !string.Equals(chapter.VolumeTitle, lastVolume, StringComparison.Ordinal))
+            {
+                if (sb.Length > 0)
+                    sb.AppendLine().AppendLine();
+                sb.AppendLine(chapter.VolumeTitle.Trim());
+                lastVolume = chapter.VolumeTitle;
+            }
+
+            if (sb.Length > 0)
+                sb.AppendLine().AppendLine();
+
+            if (!string.IsNullOrWhiteSpace(chapter.Title))
+                sb.AppendLine(chapter.Title.Trim()).AppendLine();
+
+            string content = EpubDocumentGenerator.NormalizeExportText(chapter.Content);
+            if (content.Length > 0)
+                sb.Append(content);
+        }
+
+        return Utf8NoBom.GetBytes(sb.ToString());
     }
 
     private static void WriteTextEntry(ZipArchive archive, string entryName, string content, CompressionLevel level)

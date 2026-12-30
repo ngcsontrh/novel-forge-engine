@@ -98,4 +98,37 @@ public partial class ExportView : UserControl
         if (!string.IsNullOrWhiteSpace(filePath))
             await vm.ExportZipToFileAsync(filePath);
     }
+
+    private async void OnExportTxtClick(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (DataContext is not MainViewModel vm || vm.IsExporting)
+            return;
+
+        if (vm.GetEstimatedEpubPartCount() <= 0)
+        {
+            vm.ShowToast(vm.Loc.ExportNoChaptersToast);
+            return;
+        }
+
+        var topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel is null)
+            return;
+
+        var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = vm.Loc.PickerSaveTxtTitle,
+            SuggestedFileName = vm.GetSuggestedTxtFileName(),
+            DefaultExtension = "txt",
+            ShowOverwritePrompt = true,
+            FileTypeChoices =
+            [
+                new FilePickerFileType("Plain Text (.txt)") { Patterns = ["*.txt"] },
+            ],
+        });
+
+        string? filePath = file?.TryGetLocalPath();
+        if (!string.IsNullOrWhiteSpace(filePath))
+            await vm.ExportTxtToFileAsync(filePath);
+    }
 }

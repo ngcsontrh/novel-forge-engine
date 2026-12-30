@@ -2,7 +2,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:NovelForgeEngine.Desktop.ViewModels"
              xmlns:m="using:NovelForgeEngine.Desktop.Models"
-             xmlns:conv="using:NovelForgeEngine.Desktop.Converters"
              x:Class="NovelForgeEngine.Desktop.Views.WorkspaceView"
              x:DataType="vm:MainViewModel">
 
@@ -330,14 +329,15 @@
                                   VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="12,10" Spacing="9">
                             <!-- Cover Row -->
-                            <Grid ColumnDefinitions="76,*" ColumnSpacing="10">
+                            <Grid ColumnDefinitions="86,*" ColumnSpacing="10">
                                 <Border Grid.Column="0"
-                                        Width="76" Height="122"
+                                        Width="86" Height="138"
                                         CornerRadius="5"
                                         BorderBrush="{DynamicResource StrokeDefaultBrush}"
                                         BorderThickness="1"
                                         Background="{DynamicResource LayerSubtleBrush}"
-                                        ClipToBounds="True">
+                                        ClipToBounds="True"
+                                        VerticalAlignment="Top">
                                     <Grid>
                                         <TextBlock Text="{Binding Loc.NoCoverPlaceholder}"
                                                    FontSize="10.5"
@@ -346,14 +346,20 @@
                                                    HorizontalAlignment="Center"
                                                    VerticalAlignment="Center"
                                                    IsVisible="{Binding ActiveBook.ShowPlaceholderCover, FallbackValue=True}" />
-                                        <Image Source="{Binding ActiveBook.CoverBitmap}"
-                                               Stretch="UniformToFill"
-                                               Opacity="{Binding IsEinkPreview, Converter={x:Static conv:AppConverters.BoolToEinkOpacity}}"
-                                               IsVisible="{Binding !ActiveBook.ShowPlaceholderCover, FallbackValue=False}" />
+                                        <Button Classes="cover-preview-btn"
+                                                Command="{Binding OpenCoverPreviewCommand}"
+                                                IsVisible="{Binding !ActiveBook.ShowPlaceholderCover, FallbackValue=False}">
+                                            <Grid>
+                                                <Image Source="{Binding ActiveBook.CoverBitmap}"
+                                                       Stretch="UniformToFill" />
+                                                <Border Classes="cover-preview-overlay"
+                                                        Background="#28000000" />
+                                            </Grid>
+                                        </Button>
                                     </Grid>
                                 </Border>
-                                <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
-                                    <Grid ColumnDefinitions="*,Auto">
+                                <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="6" Height="138">
+                                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
                                         <TextBlock Text="{Binding Loc.CoverImageLabel}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                                         <Border Grid.Column="1" Classes="badge badge-neutral" Padding="6,1">
                                             <Panel>
@@ -368,77 +374,93 @@
                                             </Panel>
                                         </Border>
                                     </Grid>
-                                    <WrapPanel Orientation="Horizontal">
-                                        <Button Classes="fluent-btn btn-icon"
-                                                Margin="0,0,6,6"
+                                    <StackPanel Grid.Row="1" Spacing="4" VerticalAlignment="Bottom">
+                                        <Button Classes="fluent-btn btn-sm"
+                                                Height="26"
+                                                Padding="9,0"
+                                                HorizontalAlignment="Stretch"
+                                                HorizontalContentAlignment="Left"
                                                 ToolTip.Tip="{Binding Loc.PickCoverTooltip}"
                                                 Click="OnPickCoverClick">
-                                            <Viewbox Width="15" Height="15">
-                                                <Canvas Width="24" Height="24">
-                                                    <Rectangle Canvas.Left="3" Canvas.Top="3" Width="18" Height="18" RadiusX="2" RadiusY="2"
-                                                               Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.8" />
-                                                    <Ellipse Canvas.Left="7" Canvas.Top="7" Width="3" Height="3"
-                                                             Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.8" />
-                                                    <Path Data="M21 15l-5-5L5 21"
-                                                          Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.8"
-                                                          StrokeLineCap="Round" StrokeJoin="Round" />
-                                                </Canvas>
-                                            </Viewbox>
+                                            <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                                <Viewbox Width="13" Height="13">
+                                                    <Canvas Width="24" Height="24">
+                                                        <Rectangle Canvas.Left="3" Canvas.Top="3" Width="18" Height="18" RadiusX="2" RadiusY="2"
+                                                                   Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.8" />
+                                                        <Ellipse Canvas.Left="7" Canvas.Top="7" Width="3" Height="3"
+                                                                 Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.8" />
+                                                        <Path Data="M21 15l-5-5L5 21"
+                                                              Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.8"
+                                                              StrokeLineCap="Round" StrokeJoin="Round" />
+                                                    </Canvas>
+                                                </Viewbox>
+                                                <TextBlock Text="{Binding Loc.CoverPickLabel}" FontSize="12" VerticalAlignment="Center" />
+                                            </StackPanel>
                                         </Button>
-                                        <Button Classes="fluent-btn btn-icon"
-                                                Margin="0,0,6,6"
+                                        <Button Classes="fluent-btn btn-sm"
+                                                Height="26"
+                                                Padding="9,0"
+                                                HorizontalAlignment="Stretch"
+                                                HorizontalContentAlignment="Left"
                                                 ToolTip.Tip="{Binding Loc.FitCoverTooltip}"
                                                 IsEnabled="{Binding ActiveBook.HasCover, FallbackValue=False}"
                                                 Command="{Binding FitCoverToKindleCommand}">
-                                            <Viewbox Width="15" Height="15">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Data="M6 2v14a2 2 0 0 0 2 2h14"
-                                                          Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.8"
-                                                          StrokeLineCap="Round" StrokeJoin="Round" />
-                                                    <Path Data="M18 22V8a2 2 0 0 0-2-2H2"
-                                                          Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.8"
-                                                          StrokeLineCap="Round" StrokeJoin="Round" />
-                                                </Canvas>
-                                            </Viewbox>
+                                            <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                                <Viewbox Width="13" Height="13">
+                                                    <Canvas Width="24" Height="24">
+                                                        <Path Data="M6 2v14a2 2 0 0 0 2 2h14"
+                                                              Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.8"
+                                                              StrokeLineCap="Round" StrokeJoin="Round" />
+                                                        <Path Data="M18 22V8a2 2 0 0 0-2-2H2"
+                                                              Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.8"
+                                                              StrokeLineCap="Round" StrokeJoin="Round" />
+                                                    </Canvas>
+                                                </Viewbox>
+                                                <TextBlock Text="{Binding Loc.CoverCropLabel}" FontSize="12" VerticalAlignment="Center" />
+                                            </StackPanel>
                                         </Button>
-                                        <Button Classes="fluent-btn btn-icon"
-                                                Margin="0,0,6,6"
+                                        <Button Classes="fluent-btn btn-sm"
+                                                Height="26"
+                                                Padding="9,0"
+                                                HorizontalAlignment="Stretch"
+                                                HorizontalContentAlignment="Left"
                                                 ToolTip.Tip="{Binding Loc.RestoreCoverTooltip}"
                                                 Command="{Binding RestoreCoverCommand}">
-                                            <Viewbox Width="15" Height="15">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Data="M3 12a9 9 0 1 0 3-6.7L3 8"
-                                                          Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.8"
-                                                          StrokeLineCap="Round" StrokeJoin="Round" />
-                                                    <Path Data="M3 3v5h5"
-                                                          Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.8"
-                                                          StrokeLineCap="Round" StrokeJoin="Round" />
-                                                </Canvas>
-                                            </Viewbox>
+                                            <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                                <Viewbox Width="13" Height="13">
+                                                    <Canvas Width="24" Height="24">
+                                                        <Path Data="M3 12a9 9 0 1 0 3-6.7L3 8"
+                                                              Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.8"
+                                                              StrokeLineCap="Round" StrokeJoin="Round" />
+                                                        <Path Data="M3 3v5h5"
+                                                              Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.8"
+                                                              StrokeLineCap="Round" StrokeJoin="Round" />
+                                                    </Canvas>
+                                                </Viewbox>
+                                                <TextBlock Text="{Binding Loc.CoverRestoreLabel}" FontSize="12" VerticalAlignment="Center" />
+                                            </StackPanel>
                                         </Button>
-                                        <Button Classes="btn-danger-solid btn-icon"
-                                                Margin="0,0,0,6"
+                                        <Button Classes="btn-danger btn-sm"
+                                                Height="26"
+                                                Padding="9,0"
+                                                HorizontalAlignment="Stretch"
+                                                HorizontalContentAlignment="Left"
                                                 ToolTip.Tip="{Binding Loc.RemoveCoverTooltip}"
                                                 IsEnabled="{Binding ActiveBook.HasCover, FallbackValue=False}"
                                                 Command="{Binding RequestRemoveCoverCommand}">
-                                            <Viewbox Width="15" Height="15">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Data="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"
-                                                          Stroke="{DynamicResource DangerSolidFgBrush}" StrokeThickness="1.8"
-                                                          StrokeLineCap="Round" StrokeJoin="Round" />
-                                                </Canvas>
-                                            </Viewbox>
+                                            <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                                <Viewbox Width="13" Height="13">
+                                                    <Canvas Width="24" Height="24">
+                                                        <Path Data="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"
+                                                              Stroke="{DynamicResource DangerFgBrush}" StrokeThickness="1.8"
+                                                              StrokeLineCap="Round" StrokeJoin="Round" />
+                                                    </Canvas>
+                                                </Viewbox>
+                                                <TextBlock Text="{Binding Loc.CoverRemoveLabel}" FontSize="12" VerticalAlignment="Center" />
+                                            </StackPanel>
                                         </Button>
-                                    </WrapPanel>
-                                    <TextBlock Text="{Binding Loc.KindleRatioHint}"
-                                               FontSize="10.5"
-                                               Foreground="{DynamicResource TextTertiaryBrush}" />
-                                    <CheckBox Content="{Binding Loc.EinkPreviewLabel}"
-                                              IsChecked="{Binding IsEinkPreview, Mode=TwoWay}"
-                                              FontSize="11"
-                                              MinHeight="0"
-                                              Padding="4,0,0,0" />
-                                </StackPanel>
+                                    </StackPanel>
+                                </Grid>
                             </Grid>
 
                             <StackPanel Spacing="4">

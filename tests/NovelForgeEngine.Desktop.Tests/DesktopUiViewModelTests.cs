@@ -484,7 +484,7 @@ public sealed class DesktopUiViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task EditorLanguageBadges_AndEinkPreviewLocalization_UpdateDynamically()
+    public async Task EditorLanguageBadges_AndBookLanguageLocalization_UpdateDynamically()
     {
         string epubPath = Path.Combine(_tempDir, "badge_test.epub");
         CreateSampleEpub(epubPath);
@@ -503,17 +503,17 @@ public sealed class DesktopUiViewModelTests : IDisposable
         Assert.Equal("VI", vm.OrigLangBadgeText);
         Assert.Equal("EDIT / EN", vm.EditLangBadgeText);
 
-        // Localized E-Ink preview label & dictionary validation toast
+        // Localized book language label & dictionary validation toast
         await vm.ImportEbookCommand.ExecuteAsync(epubPath);
-        Assert.Equal("Xem trước E-Ink", vm.Loc.EinkPreviewLabel);
+        Assert.Equal("Ngôn ngữ sách", vm.Loc.BookLanguageLabel);
 
         vm.SelectedLanguageIndex = 1;
-        Assert.Equal("E-Ink preview", vm.Loc.EinkPreviewLabel);
+        Assert.Equal("Book language", vm.Loc.BookLanguageLabel);
         await vm.AddDictionaryEntryCommand.ExecuteAsync(null);
         Assert.Equal("Please enter a source term.", vm.ToastMessage);
 
         vm.SelectedLanguageIndex = 2;
-        Assert.Equal("墨水屏预览", vm.Loc.EinkPreviewLabel);
+        Assert.Equal("书籍语言", vm.Loc.BookLanguageLabel);
         await vm.AddDictionaryEntryCommand.ExecuteAsync(null);
         Assert.Equal("请输入源词 (source)。", vm.ToastMessage);
     }

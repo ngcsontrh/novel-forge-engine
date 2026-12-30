@@ -30,4 +30,17 @@ internal interface IEbookExportService
         IReadOnlyList<ExportChapter> chapters,
         int compressionLevel = 9,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Builds a single UTF-8 (no BOM) <c>.txt</c> file containing all chapters in order.
+    /// </summary>
+    /// <param name="metadata">Book metadata written as the file header.</param>
+    /// <param name="chapters">Ordered chapters to include.</param>
+    /// <param name="language">Book language code (<c>vi</c>, <c>en</c>, <c>zh</c>) for metadata labels.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    Task<byte[]> BuildSingleTextFileAsync(
+        ExportBookMetadata metadata,
+        IReadOnlyList<ExportChapter> chapters,
+        string language = "vi",
+        CancellationToken cancellationToken = default);
 }
