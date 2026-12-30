@@ -7,6 +7,7 @@ Companion sidecar engine for [`novel-forge`](https://github.com/ngcsontrh/novel-
 - **Project skills (runbooks)**:
   - [.agents/skills/add-api-endpoint/SKILL.md](.agents/skills/add-api-endpoint/SKILL.md) — adding Minimal API endpoints, DTOs, and DI services
   - [.agents/skills/add-ai-module/SKILL.md](.agents/skills/add-ai-module/SKILL.md) — adding AI modules and tests in `NovelForgeEngine.AI`
+  - [.agents/skills/desktop-dev/SKILL.md](.agents/skills/desktop-dev/SKILL.md) — developing and visually verifying `NovelForgeEngine.Desktop` with Avalonia 12 & `avalonia-docs`/`xamlmcp` MCP
   - [.agents/skills/verify-engine/SKILL.md](.agents/skills/verify-engine/SKILL.md) — build, test, NativeAOT, and container verification harness
 
 ## Quick Commands

@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "avalonia-docs": {
+      "url": "https://docs-mcp.avaloniaui.net/mcp"
+    },
+    "xamlmcp": {
+      "command": "dnx",
+      "args": [
+        "XamlMcp.Server@1.0.0"
+      ],
+      "env": {
+        "DOTNET_ROLL_FORWARD": "Major"
+      }
+    }
+  }
+}

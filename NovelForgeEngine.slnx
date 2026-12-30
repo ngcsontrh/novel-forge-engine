@@ -3,6 +3,7 @@
     <Project Path="src/NovelForgeEngine.AI/NovelForgeEngine.AI.csproj" />
     <Project Path="src/NovelForgeEngine.API/NovelForgeEngine.API.csproj" />
     <Project Path="src/NovelForgeEngine.Cli/NovelForgeEngine.Cli.csproj" />
+    <Project Path="src/NovelForgeEngine.Desktop/NovelForgeEngine.Desktop.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj" />
