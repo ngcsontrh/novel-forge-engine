@@ -163,6 +163,24 @@
     <Setter Property="Cursor" Value="Hand" />
   </Style>
 
+  <Style Selector="Button.btn-danger-solid">
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="{DynamicResource DangerSolidBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DangerSolidFgBrush}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.btn-danger-solid:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource DangerSolidHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DangerSolidFgBrush}" />
+  </Style>
+  <Style Selector="Button.btn-danger-solid:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource DangerSolidPressedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DangerSolidFgBrush}" />
+  </Style>
+
   <Style Selector="Button.btn-sm">
     <Setter Property="Height" Value="28" />
     <Setter Property="Padding" Value="10,0" />
@@ -190,6 +208,39 @@
   <Style Selector="Button.tb-tool-btn:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource LayerHoverBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+
+  <!-- Window Caption Buttons -->
+  <Style Selector="Button.caption-btn">
+    <Setter Property="Width" Value="46" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.caption-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LayerHoverBrush}" />
+  </Style>
+  <Style Selector="Button.caption-btn:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LayerActiveBrush}" />
+  </Style>
+  <Style Selector="Button.caption-close:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#C42B1C" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.caption-close:pointerover Path">
+    <Setter Property="Stroke" Value="White" />
+  </Style>
+  <Style Selector="Button.caption-close:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="#B3261E" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.caption-close:pressed Path">
+    <Setter Property="Stroke" Value="White" />
   </Style>
 
   <!-- NavigationView Items -->

@@ -177,12 +177,17 @@ internal sealed partial class BookProject : ObservableObject
         long updatedTimestamp,
         int displayChapterCount,
         bool hasCover,
-        string coverDimLabel,
         Bitmap? coverBitmap,
         ObservableCollection<VolumeItem> volumes,
         ObservableCollection<ChapterItem> chapters,
         string activeChapterId,
-        IEnumerable<DictionaryEntryItem>? dictionaryEntries = null)
+        IEnumerable<DictionaryEntryItem>? dictionaryEntries = null,
+        byte[]? coverBytes = null,
+        int coverWidth = 0,
+        int coverHeight = 0,
+        byte[]? originalCoverBytes = null,
+        int originalCoverWidth = 0,
+        int originalCoverHeight = 0)
     {
         Id = id;
         Title = title;
@@ -195,8 +200,13 @@ internal sealed partial class BookProject : ObservableObject
         UpdatedTimestamp = updatedTimestamp;
         ChapterCount = displayChapterCount;
         HasCover = hasCover;
-        CoverDimLabel = coverDimLabel;
+        CoverWidth = coverWidth;
+        CoverHeight = coverHeight;
         CoverBitmap = coverBitmap;
+        CoverBytes = coverBytes;
+        OriginalCoverBytes = originalCoverBytes;
+        OriginalCoverWidth = originalCoverWidth;
+        OriginalCoverHeight = originalCoverHeight;
         Volumes = volumes;
         Chapters = chapters;
         ActiveChapterId = activeChapterId;
@@ -251,16 +261,41 @@ internal sealed partial class BookProject : ObservableObject
     /// <summary>Gets or sets a value indicating whether the book currently has a cover image.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowPlaceholderCover))]
+    [NotifyPropertyChangedFor(nameof(CoverDimLabel))]
     public partial bool HasCover { get; set; }
 
-    /// <summary>Gets or sets the cover dimensions badge label.</summary>
+    /// <summary>Gets or sets the cover image width in pixels (<c>0</c> when absent).</summary>
     [ObservableProperty]
-    public partial string CoverDimLabel { get; set; }
+    [NotifyPropertyChangedFor(nameof(CoverDimLabel))]
+    public partial int CoverWidth { get; set; }
+
+    /// <summary>Gets or sets the cover image height in pixels (<c>0</c> when absent).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CoverDimLabel))]
+    public partial int CoverHeight { get; set; }
+
+    /// <summary>Gets the formatted cover dimensions badge label for the UI.</summary>
+    public string CoverDimLabel =>
+        HasCover && CoverWidth > 0 && CoverHeight > 0
+            ? $"{CoverWidth}×{CoverHeight}"
+            : "Trống";
 
     /// <summary>Gets or sets the decoded cover image bitmap, if present.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowPlaceholderCover))]
     public partial Bitmap? CoverBitmap { get; set; }
+
+    /// <summary>Gets or sets the raw persisted cover image bytes.</summary>
+    public byte[]? CoverBytes { get; set; }
+
+    /// <summary>Gets or sets the original cover image bytes extracted when the book was imported.</summary>
+    public byte[]? OriginalCoverBytes { get; set; }
+
+    /// <summary>Gets or sets the original cover image width in pixels (<c>0</c> when absent).</summary>
+    public int OriginalCoverWidth { get; set; }
+
+    /// <summary>Gets or sets the original cover image height in pixels (<c>0</c> when absent).</summary>
+    public int OriginalCoverHeight { get; set; }
 
     /// <summary>Gets or sets a value indicating whether this book is currently open in the workspace.</summary>
     [ObservableProperty]
@@ -352,6 +387,95 @@ internal sealed record TranslationLogEntry(string Timestamp, string Message, str
 }
 
 /// <summary>
-/// Represents a pre-generated mock AI draft translation for a chapter.
+/// Flattened row item rendered inside the virtualized table-of-contents <c>ListBox</c>.
 /// </summary>
-internal sealed record AiDraft(string Title, string Content);
+internal sealed class TocRowItem
+{
+    private TocRowItem(VolumeItem? volume, ChapterItem? chapter, bool isEmptyNotice)
+    {
+        Volume = volume;
+        Chapter = chapter;
+        IsEmptyNotice = isEmptyNotice;
+    }
+
+    /// <summary>Gets the volume item when <see cref="IsVolume"/> is <see langword="true"/>.</summary>
+    public VolumeItem? Volume { get; }
+
+    /// <summary>Gets the chapter item when <see cref="IsChapter"/> is <see langword="true"/>.</summary>
+    public ChapterItem? Chapter { get; }
+
+    /// <summary>Gets a value indicating whether this row renders a volume header.</summary>
+    public bool IsVolume => Volume is not null;
+
+    /// <summary>Gets a value indicating whether this row renders a chapter entry.</summary>
+    public bool IsChapter => Chapter is not null;
+
+    /// <summary>Gets a value indicating whether this row renders an empty-filter notice.</summary>
+    public bool IsEmptyNotice { get; }
+
+    /// <summary>Creates a volume header row.</summary>
+    /// <param name="volume">Volume model.</param>
+    public static TocRowItem ForVolume(VolumeItem volume) => new(volume, null, false);
+
+    /// <summary>Creates a chapter row.</summary>
+    /// <param name="chapter">Chapter model.</param>
+    public static TocRowItem ForChapter(ChapterItem chapter) => new(null, chapter, false);
+
+    /// <summary>Creates an empty-volume filter notice row.</summary>
+    public static TocRowItem ForEmptyVolume() => new(null, null, true);
+}
+
+/// <summary>
+/// Represents a downloadable ONNX model variant and its local installation state.
+/// </summary>
+internal sealed partial class ModelVariantItem : ObservableObject
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ModelVariantItem"/> class.
+    /// </summary>
+    /// <param name="modelId">Model preset identifier (e.g. <c>hachimi60</c>).</param>
+    /// <param name="dtype">Precision identifier (e.g. <c>int8</c> or <c>fp32</c>).</param>
+    /// <param name="displayName">Display name shown in the catalog list.</param>
+    /// <param name="dtypeLabel">Uppercase precision badge text.</param>
+    /// <param name="hint">Short size/quality hint.</param>
+    public ModelVariantItem(
+        string modelId,
+        string dtype,
+        string displayName,
+        string dtypeLabel,
+        string hint)
+    {
+        ModelId = modelId;
+        Dtype = dtype;
+        DisplayName = displayName;
+        DtypeLabel = dtypeLabel;
+        Hint = hint;
+    }
+
+    /// <summary>Gets the model preset identifier.</summary>
+    public string ModelId { get; }
+
+    /// <summary>Gets the ONNX precision identifier.</summary>
+    public string Dtype { get; }
+
+    /// <summary>Gets the human-readable model name.</summary>
+    public string DisplayName { get; }
+
+    /// <summary>Gets the precision badge label.</summary>
+    public string DtypeLabel { get; }
+
+    /// <summary>Gets the short hint describing speed/quality tradeoff.</summary>
+    public string Hint { get; }
+
+    /// <summary>Gets or sets a value indicating whether all files for this variant exist locally.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusLabel))]
+    [NotifyPropertyChangedFor(nameof(ActionLabel))]
+    public partial bool IsInstalled { get; set; }
+
+    /// <summary>Gets the localized installation status text.</summary>
+    public string StatusLabel => IsInstalled ? "Đã cài" : "Chưa cài";
+
+    /// <summary>Gets the localized download button text.</summary>
+    public string ActionLabel => IsInstalled ? "Tải lại" : "Tải về";
+}

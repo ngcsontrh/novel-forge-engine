@@ -3,14 +3,18 @@ using System.Globalization;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NovelForgeEngine.Desktop.Data;
 using NovelForgeEngine.Desktop.Models;
-using NovelForgeEngine.Desktop.Services.Mock;
+using NovelForgeEngine.Desktop.Services.Export;
+using NovelForgeEngine.Desktop.Services.Sidecar;
 using NovelForgeEngine.Desktop.Services.Text;
 
 namespace NovelForgeEngine.Desktop.ViewModels;
 
 internal sealed partial class MainViewModel
 {
+    private CancellationTokenSource? _metaAutoSaveCts;
+
     // ===== WORKSPACE SIDEBAR & PIVOT =====
 
     /// <summary>Gets or sets a value indicating whether the workspace left panel is visible.</summary>
@@ -41,11 +45,13 @@ internal sealed partial class MainViewModel
     [ObservableProperty]
     public partial int SelectedChapterFilterIndex { get; set; }
 
-    /// <summary>Gets the volumes and their filtered visible chapters.</summary>
-    public ObservableCollection<VolumeItem> VisibleVolumes { get; } = [];
+    /// <summary>Gets the flattened rows rendered in the virtualized TOC <c>ListBox</c>.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<TocRowItem> VisibleTocItems { get; set; } = [];
 
     /// <summary>Gets all chapters in the active book for the editor dropdown selector.</summary>
-    public ObservableCollection<ChapterItem> ActiveChapters { get; } = [];
+    [ObservableProperty]
+    public partial IReadOnlyList<ChapterItem> ActiveChapters { get; set; } = [];
 
     // ===== METADATA & COVER =====
 
@@ -150,6 +156,7 @@ internal sealed partial class MainViewModel
         OnPropertyChanged(nameof(ActiveBookTitle));
         UpdateStats();
         SetDirty(true);
+        ScheduleMetadataAutoSave();
     }
 
     partial void OnMetaAuthorChanged(string value)
@@ -160,6 +167,7 @@ internal sealed partial class MainViewModel
         ActiveBook.Author = value;
         UpdateStats();
         SetDirty(true);
+        ScheduleMetadataAutoSave();
     }
 
     partial void OnSelectedMetaLanguageIndexChanged(int value)
@@ -174,6 +182,7 @@ internal sealed partial class MainViewModel
             _ => "vi",
         };
         SetDirty(true);
+        ScheduleMetadataAutoSave();
     }
 
     partial void OnMetaTagsChanged(string value)
@@ -184,6 +193,7 @@ internal sealed partial class MainViewModel
 
         ActiveBook.Tags = value;
         SetDirty(true);
+        ScheduleMetadataAutoSave();
     }
 
     partial void OnMetaDescriptionChanged(string value)
@@ -193,6 +203,7 @@ internal sealed partial class MainViewModel
 
         ActiveBook.Description = value;
         SetDirty(true);
+        ScheduleMetadataAutoSave();
     }
 
     partial void OnActiveChapterChanged(ChapterItem? value)
@@ -229,10 +240,13 @@ internal sealed partial class MainViewModel
     }
 
     [RelayCommand]
-    private static void ToggleVolume(VolumeItem? volume)
+    private void ToggleVolume(VolumeItem? volume)
     {
-        if (volume is not null)
-            volume.IsExpanded = !volume.IsExpanded;
+        if (volume is null)
+            return;
+
+        volume.IsExpanded = !volume.IsExpanded;
+        RebuildChapterTree();
     }
 
     [RelayCommand]
@@ -244,6 +258,19 @@ internal sealed partial class MainViewModel
 
     [RelayCommand]
     private void ChapterSelectionChanged() => UpdateStats();
+
+    [RelayCommand]
+    private void ToggleSelectAllChapters()
+    {
+        if (ActiveBook is null)
+            return;
+
+        bool selectAll = SelectedChaptersCount < TotalChaptersCount;
+        foreach (var ch in ActiveBook.Chapters)
+            ch.IsSelected = selectAll;
+
+        UpdateStats();
+    }
 
     [RelayCommand]
     private void SelectAllChapters()
@@ -279,31 +306,119 @@ internal sealed partial class MainViewModel
             "Xóa chương",
             $"Xóa chương \"{chapter.DisplayTitle}\" khỏi danh sách?",
             "Xóa",
-            () =>
-            {
-                ActiveBook.Chapters.Remove(chapter);
-                ActiveBook.ChapterCount = ActiveBook.Chapters.Count;
-                ActiveChapters.Remove(chapter);
-                if (ActiveChapter?.Id == chapter.Id)
-                {
-                    var next = ActiveBook.Chapters.FirstOrDefault();
-                    if (next is not null)
-                        LoadEditorChapter(next);
-                    else
-                        ClearEditorPane();
-                }
+            () => _ = DeleteChapterCoreAsync(chapter),
+            isDanger: true);
+    }
 
-                SetDirty(true, $"Đã xóa chương \"{chapter.DisplayTitle}\".");
-                RebuildChapterTree();
-                UpdateStats();
-                ShowToast("Đã xóa chương khỏi danh sách.");
-            });
+    private async Task DeleteChapterCoreAsync(ChapterItem chapter)
+    {
+        if (ActiveBook is null)
+            return;
+
+        var book = ActiveBook;
+        book.Chapters.Remove(chapter);
+        book.ChapterCount = book.Chapters.Count;
+        ActiveChapters = book.Chapters;
+        string nextActiveId = book.ActiveChapterId;
+        if (ActiveChapter?.Id == chapter.Id)
+        {
+            var next = book.Chapters.FirstOrDefault();
+            if (next is not null)
+            {
+                LoadEditorChapter(next);
+                nextActiveId = next.Id;
+            }
+            else
+            {
+                ClearEditorPane();
+                nextActiveId = string.Empty;
+            }
+        }
+
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        book.UpdatedTimestamp = now;
+        book.UpdatedDisplay = SqliteNovelDbContextFactory.FormatTimestamp(now);
+        book.ActiveChapterId = nextActiveId;
+
+        if (_chapterRepository is not null)
+            await _chapterRepository.DeleteAsync(book.Id, chapter.Id, nextActiveId, now);
+
+        SetDirty(false, $"Đã xóa chương \"{chapter.DisplayTitle}\".");
+        RebuildChapterTree();
+        UpdateStats();
+        ShowToast("Đã xóa chương khỏi danh sách.");
+    }
+
+    [RelayCommand]
+    private void RequestDeleteSelectedChapters()
+    {
+        if (ActiveBook is null)
+            return;
+
+        var selected = ActiveBook.Chapters.Where(c => c.IsSelected).ToList();
+        if (selected.Count == 0)
+            return;
+
+        OpenConfirmDialog(
+            "Xóa chương đã chọn",
+            $"Xóa {selected.Count} chương đã chọn khỏi sách?",
+            "Xóa",
+            () => _ = DeleteSelectedChaptersCoreAsync(selected),
+            isDanger: true);
+    }
+
+    private async Task DeleteSelectedChaptersCoreAsync(List<ChapterItem> selected)
+    {
+        if (ActiveBook is null)
+            return;
+
+        var book = ActiveBook;
+        var idsToDelete = new HashSet<string>(selected.Select(c => c.Id), StringComparer.Ordinal);
+        bool activeDeleted = ActiveChapter is not null && idsToDelete.Contains(ActiveChapter.Id);
+
+        for (int i = book.Chapters.Count - 1; i >= 0; i--)
+        {
+            if (idsToDelete.Contains(book.Chapters[i].Id))
+                book.Chapters.RemoveAt(i);
+        }
+
+        book.ChapterCount = book.Chapters.Count;
+        ActiveChapters = book.Chapters;
+
+        string nextActiveId = book.ActiveChapterId;
+        if (activeDeleted)
+        {
+            var next = book.Chapters.FirstOrDefault();
+            if (next is not null)
+            {
+                LoadEditorChapter(next);
+                nextActiveId = next.Id;
+            }
+            else
+            {
+                ClearEditorPane();
+                nextActiveId = string.Empty;
+            }
+        }
+
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        book.UpdatedTimestamp = now;
+        book.UpdatedDisplay = SqliteNovelDbContextFactory.FormatTimestamp(now);
+        book.ActiveChapterId = nextActiveId;
+
+        if (_chapterRepository is not null)
+            await _chapterRepository.DeleteManyAsync(book.Id, [.. idsToDelete], nextActiveId, now);
+
+        SetDirty(false, $"Đã xóa {idsToDelete.Count} chương.");
+        RebuildChapterTree();
+        UpdateStats();
+        ShowToast($"Đã xóa {idsToDelete.Count} chương đã chọn.");
     }
 
     // ===== METADATA & COVER COMMANDS =====
 
     /// <summary>
-    /// Replaces the active book's cover image from a local file path.
+    /// Replaces the active book's cover image from a local file path and persists it to SQLite.
     /// </summary>
     /// <param name="filePath">Local image file path.</param>
     public void UpdateCoverFromFile(string filePath)
@@ -311,13 +426,17 @@ internal sealed partial class MainViewModel
         if (ActiveBook is null || string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
             return;
 
-        using var stream = File.OpenRead(filePath);
+        byte[] bytes = File.ReadAllBytes(filePath);
+        using var stream = new MemoryStream(bytes, writable: false);
         var bitmap = new Bitmap(stream);
+        ActiveBook.CoverBytes = bytes;
         ActiveBook.CoverBitmap = bitmap;
         ActiveBook.HasCover = true;
-        ActiveBook.CoverDimLabel = $"{bitmap.PixelSize.Width}×{bitmap.PixelSize.Height}";
+        ActiveBook.CoverWidth = bitmap.PixelSize.Width;
+        ActiveBook.CoverHeight = bitmap.PixelSize.Height;
         SetDirty(true);
         UpdateExportSummary();
+        _ = PersistBookMetadataAsync();
         ShowToast("Đã cập nhật ảnh bìa mới.");
     }
 
@@ -333,13 +452,107 @@ internal sealed partial class MainViewModel
             "Xóa ảnh",
             () =>
             {
+                ActiveBook.CoverBytes = null;
                 ActiveBook.CoverBitmap = null;
                 ActiveBook.HasCover = false;
-                ActiveBook.CoverDimLabel = "Trống";
+                ActiveBook.CoverWidth = 0;
+                ActiveBook.CoverHeight = 0;
                 SetDirty(true);
                 UpdateExportSummary();
+                _ = PersistBookMetadataAsync();
                 ShowToast("Đã xóa ảnh bìa.");
-            });
+            },
+            isDanger: true);
+    }
+
+    [RelayCommand]
+    private void RestoreCover()
+    {
+        if (ActiveBook is null)
+            return;
+
+        if (ActiveBook.OriginalCoverBytes is { Length: > 0 } originalBytes)
+        {
+            Bitmap? bitmap = null;
+            int width = ActiveBook.OriginalCoverWidth;
+            int height = ActiveBook.OriginalCoverHeight;
+            try
+            {
+                using var stream = new MemoryStream(originalBytes, writable: false);
+                bitmap = new Bitmap(stream);
+                width = bitmap.PixelSize.Width;
+                height = bitmap.PixelSize.Height;
+            }
+            catch
+            {
+                // Keep stored bytes even if decoding fails in headless environments.
+            }
+
+            ActiveBook.CoverBytes = originalBytes;
+            ActiveBook.CoverBitmap = bitmap;
+            ActiveBook.HasCover = true;
+            ActiveBook.CoverWidth = width;
+            ActiveBook.CoverHeight = height;
+            ShowToast("Đã khôi phục ảnh bìa gốc.");
+        }
+        else
+        {
+            ActiveBook.CoverBytes = null;
+            ActiveBook.CoverBitmap = null;
+            ActiveBook.HasCover = false;
+            ActiveBook.CoverWidth = 0;
+            ActiveBook.CoverHeight = 0;
+            ShowToast("Sách gốc không có ảnh bìa — đã gỡ ảnh bìa.");
+        }
+
+        SetDirty(true);
+        UpdateExportSummary();
+        _ = PersistBookMetadataAsync();
+    }
+
+    [RelayCommand]
+    private async Task FitCoverToKindleAsync()
+    {
+        if (ActiveBook is null || ActiveBook.CoverBytes is not { Length: > 0 } rawBytes)
+        {
+            ShowToast("Chưa có ảnh bìa để chỉnh tỷ lệ.");
+            return;
+        }
+
+        var book = ActiveBook;
+        var result = await Task.Run(() => EpubCoverProcessor.CropToKindleAspectRatio(rawBytes));
+        if (result is null)
+        {
+            ShowToast("Không thể xử lý ảnh bìa hiện tại.");
+            return;
+        }
+
+        if (!result.WasModified)
+        {
+            ShowToast($"Ảnh bìa đã chuẩn tỷ lệ Kindle ({result.Width}×{result.Height}).");
+            return;
+        }
+
+        Bitmap? bitmap = null;
+        try
+        {
+            using var stream = new MemoryStream(result.Data, writable: false);
+            bitmap = new Bitmap(stream);
+        }
+        catch
+        {
+            // Keep stored bytes even if decoding fails in headless environments.
+        }
+
+        book.CoverBytes = result.Data;
+        book.CoverBitmap = bitmap;
+        book.HasCover = true;
+        book.CoverWidth = result.Width;
+        book.CoverHeight = result.Height;
+        SetDirty(true);
+        UpdateExportSummary();
+        await PersistBookMetadataAsync();
+        ShowToast($"Đã cắt ảnh bìa chuẩn Kindle ({result.Width}×{result.Height}).");
     }
 
     // ===== EDITOR COMMANDS =====
@@ -376,7 +589,7 @@ internal sealed partial class MainViewModel
     }
 
     [RelayCommand]
-    private void FormatSelectedChapters()
+    private async Task FormatSelectedChaptersAsync()
     {
         if (ActiveBook is null)
             return;
@@ -399,7 +612,8 @@ internal sealed partial class MainViewModel
         }
 
         UpdateEditorCounts();
-        SetDirty(true, $"Đã chuẩn hóa {count} chương đã chọn.");
+        await PersistActiveBookAsync();
+        SetDirty(false, $"Đã chuẩn hóa và lưu {count} chương đã chọn.");
         ShowToast($"Đã chuẩn hóa dấu ngoặc kép & khoảng trắng cho {count} chương.");
     }
 
@@ -420,9 +634,9 @@ internal sealed partial class MainViewModel
     }
 
     [RelayCommand]
-    private void SaveChapter()
+    private async Task SaveChapterAsync()
     {
-        if (ActiveChapter is null)
+        if (ActiveBook is null || ActiveChapter is null)
             return;
 
         ActiveChapter.TransTitle = TransTitle.Trim();
@@ -431,37 +645,173 @@ internal sealed partial class MainViewModel
             ? ChapterStatus.Untranslated
             : ChapterStatus.Edited;
 
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        ActiveBook.UpdatedTimestamp = now;
+        ActiveBook.UpdatedDisplay = SqliteNovelDbContextFactory.FormatTimestamp(now);
+
+        if (_chapterRepository is not null)
+            await _chapterRepository.SaveAsync(ActiveBook.Id, ActiveChapter, now);
+
         EditorDirtyText = "Đã lưu";
         NotifyEditorStatusChanged();
-        SetDirty(true, $"Đã lưu chương \"{ActiveChapter.DisplayTitle}\".");
+        SetDirty(false, $"Đã lưu chương \"{ActiveChapter.DisplayTitle}\".");
         RebuildChapterTree();
         UpdateStats();
-        ShowToast("Đã lưu nội dung chương.");
+        ShowToast("Đã lưu nội dung chương vào SQLite.");
     }
 
     [RelayCommand]
-    private async Task TranslateSingleChapterAsync()
+    private async Task TranslateSingleChapterAsync(CancellationToken cancellationToken)
     {
-        if (ActiveChapter is null || IsTranslatingSingle)
+        if (ActiveBook is null || ActiveChapter is null || IsTranslatingSingle)
             return;
 
+        if (_sidecarClient is null)
+        {
+            ShowToast("Chưa kết nối Novel Forge Engine để dịch.");
+            return;
+        }
+
         var target = ActiveChapter;
+        var glossary = ActiveBook.DictionaryEntries
+            .Where(e => !string.IsNullOrWhiteSpace(e.Source))
+            .Select(e => new GlossaryItemDto(e.Source, e.Target))
+            .ToList();
+
         IsTranslatingSingle = true;
         StatusText = $"Đang dịch chương: {target.OrigTitle}…";
         try
         {
-            await Task.Delay(350);
-            var draft = MockNovelData.GetOrCreateAiDraft(target);
-            TransTitle = draft.Title;
-            TransContent = draft.Content;
+            var result = await _sidecarClient.TranslateAsync(
+                new TranslateParamsDto(
+                    Text: target.OrigContent,
+                    Title: target.OrigTitle,
+                    Glossary: glossary.Count > 0 ? glossary : null),
+                cancellationToken);
+
+            TransTitle = string.IsNullOrWhiteSpace(result.Title) ? target.OrigTitle : result.Title;
+            TransContent = result.Translation;
             EditorDirtyText = "Vừa dịch AI (bấm Lưu)";
             UpdateEditorCounts();
             ShowToast("Đã dịch xong chương bằng AI.");
-            StatusText = $"Đã dịch chương: {target.OrigTitle}.";
+            StatusText = $"Đã dịch chương: {target.OrigTitle} ({result.ElapsedMs} ms).";
+        }
+        catch (Exception ex) when (ex is SidecarException or OperationCanceledException)
+        {
+            StatusText = ex is OperationCanceledException
+                ? "Đã hủy dịch chương."
+                : $"Lỗi dịch AI: {ex.Message}";
+            ShowToast($"Không thể dịch chương: {ex.Message}");
         }
         finally
         {
             IsTranslatingSingle = false;
+        }
+    }
+
+    private async Task PersistActiveBookAsync()
+    {
+        if (ActiveBook is null || _bookRepository is null)
+            return;
+
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        ActiveBook.UpdatedTimestamp = now;
+        ActiveBook.UpdatedDisplay = SqliteNovelDbContextFactory.FormatTimestamp(now);
+        await _bookRepository.SaveAsync(ActiveBook);
+        SetDirty(false);
+    }
+
+    private async Task PersistBookMetadataAsync()
+    {
+        if (ActiveBook is null || _bookRepository is null)
+            return;
+
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        ActiveBook.UpdatedTimestamp = now;
+        ActiveBook.UpdatedDisplay = SqliteNovelDbContextFactory.FormatTimestamp(now);
+        await _bookRepository.UpdateMetadataAsync(ActiveBook);
+        SetDirty(false);
+    }
+
+    private void ScheduleMetadataAutoSave()
+    {
+        if (_bookRepository is null || ActiveBook is null)
+            return;
+
+        CancelPendingMetadataAutoSave();
+        var cts = new CancellationTokenSource();
+        _metaAutoSaveCts = cts;
+        _ = RunMetadataAutoSaveAsync(cts.Token);
+    }
+
+    private void CancelPendingMetadataAutoSave()
+    {
+        _metaAutoSaveCts?.Cancel();
+        _metaAutoSaveCts?.Dispose();
+        _metaAutoSaveCts = null;
+    }
+
+    private async Task RunMetadataAutoSaveAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(500, cancellationToken);
+            await PersistBookMetadataAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            // Superseded by a newer metadata edit or explicit Save.
+        }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
+        {
+            // Leave dirty flag set so the user can retry with the Save button.
+        }
+    }
+
+    internal async Task CommitActiveChapterIfModifiedAsync()
+    {
+        if (ActiveBook is null || ActiveChapter is null)
+            return;
+
+        string trimmedTitle = TransTitle.Trim();
+        bool modified = !string.Equals(ActiveChapter.TransTitle, trimmedTitle, StringComparison.Ordinal)
+            || !string.Equals(ActiveChapter.TransContent, TransContent, StringComparison.Ordinal);
+        if (!modified)
+            return;
+
+        ActiveChapter.TransTitle = trimmedTitle;
+        ActiveChapter.TransContent = TransContent;
+        ActiveChapter.Status = string.IsNullOrWhiteSpace(ActiveChapter.TransContent)
+            ? ChapterStatus.Untranslated
+            : ChapterStatus.Edited;
+
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        ActiveBook.UpdatedTimestamp = now;
+        ActiveBook.UpdatedDisplay = SqliteNovelDbContextFactory.FormatTimestamp(now);
+
+        if (_chapterRepository is not null)
+            await _chapterRepository.SaveAsync(ActiveBook.Id, ActiveChapter, now);
+
+        NotifyEditorStatusChanged();
+        RebuildChapterTree();
+        UpdateStats();
+    }
+
+    private void SyncMetadataFromEmpty()
+    {
+        _suppressMetaDirty = true;
+        try
+        {
+            MetaTitle = string.Empty;
+            MetaAuthor = string.Empty;
+            SelectedMetaLanguageIndex = 0;
+            MetaTags = string.Empty;
+            MetaDescription = string.Empty;
+            RebuildTagPills(string.Empty);
+        }
+        finally
+        {
+            _suppressMetaDirty = false;
         }
     }
 
@@ -499,9 +849,11 @@ internal sealed partial class MainViewModel
 
     private void RebuildChapterTree()
     {
-        VisibleVolumes.Clear();
         if (ActiveBook is null)
+        {
+            VisibleTocItems = [];
             return;
+        }
 
         string q = ChapterSearchQuery.Trim();
         ChapterStatus? statusFilter = SelectedChapterFilterIndex switch
@@ -512,26 +864,46 @@ internal sealed partial class MainViewModel
             _ => null,
         };
 
+        bool hasQuery = q.Length > 0;
+        var byVolume = new Dictionary<string, List<ChapterItem>>(ActiveBook.Volumes.Count, StringComparer.Ordinal);
+        foreach (var vol in ActiveBook.Volumes)
+            byVolume[vol.Id] = [];
+
+        foreach (var ch in ActiveBook.Chapters)
+        {
+            if (statusFilter.HasValue && ch.Status != statusFilter.Value)
+                continue;
+            if (hasQuery
+                && !ch.TransTitle.Contains(q, StringComparison.OrdinalIgnoreCase)
+                && !ch.OrigTitle.Contains(q, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            if (byVolume.TryGetValue(ch.VolumeId, out var list))
+                list.Add(ch);
+        }
+
+        var rows = new List<TocRowItem>(ActiveBook.Volumes.Count + ActiveBook.Chapters.Count);
         foreach (var vol in ActiveBook.Volumes)
         {
-            vol.VisibleChapters.Clear();
-            foreach (var ch in ActiveBook.Chapters)
+            var matched = byVolume[vol.Id];
+            vol.VisibleCount = matched.Count;
+            rows.Add(TocRowItem.ForVolume(vol));
+
+            if (!vol.IsExpanded)
+                continue;
+
+            if (matched.Count == 0)
             {
-                if (ch.VolumeId != vol.Id)
-                    continue;
-                if (statusFilter.HasValue && ch.Status != statusFilter.Value)
-                    continue;
-                if (q.Length > 0
-                    && !ch.TransTitle.Contains(q, StringComparison.OrdinalIgnoreCase)
-                    && !ch.OrigTitle.Contains(q, StringComparison.OrdinalIgnoreCase))
-                    continue;
-
-                vol.VisibleChapters.Add(ch);
+                rows.Add(TocRowItem.ForEmptyVolume());
             }
-
-            vol.VisibleCount = vol.VisibleChapters.Count;
-            VisibleVolumes.Add(vol);
+            else
+            {
+                foreach (var ch in matched)
+                    rows.Add(TocRowItem.ForChapter(ch));
+            }
         }
+
+        VisibleTocItems = rows;
     }
 
     private void LoadEditorChapter(ChapterItem chapter)
@@ -565,9 +937,17 @@ internal sealed partial class MainViewModel
 
     private void ClearEditorPane()
     {
+        bool previousSuppress = _suppressBookSync;
         _suppressBookSync = true;
-        ActiveChapter = null;
-        _suppressBookSync = false;
+        try
+        {
+            ActiveChapter = null;
+        }
+        finally
+        {
+            _suppressBookSync = previousSuppress;
+        }
+
         _suppressEditorDirty = true;
         OrigTitle = string.Empty;
         OrigContent = string.Empty;

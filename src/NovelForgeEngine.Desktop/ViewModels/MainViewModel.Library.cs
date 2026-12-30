@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NovelForgeEngine.Desktop.Models;
 using NovelForgeEngine.Desktop.Services.Dictionary;
-using NovelForgeEngine.Desktop.Services.Mock;
+using NovelForgeEngine.Desktop.Services.Import;
 
 namespace NovelForgeEngine.Desktop.ViewModels;
 
@@ -15,7 +15,7 @@ internal sealed partial class MainViewModel
 
     // ===== LIBRARY & BOOKS =====
 
-    /// <summary>Gets all books in the mock library.</summary>
+    /// <summary>Gets all books in the library.</summary>
     public ObservableCollection<BookProject> Books { get; } = [];
 
     /// <summary>Gets the books filtered and sorted for the Import &amp; Library grid.</summary>
@@ -29,7 +29,18 @@ internal sealed partial class MainViewModel
     public partial BookProject? ActiveBook { get; set; }
 
     /// <summary>Gets the active book label displayed in the top title bar.</summary>
-    public string TitleBarBookText => ActiveBook is null ? "Chưa chọn truyện" : $"{ActiveBook.Title} (EPUB)";
+    public string TitleBarBookText
+    {
+        get
+        {
+            if (ActiveBook is null)
+                return "Chưa chọn truyện";
+
+            string ext = Path.GetExtension(ActiveBook.SourceFile).TrimStart('.').ToUpperInvariant();
+            string formatLabel = string.IsNullOrWhiteSpace(ext) ? "EPUB" : ext;
+            return $"{ActiveBook.Title} ({formatLabel})";
+        }
+    }
 
     /// <summary>Gets the active book title for export summary.</summary>
     public string ActiveBookTitle => string.IsNullOrWhiteSpace(ActiveBook?.Title) ? "Chưa đặt tên" : ActiveBook.Title;
@@ -55,13 +66,35 @@ internal sealed partial class MainViewModel
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TotalChaptersText))]
     [NotifyPropertyChangedFor(nameof(TocPivotLabel))]
+    [NotifyPropertyChangedFor(nameof(AllChaptersSelectionState))]
     public partial int TotalChaptersCount { get; set; }
 
     /// <summary>Gets or sets the selected chapter count of the active book.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(BatchTranslateButtonText))]
     [NotifyPropertyChangedFor(nameof(RunBatchSelectedText))]
+    [NotifyPropertyChangedFor(nameof(AllChaptersSelectionState))]
+    [NotifyPropertyChangedFor(nameof(HasSelectedChapters))]
+    [NotifyPropertyChangedFor(nameof(DeleteSelectedChaptersButtonText))]
     public partial int SelectedChaptersCount { get; set; }
+
+    /// <summary>Gets a value indicating whether at least one chapter is currently checked.</summary>
+    public bool HasSelectedChapters => SelectedChaptersCount > 0;
+
+    /// <summary>Gets the batch delete button label showing the selected chapter count.</summary>
+    public string DeleteSelectedChaptersButtonText =>
+        SelectedChaptersCount > 0 ? $"Xóa đã chọn ({SelectedChaptersCount})" : "Xóa đã chọn";
+
+    /// <summary>
+    /// Gets the tri-state checkbox value representing chapter selection across the active book
+    /// (<see langword="true"/> = all, <see langword="false"/> = none, <see langword="null"/> = partial).
+    /// </summary>
+    public bool? AllChaptersSelectionState =>
+        TotalChaptersCount == 0 || SelectedChaptersCount == 0
+            ? false
+            : SelectedChaptersCount == TotalChaptersCount
+                ? true
+                : null;
 
     /// <summary>Gets or sets the translated chapter count of the active book.</summary>
     [ObservableProperty]
@@ -127,8 +160,14 @@ internal sealed partial class MainViewModel
 
     partial void OnActiveBookChanged(BookProject? value)
     {
-        if (_suppressBookSync || value is null)
+        if (_suppressBookSync)
             return;
+
+        if (value is null)
+        {
+            ClearActiveBook();
+            return;
+        }
 
         SwitchToBook(value, notifyToast: true);
     }
@@ -150,19 +189,108 @@ internal sealed partial class MainViewModel
     }
 
     [RelayCommand]
-    private void ImportMockEpub(string? fileName)
+    private async Task ImportEbookAsync(string? filePath, CancellationToken cancellationToken)
     {
-        var (book, safeName) = MockNovelData.CreateImportedBook(fileName);
-        Books.Insert(0, book);
-        RebuildLibraryFilter();
-        SetDirty(true, $"Đã đọc {ActiveBook?.Chapters.Count ?? 1} chương từ {safeName}.");
-        ShowToast($"Đã nhập thành công: {safeName}");
+        if (IsBusy)
+            return;
+
+        if (string.IsNullOrWhiteSpace(filePath))
+        {
+            ShowToast("Không thể đọc đường dẫn tệp ebook.");
+            return;
+        }
+
+        IsBusy = true;
+        StatusText = "Đang trích xuất văn bản ebook...";
+        try
+        {
+            var book = await _ebookImportService.ImportBookAsync(filePath, cancellationToken);
+            if (_bookRepository is not null)
+            {
+                StatusText = $"Đang lưu {book.Chapters.Count} chương vào SQLite...";
+                await _bookRepository.SaveAsync(book, cancellationToken);
+            }
+
+            Books.Insert(0, book);
+            SwitchToBook(book, notifyToast: false);
+            RebuildLibraryFilter();
+            SelectedPage = NavPage.Workspace;
+            SetDirty(false, $"Đã nhập và lưu {book.Chapters.Count} chương từ {book.SourceFile}.");
+            ShowToast($"Đã nhập thành công: {book.Title} ({book.Chapters.Count} chương)");
+        }
+        catch (OperationCanceledException)
+        {
+            StatusText = "Đã hủy nhập ebook.";
+        }
+        catch (Exception ex) when (ex is EbookImportException or IOException or UnauthorizedAccessException)
+        {
+            StatusText = $"Lỗi nhập ebook: {ex.Message}";
+            ShowToast($"Không thể nhập ebook: {ex.Message}");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private void RequestDeleteBook(BookProject? book)
+    {
+        if (book is null)
+            return;
+
+        OpenConfirmDialog(
+            "Xóa sách",
+            $"Xóa \"{book.Title}\" và toàn bộ chương khỏi cơ sở dữ liệu SQLite?",
+            "Xóa",
+            () => _ = DeleteBookAsync(book),
+            isDanger: true);
+    }
+
+    private async Task DeleteBookAsync(BookProject book)
+    {
+        try
+        {
+            if (_bookRepository is not null)
+                await _bookRepository.DeleteAsync(book.Id);
+            if (_dictionaryFileExporter is not null)
+                await _dictionaryFileExporter.DeleteBookDictionaryAsync(book.Id, book.Title);
+
+            bool wasActive = ReferenceEquals(ActiveBook, book);
+            _suppressBookSync = true;
+            try
+            {
+                Books.Remove(book);
+            }
+            finally
+            {
+                _suppressBookSync = false;
+            }
+
+            if (wasActive || ActiveBook is null)
+            {
+                if (Books.Count > 0)
+                    SwitchToBook(Books[0], notifyToast: false);
+                else
+                    ClearActiveBook();
+            }
+
+            RebuildLibraryFilter();
+            StatusText = $"Đã xóa sách \"{book.Title}\".";
+            ShowToast($"Đã xóa sách: {book.Title}");
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Lỗi xóa sách: {ex.Message}";
+            ShowToast($"Không thể xóa sách: {ex.Message}");
+        }
     }
 
     // ===== HELPERS =====
 
     private void SwitchToBook(BookProject book, bool notifyToast)
     {
+        CancelPendingDictionaryAutoSaves();
         _suppressBookSync = true;
         try
         {
@@ -170,12 +298,11 @@ internal sealed partial class MainViewModel
                 b.IsActive = ReferenceEquals(b, book);
 
             ActiveBook = book;
-            ActiveChapters.Clear();
-            foreach (var ch in book.Chapters)
-                ActiveChapters.Add(ch);
+            ActiveChapters = book.Chapters;
 
             SyncMetadataFromBook(book);
-            DictionaryRawText = DictionaryTextCodec.FormatRaw(book.DictionaryEntries);
+            SetDictionaryRawTextSilently(DictionaryTextCodec.FormatRaw(book.DictionaryEntries));
+            AttachDictionaryEntryListeners();
             RebuildDictionaryFilter();
             RebuildChapterTree();
 
@@ -198,6 +325,8 @@ internal sealed partial class MainViewModel
 
         if (notifyToast)
             ShowToast($"Đã chuyển sang truyện: {book.Title}");
+
+        ScheduleSettingsAutoSave();
     }
 
     private void RebuildLibraryFilter()
@@ -229,10 +358,50 @@ internal sealed partial class MainViewModel
         LibraryCountText = FilteredBooks.Count.ToString(CultureInfo.InvariantCulture);
     }
 
+    private void ClearActiveBook()
+    {
+        CancelPendingDictionaryAutoSaves();
+        DetachDictionaryEntryListeners();
+        _suppressBookSync = true;
+        try
+        {
+            ActiveBook = null;
+            ActiveChapters = [];
+            VisibleTocItems = [];
+            ClearEditorPane();
+            SyncMetadataFromEmpty();
+            SetDictionaryRawTextSilently(string.Empty);
+            RebuildDictionaryFilter();
+            UpdateStats();
+            OnPropertyChanged(nameof(TitleBarBookText));
+            OnPropertyChanged(nameof(ActiveBookTitle));
+            OnPropertyChanged(nameof(MetaSourceText));
+        }
+        finally
+        {
+            _suppressBookSync = false;
+        }
+
+        ScheduleSettingsAutoSave();
+    }
+
     private void UpdateStats()
     {
         if (ActiveBook is null)
+        {
+            TotalChaptersCount = 0;
+            SelectedChaptersCount = 0;
+            TranslatedChaptersCount = 0;
+            UntranslatedChaptersCount = 0;
+            TranslatedPercent = 0;
+            VolumesCountText = "Chưa có tập nào";
+            SelectedHintText = "0/0 chương đã chọn để xuất";
+            ChaptersSummaryText = "Đã chọn 0/0 chương";
+            WorkspaceStripMeta = "Chưa có sách — nhập tệp ebook để bắt đầu";
+            StatusBarChaptersText = "0/0 chương";
+            UpdateExportSummary();
             return;
+        }
 
         int total = ActiveBook.Chapters.Count;
         int selected = ActiveBook.Chapters.Count(c => c.IsSelected);

@@ -1,27 +1,32 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NovelForgeEngine.Desktop.Data;
 using NovelForgeEngine.Desktop.Models;
-using NovelForgeEngine.Desktop.Services.Mock;
+using NovelForgeEngine.Desktop.Services.Export;
+using NovelForgeEngine.Desktop.Services.Sidecar;
 
 namespace NovelForgeEngine.Desktop.ViewModels;
 
 internal sealed partial class MainViewModel
 {
+    private CancellationTokenSource? _downloadModelCts;
+
     // ===== AI TRANSLATION VIEW =====
 
     /// <summary>Gets or sets a value indicating whether the local engine indicator is online.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StatusBarEngineText))]
-    public partial bool IsEngineOnline { get; set; } = true;
+    public partial bool IsEngineOnline { get; set; }
 
     /// <summary>Gets or sets the engine badge text in the AI translation header.</summary>
     [ObservableProperty]
-    public partial string EngineStatusText { get; set; } = "Sẵn sàng";
+    public partial string EngineStatusText { get; set; } = "Chưa kiểm tra";
 
     /// <summary>Gets the bottom status bar engine text.</summary>
-    public string StatusBarEngineText => IsEngineOnline ? "Engine: Đang chạy" : "Engine: Đang kiểm tra";
+    public string StatusBarEngineText => IsEngineOnline ? "Engine: Đang chạy" : "Engine: Chưa kết nối";
 
     /// <summary>Gets or sets the source language dropdown index.</summary>
     [ObservableProperty]
@@ -35,8 +40,52 @@ internal sealed partial class MainViewModel
     [ObservableProperty]
     public partial int SelectedAiModelIndex { get; set; }
 
-    /// <summary>Gets the list of mock AI model display names.</summary>
-    public IReadOnlyList<string> AvailableAiModels { get; } = MockNovelData.AvailableAiModels;
+    /// <summary>Gets the list of AI model display names reported by the sidecar.</summary>
+    public ObservableCollection<string> AvailableAiModels { get; } = [];
+
+    /// <summary>Gets the catalog of supported downloadable model variants and their installation status.</summary>
+    public ObservableCollection<ModelVariantItem> ModelCatalog { get; } =
+    [
+        new("hachimi60", "int8", "HachimiMT-60 (zh→vi)", "INT8", "Nhẹ, nhanh"),
+        new("hachimi60", "fp32", "HachimiMT-60 (zh→vi)", "FP32", "Chất lượng cao"),
+        new("hachimi40", "int8", "HachimiMT-40 (zh→vi)", "INT8", "Siêu nhẹ"),
+        new("hachimi40", "fp32", "HachimiMT-40 (zh→vi)", "FP32", "Cân bằng"),
+    ];
+
+    /// <summary>Gets or sets the model preset index to download (<c>0</c>=hachimi60, <c>1</c>=hachimi40).</summary>
+    [ObservableProperty]
+    public partial int SelectedDownloadModelIndex { get; set; }
+
+    /// <summary>Gets or sets the precision index to download (<c>0</c>=int8, <c>1</c>=fp32).</summary>
+    [ObservableProperty]
+    public partial int SelectedDownloadDtypeIndex { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether a model download is currently running.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanDownloadModel))]
+    [NotifyPropertyChangedFor(nameof(ShowModelDownloadProgress))]
+    [NotifyCanExecuteChangedFor(nameof(DownloadModelCommand))]
+    public partial bool IsDownloadingModel { get; set; }
+
+    /// <summary>Gets a value indicating whether a new model download can start.</summary>
+    public bool CanDownloadModel => !IsDownloadingModel;
+
+    /// <summary>Gets or sets the overall model download progress percentage (0–100).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ModelDownloadPercentText))]
+    public partial double ModelDownloadPercent { get; set; }
+
+    /// <summary>Gets the formatted model download percentage text.</summary>
+    public string ModelDownloadPercentText => $"{(int)Math.Round(ModelDownloadPercent)}%";
+
+    /// <summary>Gets or sets the current model download status message.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowModelDownloadProgress))]
+    public partial string ModelDownloadStatusText { get; set; } = string.Empty;
+
+    /// <summary>Gets a value indicating whether the model download progress panel is visible.</summary>
+    public bool ShowModelDownloadProgress =>
+        IsDownloadingModel || !string.IsNullOrWhiteSpace(ModelDownloadStatusText);
 
     /// <summary>Gets or sets the batch size slider value (1–20).</summary>
     [ObservableProperty]
@@ -123,6 +172,10 @@ internal sealed partial class MainViewModel
     [ObservableProperty]
     public partial string ExportTranslatedSummary { get; set; } = "5/8";
 
+    /// <summary>Gets or sets a value indicating whether an EPUB or ZIP export is currently running.</summary>
+    [ObservableProperty]
+    public partial bool IsExporting { get; set; }
+
     // ===== HISTORY =====
 
     /// <summary>Gets the saved edition history rows.</summary>
@@ -152,21 +205,57 @@ internal sealed partial class MainViewModel
 
     // ===== HOOKS =====
 
-    partial void OnEditorFontSizeChanged(double value) => OnPropertyChanged(nameof(EditorLineHeightPixels));
+    partial void OnEditorFontSizeChanged(double value)
+    {
+        OnPropertyChanged(nameof(EditorLineHeightPixels));
+        ScheduleSettingsAutoSave();
+    }
 
-    partial void OnExportIncludeCoverChanged(bool value) => UpdateExportSummary();
+    partial void OnEditorLineHeightSliderChanged(double value) => ScheduleSettingsAutoSave();
 
-    partial void OnExportCompressCoverChanged(bool value) => UpdateExportSummary();
+    partial void OnBatchSizeChanged(int value) => ScheduleSettingsAutoSave();
 
-    partial void OnSelectedMaxWidthIndexChanged(int value) => UpdateExportSummary();
+    partial void OnExportIncludeCoverChanged(bool value)
+    {
+        UpdateExportSummary();
+        ScheduleSettingsAutoSave();
+    }
 
-    partial void OnSelectedJpegQualityIndexChanged(int value) => UpdateExportSummary();
+    partial void OnExportCompressCoverChanged(bool value)
+    {
+        UpdateExportSummary();
+        ScheduleSettingsAutoSave();
+    }
 
-    partial void OnSelectedZipCompressionIndexChanged(int value) => UpdateExportSummary();
+    partial void OnSelectedMaxWidthIndexChanged(int value)
+    {
+        UpdateExportSummary();
+        ScheduleSettingsAutoSave();
+    }
 
-    partial void OnSelectedSplitModeIndexChanged(int value) => UpdateExportSummary();
+    partial void OnSelectedJpegQualityIndexChanged(int value)
+    {
+        UpdateExportSummary();
+        ScheduleSettingsAutoSave();
+    }
 
-    partial void OnExportSplitValueChanged(int value) => UpdateExportSummary();
+    partial void OnSelectedZipCompressionIndexChanged(int value)
+    {
+        UpdateExportSummary();
+        ScheduleSettingsAutoSave();
+    }
+
+    partial void OnSelectedSplitModeIndexChanged(int value)
+    {
+        UpdateExportSummary();
+        ScheduleSettingsAutoSave();
+    }
+
+    partial void OnExportSplitValueChanged(int value)
+    {
+        UpdateExportSummary();
+        ScheduleSettingsAutoSave();
+    }
 
     partial void OnIsBatchRunningChanged(bool value) => OnPropertyChanged(nameof(CanRunBatchUntranslated));
 
@@ -178,17 +267,51 @@ internal sealed partial class MainViewModel
     [RelayCommand]
     private async Task CheckEngineUiAsync()
     {
+        if (_sidecarClient is null)
+        {
+            IsEngineOnline = false;
+            EngineStatusText = "Chưa kết nối";
+            AppendLog("Chưa kết nối Novel Forge Engine sidecar.", "warn");
+            ShowToast("Chưa kết nối Novel Forge Engine.");
+            return;
+        }
+
         IsEngineOnline = false;
         EngineStatusText = "Đang kiểm tra…";
-        await Task.Delay(300);
+        try
+        {
+            var health = await _sidecarClient.GetHealthAsync(CancellationToken.None);
+            DetailText = _sidecarClient.ExecutablePath ?? string.Empty;
+            UpdateModelsList(health.Models);
 
-        if (_sidecarClient is not null)
-            await CheckHealthAsync(CancellationToken.None);
-
-        IsEngineOnline = true;
-        EngineStatusText = "Sẵn sàng";
-        AppendLog("Kiểm tra tiến trình Novel Forge Engine qua stdin/stdout: OK.", "ok");
-        ShowToast("Novel Forge Engine (stdin) sẵn sàng.");
+            if (health.Ok)
+            {
+                IsEngineOnline = true;
+                EngineStatusText = "Sẵn sàng";
+                StatusText = $"Healthy · default={health.DefaultModel} ({health.DefaultDtype}) · loaded={health.InferenceLoadedModels.Count}";
+                AppendLog($"Kiểm tra Novel Forge Engine: OK ({health.Models.Count} model).", "ok");
+                ShowToast("Novel Forge Engine (stdin) sẵn sàng.");
+            }
+            else
+            {
+                IsEngineOnline = false;
+                EngineStatusText = "Không sẵn sàng";
+                StatusText = "Sidecar reported unhealthy";
+                AppendLog("Novel Forge Engine phản hồi không khỏe mạnh.", "warn");
+                ShowToast("Novel Forge Engine không sẵn sàng.");
+            }
+        }
+        catch (Exception ex) when (ex is SidecarException or OperationCanceledException)
+        {
+            IsEngineOnline = false;
+            EngineStatusText = "Lỗi kết nối";
+            StatusText = ex is OperationCanceledException
+                ? "Health check cancelled."
+                : $"Error: {ex.Message}";
+            DetailText = _sidecarClient.ExecutablePath ?? string.Empty;
+            AppendLog($"Lỗi kết nối Novel Forge Engine: {ex.Message}", "warn");
+            ShowToast($"Không thể kết nối Engine: {ex.Message}");
+        }
     }
 
     [RelayCommand]
@@ -212,6 +335,17 @@ internal sealed partial class MainViewModel
             return;
         }
 
+        if (_sidecarClient is null)
+        {
+            ShowToast("Chưa kết nối Novel Forge Engine để dịch hàng loạt.");
+            return;
+        }
+
+        var glossary = ActiveBook.DictionaryEntries
+            .Where(e => !string.IsNullOrWhiteSpace(e.Source))
+            .Select(e => new GlossaryItemDto(e.Source, e.Target))
+            .ToList();
+
         IsBatchRunning = true;
         BatchProgressPercent = 0;
         AppendLog($"Bắt đầu dịch hàng loạt {targets.Count} chương (batch size: {BatchSize})…", "info");
@@ -220,15 +354,23 @@ internal sealed partial class MainViewModel
             int done = 0;
             foreach (var ch in targets)
             {
-                await Task.Delay(250);
-                var draft = MockNovelData.TryGetAiDraft(ch.Id);
-                if (draft is not null)
-                {
-                    ch.TransTitle = draft.Title;
-                    ch.TransContent = draft.Content;
-                }
+                var result = await _sidecarClient.TranslateAsync(
+                    new TranslateParamsDto(
+                        Text: ch.OrigContent,
+                        Title: ch.OrigTitle,
+                        Glossary: glossary.Count > 0 ? glossary : null));
 
+                if (!string.IsNullOrWhiteSpace(result.Title))
+                    ch.TransTitle = result.Title;
+
+                ch.TransContent = result.Translation;
                 ch.Status = ch.Status == ChapterStatus.Edited ? ChapterStatus.Edited : ChapterStatus.Translated;
+
+                long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                ActiveBook.UpdatedTimestamp = now;
+                if (_chapterRepository is not null)
+                    await _chapterRepository.SaveAsync(ActiveBook.Id, ch, now);
+
                 if (ch.Id == ActiveChapter?.Id)
                     LoadEditorChapter(ch);
 
@@ -239,11 +381,16 @@ internal sealed partial class MainViewModel
             }
 
             BatchProgressLabel = $"Hoàn tất {targets.Count}/{targets.Count} chương";
-            SetDirty(true, $"Đã dịch xong {targets.Count} chương. Hãy lưu biên tập.");
+            SetDirty(false, $"Đã dịch và lưu {targets.Count} chương.");
             RebuildChapterTree();
             UpdateStats();
             AppendLog($"Hoàn tất batch {targets.Count} chương.", "ok");
             ShowToast($"Đã dịch xong {targets.Count} chương.");
+        }
+        catch (Exception ex) when (ex is SidecarException or OperationCanceledException)
+        {
+            AppendLog($"Lỗi dịch hàng loạt: {ex.Message}", "warn");
+            ShowToast($"Không thể dịch hàng loạt: {ex.Message}");
         }
         finally
         {
@@ -251,28 +398,13 @@ internal sealed partial class MainViewModel
         }
     }
 
-    // ===== EXPORT COMMANDS =====
-
-    [RelayCommand]
-    private void ExportEpub()
-    {
-        int selected = ActiveBook?.Chapters.Count(c => c.IsSelected) ?? 0;
-        ShowToast($"Đã tạo gói mô phỏng \"{ActiveBookTitle}.epub\" (EPUB 3 không CSS).");
-        StatusText = $"Hoàn tất đóng gói EPUB ({selected} chương).";
-    }
-
-    [RelayCommand]
-    private void ExportZip() => ShowToast($"Đã tạo gói mô phỏng \"{ActiveBookTitle}.zip\" (.txt).");
+    // ===== EXPORT OPERATIONS =====
 
     /// <summary>
-    /// Recomputes export preview summary fields from current export settings and chapter selection.
+    /// Builds the normalized <see cref="EpubExportOptions"/> matching the current UI controls.
     /// </summary>
-    public void UpdateExportSummary()
+    internal EpubExportOptions BuildCurrentEpubOptions()
     {
-        int selected = ActiveBook?.Chapters.Count(c => c.IsSelected) ?? 0;
-        int trans = ActiveBook?.Chapters.Count(c => c.IsSelected && c.Status != ChapterStatus.Untranslated) ?? 0;
-        bool hasCover = ActiveBook?.HasCover == true && ExportIncludeCover;
-
         int maxWidth = SelectedMaxWidthIndex switch
         {
             0 => 400,
@@ -286,39 +418,316 @@ internal sealed partial class MainViewModel
             2 => 85,
             _ => 70,
         };
-        int zipLevel = SelectedZipCompressionIndex switch
+        var splitMode = SelectedSplitModeIndex switch
         {
-            1 => 6,
-            2 => 1,
-            _ => 9,
+            1 => EpubSplitMode.Chapters,
+            2 => EpubSplitMode.Parts,
+            _ => EpubSplitMode.None,
         };
+        int splitValue = Math.Max(1, ExportSplitValue);
+        string language = string.IsNullOrWhiteSpace(ActiveBook?.Language) ? "vi" : ActiveBook.Language;
+
+        return new EpubExportOptions(
+            Language: language,
+            IncludeCover: ExportIncludeCover,
+            CompressCover: ExportCompressCover,
+            CoverMaxWidth: maxWidth,
+            CoverQuality: quality,
+            CompressionLevel: GetSelectedZipCompressionLevel(),
+            SplitMode: splitMode,
+            ChaptersPerPart: splitMode == EpubSplitMode.Chapters ? splitValue : 500,
+            PartCount: splitMode == EpubSplitMode.Parts ? splitValue : 2).Normalize();
+    }
+
+    /// <summary>
+    /// Gets the estimated number of EPUB parts that will be produced for the currently selected chapters.
+    /// </summary>
+    public int GetEstimatedEpubPartCount()
+    {
+        int selected = ActiveBook?.Chapters.Count(c => c.IsSelected) ?? 0;
+        return EpubChapterSplitter.EstimatePartCount(selected, BuildCurrentEpubOptions());
+    }
+
+    /// <summary>
+    /// Gets the suggested filename for a single-file EPUB export.
+    /// </summary>
+    public string GetSuggestedEpubFileName() =>
+        EpubFilenameHelper.SafeEpubFilename(
+            ActiveBook?.Title,
+            string.IsNullOrWhiteSpace(ActiveBook?.SourceFile)
+                ? null
+                : Path.GetFileNameWithoutExtension(ActiveBook.SourceFile));
+
+    /// <summary>
+    /// Gets the suggested filename for a plain-text ZIP export.
+    /// </summary>
+    public string GetSuggestedZipFileName() =>
+        EpubFilenameHelper.SafeZipFilename(
+            ActiveBook?.Title,
+            string.IsNullOrWhiteSpace(ActiveBook?.SourceFile)
+                ? null
+                : Path.GetFileNameWithoutExtension(ActiveBook.SourceFile));
+
+    /// <summary>
+    /// Exports the currently selected chapters as a single EPUB 3 file written to <paramref name="filePath"/>.
+    /// </summary>
+    /// <param name="filePath">Destination <c>.epub</c> file path.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    public async Task ExportEpubToFileAsync(string filePath, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        if (ActiveBook is null || IsExporting)
+            return;
+
+        var chapters = BuildSelectedExportChapters(ActiveBook);
+        if (chapters.Count == 0)
+        {
+            ShowToast("Vui lòng chọn ít nhất 1 chương để xuất.");
+            return;
+        }
+
+        var metadata = BuildExportMetadata(ActiveBook);
+        var options = BuildCurrentEpubOptions();
+
+        IsExporting = true;
+        StatusText = "Đang đóng gói EPUB 3…";
+        try
+        {
+            var parts = await _ebookExportService.BuildEpubPartsAsync(
+                metadata,
+                chapters,
+                options,
+                progress: null,
+                cancellationToken);
+
+            if (parts.Count == 0)
+            {
+                ShowToast("Không có dữ liệu chương để xuất EPUB.");
+                return;
+            }
+
+            if (parts.Count == 1)
+            {
+                await File.WriteAllBytesAsync(filePath, parts[0].Data, cancellationToken);
+                string fileName = Path.GetFileName(filePath);
+                StatusText = $"Đã xuất EPUB: {fileName} ({parts[0].ChapterCount} chương).";
+                ShowToast($"Đã xuất \"{fileName}\" ({parts[0].ChapterCount} chương).");
+            }
+            else
+            {
+                string targetDir = Path.GetDirectoryName(filePath) ?? Directory.GetCurrentDirectory();
+                Directory.CreateDirectory(targetDir);
+                foreach (var part in parts)
+                    await File.WriteAllBytesAsync(Path.Combine(targetDir, part.Filename), part.Data, cancellationToken);
+
+                StatusText = $"Đã xuất {parts.Count} phần EPUB vào {targetDir}.";
+                ShowToast($"Đã xuất {parts.Count} tệp EPUB ({chapters.Count} chương).");
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            StatusText = "Đã hủy xuất EPUB.";
+            ShowToast("Đã hủy xuất EPUB.");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            StatusText = $"Lỗi xuất EPUB: {ex.Message}";
+            ShowToast($"Không thể xuất EPUB: {ex.Message}");
+        }
+        finally
+        {
+            IsExporting = false;
+        }
+    }
+
+    /// <summary>
+    /// Exports the currently selected chapters as one or more split EPUB 3 files inside <paramref name="folderPath"/>.
+    /// </summary>
+    /// <param name="folderPath">Destination directory path.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    public async Task ExportEpubPartsToFolderAsync(string folderPath, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(folderPath);
+        if (ActiveBook is null || IsExporting)
+            return;
+
+        var chapters = BuildSelectedExportChapters(ActiveBook);
+        if (chapters.Count == 0)
+        {
+            ShowToast("Vui lòng chọn ít nhất 1 chương để xuất.");
+            return;
+        }
+
+        var metadata = BuildExportMetadata(ActiveBook);
+        var options = BuildCurrentEpubOptions();
+
+        IsExporting = true;
+        StatusText = "Đang đóng gói các phần EPUB 3…";
+        try
+        {
+            var progress = new InlineProgress<(int PartNumber, int TotalParts)>(p =>
+            {
+                string msg = $"Đang tạo EPUB phần {p.PartNumber}/{p.TotalParts}…";
+                if (Dispatcher.UIThread.CheckAccess())
+                    StatusText = msg;
+                else
+                    Dispatcher.UIThread.Post(() => StatusText = msg);
+            });
+
+            var parts = await _ebookExportService.BuildEpubPartsAsync(
+                metadata,
+                chapters,
+                options,
+                progress,
+                cancellationToken);
+
+            if (parts.Count == 0)
+            {
+                ShowToast("Không có dữ liệu chương để xuất EPUB.");
+                return;
+            }
+
+            Directory.CreateDirectory(folderPath);
+            foreach (var part in parts)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                await File.WriteAllBytesAsync(Path.Combine(folderPath, part.Filename), part.Data, cancellationToken);
+            }
+
+            StatusText = $"Đã xuất {parts.Count} phần EPUB ({chapters.Count} chương).";
+            ShowToast($"Đã xuất {parts.Count} tệp EPUB vào thư mục đã chọn.");
+        }
+        catch (OperationCanceledException)
+        {
+            StatusText = "Đã hủy xuất EPUB.";
+            ShowToast("Đã hủy xuất EPUB.");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            StatusText = $"Lỗi xuất EPUB: {ex.Message}";
+            ShowToast($"Không thể xuất EPUB: {ex.Message}");
+        }
+        finally
+        {
+            IsExporting = false;
+        }
+    }
+
+    /// <summary>
+    /// Exports the currently selected chapters as numbered UTF-8 <c>.txt</c> files inside a ZIP archive.
+    /// </summary>
+    /// <param name="filePath">Destination <c>.zip</c> file path.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    public async Task ExportZipToFileAsync(string filePath, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        if (ActiveBook is null || IsExporting)
+            return;
+
+        var chapters = BuildSelectedExportChapters(ActiveBook);
+        if (chapters.Count == 0)
+        {
+            ShowToast("Vui lòng chọn ít nhất 1 chương để xuất.");
+            return;
+        }
+
+        int compressionLevel = GetSelectedZipCompressionLevel();
+
+        IsExporting = true;
+        StatusText = "Đang đóng gói ZIP (.txt)…";
+        try
+        {
+            byte[] zipBytes = await _ebookExportService.BuildTextArchiveAsync(
+                chapters,
+                compressionLevel,
+                cancellationToken);
+
+            await File.WriteAllBytesAsync(filePath, zipBytes, cancellationToken);
+            string fileName = Path.GetFileName(filePath);
+            StatusText = $"Đã xuất ZIP: {fileName} ({chapters.Count} chương).";
+            ShowToast($"Đã xuất \"{fileName}\" ({chapters.Count} chương .txt).");
+        }
+        catch (OperationCanceledException)
+        {
+            StatusText = "Đã hủy xuất ZIP.";
+            ShowToast("Đã hủy xuất ZIP.");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            StatusText = $"Lỗi xuất ZIP: {ex.Message}";
+            ShowToast($"Không thể xuất ZIP: {ex.Message}");
+        }
+        finally
+        {
+            IsExporting = false;
+        }
+    }
+
+    private int GetSelectedZipCompressionLevel() => SelectedZipCompressionIndex switch
+    {
+        1 => 6,
+        2 => 1,
+        _ => 9,
+    };
+
+    private static ExportBookMetadata BuildExportMetadata(BookProject book) => new(
+        Title: string.IsNullOrWhiteSpace(book.Title) ? "Chưa đặt tên" : book.Title,
+        Author: book.Author,
+        Tags: book.Tags,
+        Description: book.Description,
+        SourceUrl: book.SourceFile,
+        CoverBytes: book.CoverBytes);
+
+    private static List<ExportChapter> BuildSelectedExportChapters(BookProject book)
+    {
+        var volumeNames = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var vol in book.Volumes)
+            volumeNames[vol.Id] = vol.Name;
+
+        var list = new List<ExportChapter>();
+        foreach (var chapter in book.Chapters)
+        {
+            if (!chapter.IsSelected)
+                continue;
+
+            string volumeTitle = volumeNames.GetValueOrDefault(chapter.VolumeId) ?? string.Empty;
+            string title = string.IsNullOrWhiteSpace(chapter.TransTitle) ? chapter.OrigTitle : chapter.TransTitle;
+            string content = string.IsNullOrWhiteSpace(chapter.TransContent) ? chapter.OrigContent : chapter.TransContent;
+            list.Add(new ExportChapter(volumeTitle, title, content));
+        }
+
+        return list;
+    }
+
+    /// <summary>
+    /// Recomputes export preview summary fields from current export settings and chapter selection.
+    /// </summary>
+    public void UpdateExportSummary()
+    {
+        int selected = ActiveBook?.Chapters.Count(c => c.IsSelected) ?? 0;
+        int trans = ActiveBook?.Chapters.Count(c => c.IsSelected && c.Status != ChapterStatus.Untranslated) ?? 0;
+        bool hasCover = ActiveBook?.HasCover == true && ExportIncludeCover;
+        var options = BuildCurrentEpubOptions();
 
         ExportCountSummary = $"{selected} chương";
         ExportTranslatedSummary = $"{trans}/{selected}";
         ExportCoverSummary = !hasCover
             ? "Không nhúng"
             : ExportCompressCover
-                ? $"JPEG {maxWidth}px ({quality}%)"
+                ? $"JPEG {options.CoverMaxWidth}px ({options.CoverQuality}%)"
                 : "Ảnh gốc";
-        ExportZipSummary = $"Mức {zipLevel}";
+        ExportZipSummary = $"Mức {options.CompressionLevel}";
 
-        IsSplitValueEnabled = SelectedSplitModeIndex != 0;
-        SplitValueLabel = SelectedSplitModeIndex == 2 ? "Số phần muốn chia" : "Số chương mỗi phần";
+        IsSplitValueEnabled = options.SplitMode != EpubSplitMode.None;
+        SplitValueLabel = options.SplitMode == EpubSplitMode.Parts ? "Số phần muốn chia" : "Số chương mỗi phần";
 
-        int val = Math.Max(1, ExportSplitValue);
-        if (SelectedSplitModeIndex == 0 || selected <= 1)
+        int parts = EpubChapterSplitter.EstimatePartCount(selected, options);
+        if (options.SplitMode == EpubSplitMode.None || selected <= 1 || parts <= 1)
         {
             SplitPreviewText = $"{selected} chương đã chọn sẽ được xuất thành 1 tệp EPUB duy nhất.";
         }
-        else if (SelectedSplitModeIndex == 1)
-        {
-            int parts = (int)Math.Ceiling((double)selected / val);
-            int perPart = (int)Math.Ceiling((double)selected / parts);
-            SplitPreviewText = $"Sẽ xuất {parts} tệp EPUB (~{perPart} chương/phần).";
-        }
         else
         {
-            int parts = Math.Min(val, selected);
             int perPart = (int)Math.Ceiling((double)selected / parts);
             SplitPreviewText = $"Sẽ xuất {parts} tệp EPUB (~{perPart} chương/phần).";
         }
@@ -339,14 +748,14 @@ internal sealed partial class MainViewModel
     [RelayCommand]
     private void RequestOverwriteHistory(HistoryEntry? entry)
     {
-        if (entry is null)
+        if (entry is null || ActiveBook is null)
             return;
 
         OpenConfirmDialog(
             "Ghi đè bản biên tập",
             "Ghi đè bản biên tập này bằng nội dung hiện tại?",
             "Ghi đè",
-            () => ShowToast("Đã ghi đè bản biên tập."));
+            () => _ = OverwriteHistoryAsync(entry));
     }
 
     [RelayCommand]
@@ -359,16 +768,134 @@ internal sealed partial class MainViewModel
             "Xóa bản biên tập",
             "Xóa bản biên tập này khỏi lịch sử cục bộ?",
             "Xóa",
-            () =>
-            {
-                HistoryEntries.Remove(entry);
-                ShowToast("Đã xóa khỏi lịch sử.");
-            });
+            () => _ = DeleteHistoryAsync(entry),
+            isDanger: true);
     }
+
+    private async Task OverwriteHistoryAsync(HistoryEntry entry)
+    {
+        if (ActiveBook is null)
+            return;
+
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        int selected = ActiveBook.Chapters.Count(c => c.IsSelected);
+        string title = $"{ActiveBook.Title} — {DateTime.Now.ToString("dd/MM HH:mm", CultureInfo.InvariantCulture)}";
+
+        if (_historyRepository is not null)
+            await _historyRepository.UpdateAsync(entry.Id, title, selected, now);
+
+        int index = HistoryEntries.IndexOf(entry);
+        if (index >= 0)
+            HistoryEntries[index] = entry with { Title = title, Chapters = selected, Date = SqliteNovelDbContextFactory.FormatTimestamp(now) };
+
+        ShowToast("Đã ghi đè bản biên tập.");
+    }
+
+    private async Task DeleteHistoryAsync(HistoryEntry entry)
+    {
+        if (_historyRepository is not null)
+            await _historyRepository.DeleteAsync(entry.Id);
+
+        HistoryEntries.Remove(entry);
+        ShowToast("Đã xóa khỏi lịch sử.");
+    }
+
+    [RelayCommand(CanExecute = nameof(CanDownloadModel))]
+    private async Task DownloadModelAsync(ModelVariantItem? variant = null)
+    {
+        if (_sidecarClient is null)
+        {
+            ModelDownloadStatusText = "Chưa kết nối Novel Forge Engine.";
+            ShowToast("Chưa kết nối Novel Forge Engine để tải model.");
+            return;
+        }
+
+        string model = variant?.ModelId ?? (SelectedDownloadModelIndex == 1 ? "hachimi40" : "hachimi60");
+        string dtype = variant?.Dtype ?? (SelectedDownloadDtypeIndex == 1 ? "fp32" : "int8");
+
+        _downloadModelCts?.Cancel();
+        _downloadModelCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        _downloadModelCts = cts;
+
+        IsDownloadingModel = true;
+        ModelDownloadPercent = 0;
+        ModelDownloadStatusText = $"Đang chuẩn bị tải {model} ({dtype})…";
+        AppendLog($"Bắt đầu tải model {model} ({dtype}) từ Hugging Face…", "info");
+
+        var progress = new InlineProgress<DownloadProgressEventDto>(evt =>
+        {
+            double overall = evt.FileCount > 0
+                ? (((evt.FileIndex - 1) + (evt.Percent / 100.0)) / evt.FileCount) * 100.0
+                : evt.Percent;
+            string detail = evt.Skipped
+                ? $"Bỏ qua (đã có): {evt.File} ({evt.FileIndex}/{evt.FileCount})"
+                : $"Đang tải {evt.File} ({evt.FileIndex}/{evt.FileCount}) — {evt.Percent}%";
+
+            if (Dispatcher.UIThread.CheckAccess())
+            {
+                ModelDownloadPercent = Math.Clamp(overall, 0, 100);
+                ModelDownloadStatusText = detail;
+            }
+            else
+            {
+                Dispatcher.UIThread.Post(() =>
+                {
+                    ModelDownloadPercent = Math.Clamp(overall, 0, 100);
+                    ModelDownloadStatusText = detail;
+                });
+            }
+        });
+
+        try
+        {
+            var result = await _sidecarClient.DownloadModelAsync(
+                new DownloadModelParamsDto(Model: model, Dtype: dtype),
+                progress,
+                cts.Token);
+
+            ModelDownloadPercent = 100;
+            ModelDownloadStatusText = $"Hoàn tất: {result.Model} ({result.Dtype}) — tải {result.DownloadedFiles}, bỏ qua {result.SkippedFiles} tệp.";
+            AppendLog($"Đã tải xong model {result.Model} ({result.Dtype}) vào {result.Directory}.", "ok");
+
+            var modelsResult = await _sidecarClient.GetModelsAsync(CancellationToken.None);
+            UpdateModelsList(modelsResult.Models);
+            ShowToast($"Đã tải xong model {result.Model} ({result.Dtype}).");
+        }
+        catch (OperationCanceledException)
+        {
+            ModelDownloadStatusText = "Đã hủy tải model.";
+            AppendLog($"Đã hủy tải model {model} ({dtype}).", "warn");
+            ShowToast("Đã hủy tải model.");
+        }
+        catch (SidecarException ex)
+        {
+            ModelDownloadStatusText = $"Lỗi tải model: {ex.Message}";
+            AppendLog($"Lỗi tải model {model} ({dtype}): {ex.Message}", "warn");
+            ShowToast($"Không thể tải model: {ex.Message}");
+        }
+        finally
+        {
+            IsDownloadingModel = false;
+            if (ReferenceEquals(_downloadModelCts, cts))
+            {
+                _downloadModelCts.Dispose();
+                _downloadModelCts = null;
+            }
+        }
+    }
+
+    [RelayCommand]
+    private void CancelDownloadModel() => _downloadModelCts?.Cancel();
 
     private void AppendLog(string message, string level)
     {
         string ts = DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
         TranslationLogs.Add(new TranslationLogEntry(ts, message, level));
+    }
+
+    private sealed class InlineProgress<T>(Action<T> handler) : IProgress<T>
+    {
+        public void Report(T value) => handler(value);
     }
 }

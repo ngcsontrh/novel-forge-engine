@@ -3,6 +3,11 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using NovelForgeEngine.Desktop.Data;
+using NovelForgeEngine.Desktop.Data.Repositories;
+using NovelForgeEngine.Desktop.Services.Dictionary;
+using NovelForgeEngine.Desktop.Services.Export;
+using NovelForgeEngine.Desktop.Services.Import;
 using NovelForgeEngine.Desktop.Services.Sidecar;
 using NovelForgeEngine.Desktop.Services.Updates;
 using NovelForgeEngine.Desktop.ViewModels;
@@ -30,17 +35,30 @@ public partial class App : Application
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLogging(builder => builder.AddConsole());
         serviceCollection.AddSingleton<ISidecarClient, SidecarProcessClient>();
+        serviceCollection.AddSingleton<IEbookFormatImporter, MobiEbookImporter>();
+        serviceCollection.AddSingleton<IEbookFormatImporter, EpubEbookImporter>();
+        serviceCollection.AddSingleton<IEbookImportService, EbookImportService>();
+        serviceCollection.AddSingleton<IEbookExportService, EbookExportService>();
+        serviceCollection.AddSingleton<INovelDbContextFactory>(_ => new SqliteNovelDbContextFactory(NovelForgeDbPath.GetDefaultDatabasePath()));
+        serviceCollection.AddSingleton<IBookRepository, SqliteBookRepository>();
+        serviceCollection.AddSingleton<IChapterRepository, SqliteChapterRepository>();
+        serviceCollection.AddSingleton<IDictionaryRepository, SqliteDictionaryRepository>();
+        serviceCollection.AddSingleton<IHistoryRepository, SqliteHistoryRepository>();
+        serviceCollection.AddSingleton<ISettingsRepository, SqliteSettingsRepository>();
+        serviceCollection.AddSingleton<IDictionaryFileExporter>(_ => new DictionaryFileExporter(DictionaryFileExporter.GetDefaultDictionaryDirectory()));
         serviceCollection.AddSingleton<IUpdateService>(_ => new UpdateService());
         serviceCollection.AddTransient<MainViewModel>();
         _services = serviceCollection.BuildServiceProvider();
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            var viewModel = _services.GetRequiredService<MainViewModel>();
             desktop.MainWindow = new MainWindow
             {
-                DataContext = _services.GetRequiredService<MainViewModel>(),
+                DataContext = viewModel,
             };
             desktop.Exit += OnDesktopExit;
+            _ = viewModel.LoadLibraryAsync();
         }
 
         base.OnFrameworkInitializationCompleted();

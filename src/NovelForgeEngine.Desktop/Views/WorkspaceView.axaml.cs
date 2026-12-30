@@ -42,4 +42,33 @@ public partial class WorkspaceView : UserControl
         if (!string.IsNullOrWhiteSpace(localPath))
             vm.UpdateCoverFromFile(localPath);
     }
+
+    private async void OnImportDictionaryFilesClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel vm)
+            return;
+
+        var topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel is null)
+            return;
+
+        var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Chọn tệp từ điển (.txt)",
+            AllowMultiple = true,
+            FileTypeFilter =
+            [
+                new FilePickerFileType("Tệp từ điển (.txt)") { Patterns = ["*.txt"] },
+            ],
+        });
+
+        var paths = files
+            .Select(f => f.TryGetLocalPath())
+            .Where(p => !string.IsNullOrWhiteSpace(p))
+            .Cast<string>()
+            .ToList();
+
+        if (paths.Count > 0)
+            await vm.ImportDictionaryFilesAsync(paths);
+    }
 }

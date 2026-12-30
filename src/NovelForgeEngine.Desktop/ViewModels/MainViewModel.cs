@@ -4,8 +4,12 @@ using Avalonia;
 using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NovelForgeEngine.Desktop.Data;
+using NovelForgeEngine.Desktop.Data.Repositories;
 using NovelForgeEngine.Desktop.Models;
-using NovelForgeEngine.Desktop.Services.Mock;
+using NovelForgeEngine.Desktop.Services.Dictionary;
+using NovelForgeEngine.Desktop.Services.Export;
+using NovelForgeEngine.Desktop.Services.Import;
 using NovelForgeEngine.Desktop.Services.Sidecar;
 
 namespace NovelForgeEngine.Desktop.ViewModels;
@@ -18,29 +22,125 @@ namespace NovelForgeEngine.Desktop.ViewModels;
 internal sealed partial class MainViewModel : ViewModelBase
 {
     private readonly ISidecarClient? _sidecarClient;
+    private readonly IEbookImportService _ebookImportService;
+    private readonly IEbookExportService _ebookExportService;
+    private readonly IBookRepository? _bookRepository;
+    private readonly IChapterRepository? _chapterRepository;
+    private readonly IDictionaryRepository? _dictionaryRepository;
+    private readonly IHistoryRepository? _historyRepository;
+    private readonly IDictionaryFileExporter? _dictionaryFileExporter;
+    private readonly ISettingsRepository? _settingsRepository;
     private bool _suppressBookSync;
     private bool _suppressMetaDirty;
     private bool _suppressEditorDirty;
+    private bool _suppressSettingsSave;
+    private bool _hasCheckedEngineOnce;
     private Action? _pendingConfirmAction;
     private CancellationTokenSource? _toastCts;
+    private CancellationTokenSource? _settingsAutoSaveCts;
 
     /// <summary>
     /// Initializes a new design-time instance of <see cref="MainViewModel"/>.
     /// </summary>
     public MainViewModel()
     {
-        InitializeMockWorkspace();
+        _ebookImportService = new EbookImportService();
+        _ebookExportService = new EbookExportService();
+        InitializeEmptyWorkspace();
     }
 
     /// <summary>
-    /// Initializes a new runtime instance of <see cref="MainViewModel"/>.
+    /// Initializes a new runtime instance of <see cref="MainViewModel"/> with sidecar only (no persistence).
     /// </summary>
     /// <param name="sidecarClient">Injected stdio sidecar client.</param>
     public MainViewModel(ISidecarClient sidecarClient)
     {
         ArgumentNullException.ThrowIfNull(sidecarClient);
         _sidecarClient = sidecarClient;
-        InitializeMockWorkspace();
+        _ebookImportService = new EbookImportService();
+        _ebookExportService = new EbookExportService();
+        InitializeEmptyWorkspace();
+    }
+
+    /// <summary>
+    /// Initializes a new runtime instance of <see cref="MainViewModel"/> backed by SQLite repositories.
+    /// </summary>
+    /// <param name="sidecarClient">Injected stdio sidecar client.</param>
+    /// <param name="ebookImportService">Injected multi-format ebook import service.</param>
+    /// <param name="ebookExportService">Injected EPUB 3 and ZIP export service.</param>
+    /// <param name="bookRepository">Injected book repository.</param>
+    /// <param name="chapterRepository">Injected chapter repository.</param>
+    /// <param name="dictionaryRepository">Injected dictionary repository.</param>
+    /// <param name="historyRepository">Injected history repository.</param>
+    /// <param name="dictionaryFileExporter">Injected CLI <c>Names_*.txt</c> dictionary exporter.</param>
+    /// <param name="settingsRepository">Injected application settings repository.</param>
+    public MainViewModel(
+        ISidecarClient sidecarClient,
+        IEbookImportService ebookImportService,
+        IEbookExportService ebookExportService,
+        IBookRepository bookRepository,
+        IChapterRepository chapterRepository,
+        IDictionaryRepository dictionaryRepository,
+        IHistoryRepository historyRepository,
+        IDictionaryFileExporter dictionaryFileExporter,
+        ISettingsRepository settingsRepository)
+    {
+        ArgumentNullException.ThrowIfNull(sidecarClient);
+        ArgumentNullException.ThrowIfNull(ebookImportService);
+        ArgumentNullException.ThrowIfNull(ebookExportService);
+        ArgumentNullException.ThrowIfNull(bookRepository);
+        ArgumentNullException.ThrowIfNull(chapterRepository);
+        ArgumentNullException.ThrowIfNull(dictionaryRepository);
+        ArgumentNullException.ThrowIfNull(historyRepository);
+        ArgumentNullException.ThrowIfNull(dictionaryFileExporter);
+        ArgumentNullException.ThrowIfNull(settingsRepository);
+        _sidecarClient = sidecarClient;
+        _ebookImportService = ebookImportService;
+        _ebookExportService = ebookExportService;
+        _bookRepository = bookRepository;
+        _chapterRepository = chapterRepository;
+        _dictionaryRepository = dictionaryRepository;
+        _historyRepository = historyRepository;
+        _dictionaryFileExporter = dictionaryFileExporter;
+        _settingsRepository = settingsRepository;
+        InitializeEmptyWorkspace();
+    }
+
+    /// <summary>
+    /// Initializes a new instance of <see cref="MainViewModel"/> with ebook import and SQLite repositories (no sidecar).
+    /// </summary>
+    /// <param name="ebookImportService">Injected multi-format ebook import service.</param>
+    /// <param name="bookRepository">Injected book repository.</param>
+    /// <param name="chapterRepository">Injected chapter repository.</param>
+    /// <param name="dictionaryRepository">Injected dictionary repository.</param>
+    /// <param name="historyRepository">Injected history repository.</param>
+    /// <param name="dictionaryFileExporter">Optional CLI <c>Names_*.txt</c> dictionary exporter.</param>
+    /// <param name="settingsRepository">Optional application settings repository.</param>
+    /// <param name="ebookExportService">Optional EPUB 3 and ZIP export service.</param>
+    internal MainViewModel(
+        IEbookImportService ebookImportService,
+        IBookRepository bookRepository,
+        IChapterRepository chapterRepository,
+        IDictionaryRepository dictionaryRepository,
+        IHistoryRepository historyRepository,
+        IDictionaryFileExporter? dictionaryFileExporter = null,
+        ISettingsRepository? settingsRepository = null,
+        IEbookExportService? ebookExportService = null)
+    {
+        ArgumentNullException.ThrowIfNull(ebookImportService);
+        ArgumentNullException.ThrowIfNull(bookRepository);
+        ArgumentNullException.ThrowIfNull(chapterRepository);
+        ArgumentNullException.ThrowIfNull(dictionaryRepository);
+        ArgumentNullException.ThrowIfNull(historyRepository);
+        _ebookImportService = ebookImportService;
+        _ebookExportService = ebookExportService ?? new EbookExportService();
+        _bookRepository = bookRepository;
+        _chapterRepository = chapterRepository;
+        _dictionaryRepository = dictionaryRepository;
+        _historyRepository = historyRepository;
+        _dictionaryFileExporter = dictionaryFileExporter;
+        _settingsRepository = settingsRepository;
+        InitializeEmptyWorkspace();
     }
 
     // ===== SIDECAR CONTRACT (preserved for existing tests) =====
@@ -142,6 +242,10 @@ internal sealed partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     public partial string ConfirmDialogOkLabel { get; set; } = "Đồng ý";
 
+    /// <summary>Gets or sets a value indicating whether the confirmation action is destructive (red button).</summary>
+    [ObservableProperty]
+    public partial bool IsConfirmDialogDanger { get; set; }
+
     /// <summary>Gets or sets a value indicating whether the toast banner is visible.</summary>
     [ObservableProperty]
     public partial bool IsToastVisible { get; set; }
@@ -157,25 +261,36 @@ internal sealed partial class MainViewModel : ViewModelBase
         bool wantDark = value == 1;
         if (IsDarkTheme != wantDark)
             ApplyTheme(wantDark);
+        ScheduleSettingsAutoSave();
     }
 
     partial void OnSelectedLanguageIndexChanged(int value)
     {
-        string lang = value switch
+        if (!_suppressSettingsSave)
         {
-            1 => "English",
-            2 => "简体中文",
-            _ => "Tiếng Việt",
-        };
-        ShowToast($"Đã chọn ngôn ngữ hiển thị: {lang} (bản mẫu giữ Tiếng Việt).");
+            string lang = value switch
+            {
+                1 => "English",
+                2 => "简体中文",
+                _ => "Tiếng Việt",
+            };
+            ShowToast($"Đã chọn ngôn ngữ hiển thị: {lang} (bản mẫu giữ Tiếng Việt).");
+        }
+
+        ScheduleSettingsAutoSave();
     }
+
+    partial void OnIsNavCollapsedChanged(bool value) => ScheduleSettingsAutoSave();
 
     partial void OnSelectedPageChanged(NavPage value)
     {
-        if (value == NavPage.Workspace && ActiveChapter is not null)
-            RebuildChapterTree();
         if (value == NavPage.Export)
             UpdateExportSummary();
+        if (value == NavPage.Translation && _sidecarClient is not null && !_hasCheckedEngineOnce)
+        {
+            _hasCheckedEngineOnce = true;
+            _ = CheckEngineUiAsync();
+        }
     }
 
     // ===== SIDECAR COMMANDS =====
@@ -253,12 +368,48 @@ internal sealed partial class MainViewModel : ViewModelBase
     private void GoToTranslation() => SelectedPage = NavPage.Translation;
 
     [RelayCommand]
-    private void SaveEdition()
+    private async Task SaveEditionAsync()
     {
-        SetDirty(false, "Đã lưu bản biên tập. Sẵn sàng xuất EPUB hoặc ZIP.");
-        int selected = ActiveBook?.Chapters.Count(c => c.IsSelected) ?? 0;
-        HistoryEntries.Insert(0, MockNovelData.CreateHistorySnapshot(ActiveBook?.Title, selected));
-        ShowToast("Đã hoàn tất biên tập và lưu vào Lịch sử.");
+        if (ActiveBook is null)
+        {
+            ShowToast("Chưa có sách nào để lưu.");
+            return;
+        }
+
+        CancelPendingMetadataAutoSave();
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        ActiveBook.UpdatedTimestamp = now;
+        ActiveBook.UpdatedDisplay = SqliteNovelDbContextFactory.FormatTimestamp(now);
+        int selected = ActiveBook.Chapters.Count(c => c.IsSelected);
+        string ext = Path.GetExtension(ActiveBook.SourceFile).TrimStart('.').ToUpperInvariant();
+        string source = string.IsNullOrWhiteSpace(ext) ? "EPUB" : ext;
+        var snapshot = new HistoryEntry(
+            Id: "h" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture),
+            Title: $"{ActiveBook.Title} — {DateTime.Now.ToString("dd/MM HH:mm", CultureInfo.InvariantCulture)}",
+            Source: source,
+            Chapters: selected,
+            Date: SqliteNovelDbContextFactory.FormatTimestamp(now));
+
+        try
+        {
+            await CommitActiveChapterIfModifiedAsync();
+            await FlushPendingDictionaryAutoSaveAsync();
+            if (_bookRepository is not null)
+                await _bookRepository.UpdateMetadataAsync(ActiveBook);
+            if (_historyRepository is not null)
+                await _historyRepository.AddAsync(ActiveBook.Id, snapshot, now);
+
+            HistoryEntries.Insert(0, snapshot);
+            RebuildLibraryFilter();
+            EditorDirtyText = "Đã lưu";
+            SetDirty(false, "Đã lưu.");
+            ShowToast("Đã lưu.");
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException)
+        {
+            StatusText = $"Lỗi lưu SQLite: {ex.Message}";
+            ShowToast($"Không thể lưu: {ex.Message}");
+        }
     }
 
     [RelayCommand]
@@ -294,20 +445,76 @@ internal sealed partial class MainViewModel : ViewModelBase
 
     // ===== SHARED HELPERS =====
 
-    private void InitializeMockWorkspace()
+    /// <summary>
+    /// Loads persisted books and edition history from the SQLite repository.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    public async Task LoadLibraryAsync(CancellationToken cancellationToken = default)
     {
-        foreach (var book in MockNovelData.CreateInitialBooks())
-            Books.Add(book);
+        if (_bookRepository is null || _historyRepository is null)
+            return;
 
-        foreach (var hist in MockNovelData.CreateInitialHistory())
-            HistoryEntries.Add(hist);
+        try
+        {
+            AppSettings? loadedSettings = _settingsRepository is not null
+                ? await _settingsRepository.LoadAsync(cancellationToken)
+                : null;
+            if (loadedSettings is not null)
+                ApplyLoadedSettings(loadedSettings);
 
-        foreach (var log in MockNovelData.CreateInitialLogs())
-            TranslationLogs.Add(log);
+            var books = await _bookRepository.LoadAllAsync(cancellationToken);
+            var history = await _historyRepository.LoadAllAsync(cancellationToken);
 
-        if (Books.Count > 0)
-            SwitchToBook(Books[0], notifyToast: false);
+            Books.Clear();
+            foreach (var book in books)
+                Books.Add(book);
 
+            HistoryEntries.Clear();
+            foreach (var item in history)
+                HistoryEntries.Add(item);
+
+            if (Books.Count > 0)
+            {
+                var target = loadedSettings?.LastActiveBookId is not null
+                    ? Books.FirstOrDefault(b => b.Id == loadedSettings.LastActiveBookId) ?? Books[0]
+                    : Books[0];
+                _suppressSettingsSave = true;
+                try
+                {
+                    SwitchToBook(target, notifyToast: false);
+                }
+                finally
+                {
+                    _suppressSettingsSave = false;
+                }
+
+                SelectedPage = NavPage.Workspace;
+                StatusText = $"Đã tải {Books.Count} sách từ SQLite.";
+            }
+            else
+            {
+                ClearActiveBook();
+                SelectedPage = NavPage.Import;
+                StatusText = "Chưa có sách trong thư viện. Hãy nhập tệp ebook để bắt đầu.";
+            }
+
+            RebuildLibraryFilter();
+        }
+        catch (OperationCanceledException)
+        {
+            // App shutting down or load cancelled.
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Lỗi đọc SQLite: {ex.Message}";
+            ShowToast($"Không thể tải thư viện SQLite: {ex.Message}");
+        }
+    }
+
+    private void InitializeEmptyWorkspace()
+    {
+        SelectedPage = NavPage.Import;
+        ClearActiveBook();
         RebuildLibraryFilter();
     }
 
@@ -324,13 +531,86 @@ internal sealed partial class MainViewModel : ViewModelBase
         SelectedThemeIndex = dark ? 1 : 0;
         if (Application.Current is not null)
             Application.Current.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        ScheduleSettingsAutoSave();
     }
 
-    private void OpenConfirmDialog(string title, string message, string okLabel, Action onConfirm)
+    private void ApplyLoadedSettings(AppSettings settings)
+    {
+        _suppressSettingsSave = true;
+        try
+        {
+            ApplyTheme(settings.IsDarkTheme);
+            SelectedLanguageIndex = Math.Clamp(settings.LanguageIndex, 0, 2);
+            IsNavCollapsed = settings.IsNavCollapsed;
+            EditorFontSize = Math.Clamp(settings.EditorFontSize, 12, 20);
+            EditorLineHeightSlider = Math.Clamp(settings.EditorLineHeightSlider, 14, 22);
+            BatchSize = Math.Clamp(settings.BatchSize, 1, 20);
+            ExportIncludeCover = settings.ExportIncludeCover;
+            ExportCompressCover = settings.ExportCompressCover;
+            SelectedMaxWidthIndex = Math.Clamp(settings.SelectedMaxWidthIndex, 0, 3);
+            SelectedJpegQualityIndex = Math.Clamp(settings.SelectedJpegQualityIndex, 0, 2);
+            SelectedZipCompressionIndex = Math.Clamp(settings.SelectedZipCompressionIndex, 0, 2);
+            SelectedSplitModeIndex = Math.Clamp(settings.SelectedSplitModeIndex, 0, 2);
+            ExportSplitValue = Math.Max(1, settings.ExportSplitValue);
+        }
+        finally
+        {
+            _suppressSettingsSave = false;
+        }
+    }
+
+    private AppSettings BuildCurrentSettings() => new(
+        IsDarkTheme: IsDarkTheme,
+        LanguageIndex: SelectedLanguageIndex,
+        EditorFontSize: EditorFontSize,
+        EditorLineHeightSlider: EditorLineHeightSlider,
+        IsNavCollapsed: IsNavCollapsed,
+        BatchSize: BatchSize,
+        ExportIncludeCover: ExportIncludeCover,
+        ExportCompressCover: ExportCompressCover,
+        SelectedMaxWidthIndex: SelectedMaxWidthIndex,
+        SelectedJpegQualityIndex: SelectedJpegQualityIndex,
+        SelectedZipCompressionIndex: SelectedZipCompressionIndex,
+        SelectedSplitModeIndex: SelectedSplitModeIndex,
+        ExportSplitValue: ExportSplitValue,
+        LastActiveBookId: ActiveBook?.Id);
+
+    private void ScheduleSettingsAutoSave()
+    {
+        if (_suppressSettingsSave || _settingsRepository is null)
+            return;
+
+        _settingsAutoSaveCts?.Cancel();
+        _settingsAutoSaveCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        _settingsAutoSaveCts = cts;
+        _ = RunSettingsAutoSaveAsync(cts.Token);
+    }
+
+    private async Task RunSettingsAutoSaveAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(300, cancellationToken);
+            if (_settingsRepository is not null)
+                await _settingsRepository.SaveAsync(BuildCurrentSettings(), cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            // Superseded by a newer settings update.
+        }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
+        {
+            // Ignore transient shutdown errors.
+        }
+    }
+
+    private void OpenConfirmDialog(string title, string message, string okLabel, Action onConfirm, bool isDanger = false)
     {
         ConfirmDialogTitle = title;
         ConfirmDialogMessage = message;
         ConfirmDialogOkLabel = okLabel;
+        IsConfirmDialogDanger = isDanger;
         _pendingConfirmAction = onConfirm;
         IsConfirmDialogOpen = true;
     }
@@ -351,13 +631,24 @@ internal sealed partial class MainViewModel : ViewModelBase
     private void UpdateModelsList(IReadOnlyList<ModelInfoDto> models)
     {
         Models.Clear();
+        AvailableAiModels.Clear();
         foreach (var model in models)
         {
             string availability = model.Available ? "available" : "missing";
             string loaded = model.Loaded ? ", loaded" : string.Empty;
-            Models.Add(string.Create(
+            string label = string.Create(
                 CultureInfo.InvariantCulture,
-                $"{model.Id} ({model.Dtype}) — {model.Name} [{availability}{loaded}]"));
+                $"{model.Id} ({model.Dtype}) — {model.Name} [{availability}{loaded}]");
+            Models.Add(label);
+            AvailableAiModels.Add(label);
+        }
+
+        foreach (var catalogItem in ModelCatalog)
+        {
+            catalogItem.IsInstalled = models.Any(m =>
+                m.Available
+                && string.Equals(m.Id, catalogItem.ModelId, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(m.Dtype, catalogItem.Dtype, StringComparison.OrdinalIgnoreCase));
         }
     }
 }
