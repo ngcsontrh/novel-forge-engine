@@ -2,8 +2,10 @@
   <Folder Name="/src/">
     <Project Path="src/NovelForgeEngine.AI/NovelForgeEngine.AI.csproj" />
     <Project Path="src/NovelForgeEngine.API/NovelForgeEngine.API.csproj" />
+    <Project Path="src/NovelForgeEngine.Cli/NovelForgeEngine.Cli.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj" />
+    <Project Path="tests/NovelForgeEngine.Cli.Tests/NovelForgeEngine.Cli.Tests.csproj" />
   </Folder>
 </Solution>

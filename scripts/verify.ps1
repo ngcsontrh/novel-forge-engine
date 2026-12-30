@@ -22,6 +22,8 @@ try {
     Write-Host "`n[2/3] Running xUnit v3 test suite..." -ForegroundColor Cyan
     dotnet test --project tests/NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj -c Release --no-build
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    dotnet test --project tests/NovelForgeEngine.Cli.Tests/NovelForgeEngine.Cli.Tests.csproj -c Release --no-build
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     if (-not $SkipAot) {
         Write-Host "`n[3/3] Verifying NativeAOT publish..." -ForegroundColor Cyan
@@ -30,6 +32,12 @@ try {
         dotnet publish src/NovelForgeEngine.API/NovelForgeEngine.API.csproj -c Release -o $aotOut -warnaserror
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         Remove-Item -Recurse -Force $aotOut
+
+        $cliAotOut = Join-Path ([System.IO.Path]::GetTempPath()) "novelforge-cli-aot-check"
+        if (Test-Path $cliAotOut) { Remove-Item -Recurse -Force $cliAotOut }
+        dotnet publish src/NovelForgeEngine.Cli/NovelForgeEngine.Cli.csproj -c Release -o $cliAotOut -warnaserror
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        Remove-Item -Recurse -Force $cliAotOut
     }
 
     Write-Host "`nAll verification checks passed!" -ForegroundColor Green
