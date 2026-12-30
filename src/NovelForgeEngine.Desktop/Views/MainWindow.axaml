@@ -1,58 +1,412 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:NovelForgeEngine.Desktop.ViewModels"
+        xmlns:m="using:NovelForgeEngine.Desktop.Models"
+        xmlns:views="using:NovelForgeEngine.Desktop.Views"
+        xmlns:conv="using:NovelForgeEngine.Desktop.Converters"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="820"
         x:Class="NovelForgeEngine.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="NovelForgeEngine.Desktop"
-        Width="760"
-        Height="440">
+        Title="NovelForge Desktop"
+        Width="1280"
+        Height="820"
+        MinWidth="960"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen">
 
     <Design.DataContext>
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <Grid RowDefinitions="Auto,Auto,*" Margin="20" RowSpacing="12">
-        <StackPanel Grid.Row="0" Spacing="4">
-            <TextBlock Text="NovelForge Engine Desktop"
-                       FontSize="20"
-                       FontWeight="SemiBold" />
-            <TextBlock Name="StatusTextBlock"
-                       Text="{Binding StatusText}"
-                       TextWrapping="Wrap" />
-            <TextBlock Name="DetailTextBlock"
-                       Text="{Binding DetailText}"
-                       FontSize="12"
-                       Opacity="0.7"
-                       TextWrapping="Wrap" />
-        </StackPanel>
+    <Grid>
+        <!-- Main Application Shell -->
+        <Grid RowDefinitions="40,*,28">
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="10">
-            <Button Name="CheckHealthButton"
-                    Content="Check Health"
-                    Command="{Binding CheckHealthCommand}" />
-            <Button Name="LoadModelsButton"
-                    Content="Load Models"
-                    Command="{Binding LoadModelsCommand}" />
-        </StackPanel>
+            <!-- Row 0: Fluent Title Bar -->
+            <Border Grid.Row="0" Padding="14,0,10,0">
+                <Grid ColumnDefinitions="*,Auto">
+                    <!-- Left Brand + Active Book -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Border Width="20" Height="20" CornerRadius="5"
+                                Background="{DynamicResource LogoGradientBrush}">
+                            <TextBlock Text="NF" FontSize="10.5" FontWeight="Bold" Foreground="White"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="NovelForge Desktop" FontSize="12.5" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="/" FontSize="12"
+                                   Foreground="{DynamicResource TextTertiaryBrush}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding TitleBarBookText}" FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
 
-        <Border Grid.Row="2"
+                    <!-- Right Tools -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <ComboBox Height="26" FontSize="12"
+                                  BorderThickness="0" Background="Transparent"
+                                  SelectedIndex="{Binding SelectedLanguageIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="Tiếng Việt" />
+                            <ComboBoxItem Content="English" />
+                            <ComboBoxItem Content="简体中文" />
+                        </ComboBox>
+                        <Button Name="ThemeToggleButton"
+                                Classes="tb-tool-btn"
+                                ToolTip.Tip="Chuyển chế độ Sáng / Tối"
+                                Command="{Binding ToggleThemeCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                <TextBlock Text="◐" FontSize="13" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding ThemeToggleLabel}" FontSize="12" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Row 1: Workspace Body (NavigationView + Content Frame) -->
+            <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+
+                <!-- Left Fluent UI 2 NavigationView -->
+                <Border Grid.Column="0"
+                        Width="{Binding IsNavCollapsed, Converter={x:Static conv:AppConverters.NavWidthConverter}}"
+                        Padding="6,6,6,10">
+                    <Grid RowDefinitions="Auto,Auto,*,Auto">
+                        <!-- Top Hamburger Toggle -->
+                        <Button Name="NavCollapseButton"
+                                Grid.Row="0"
+                                Width="40" Height="36"
+                                Padding="0" Margin="0,0,0,4"
+                                Background="Transparent" BorderThickness="0"
+                                CornerRadius="4"
+                                HorizontalAlignment="Left"
+                                ToolTip.Tip="Thu gọn / mở rộng menu"
+                                Command="{Binding ToggleNavCommand}">
+                            <Viewbox Width="17" Height="17">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="M4 6h16M4 12h16M4 18h16"
+                                          Stroke="{DynamicResource TextPrimaryBrush}"
+                                          StrokeThickness="1.8"
+                                          StrokeLineCap="Round" />
+                                </Canvas>
+                            </Viewbox>
+                        </Button>
+
+                        <!-- Top Nav Items -->
+                        <StackPanel Grid.Row="1" Spacing="2">
+                            <TextBlock Text="Dự án &amp; Biên tập"
+                                       Classes="nav-section-label"
+                                       IsVisible="{Binding !IsNavCollapsed}" />
+
+                            <!-- Import & Library -->
+                            <Button Name="NavImportButton"
+                                    Classes="nav-item"
+                                    Classes.active="{Binding IsImportPage}"
+                                    ToolTip.Tip="Nhập Ebook &amp; Thư viện"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="{x:Static m:NavPage.Import}">
+                                <Grid ColumnDefinitions="4,22,*" Margin="4,0,8,0">
+                                    <Border Grid.Column="0" Width="3" Height="18" CornerRadius="99"
+                                            Background="{DynamicResource AccentBrush}"
+                                            IsVisible="{Binding IsImportPage}" />
+                                    <Viewbox Grid.Column="1" Width="17" Height="17" HorizontalAlignment="Center" Margin="6,0,0,0">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Data="M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
+                                                  Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.75"
+                                                  StrokeLineCap="Round" StrokeJoin="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Grid.Column="2" Text="Nhập Ebook &amp; Thư viện"
+                                               FontSize="13" Margin="10,0,0,0"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               IsVisible="{Binding !IsNavCollapsed}" />
+                                </Grid>
+                            </Button>
+
+                            <!-- Workspace -->
+                            <Button Name="NavWorkspaceButton"
+                                    Classes="nav-item"
+                                    Classes.active="{Binding IsWorkspacePage}"
+                                    ToolTip.Tip="Biên tập truyện"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="{x:Static m:NavPage.Workspace}">
+                                <Grid ColumnDefinitions="4,22,*,Auto" Margin="4,0,8,0">
+                                    <Border Grid.Column="0" Width="3" Height="18" CornerRadius="99"
+                                            Background="{DynamicResource AccentBrush}"
+                                            IsVisible="{Binding IsWorkspacePage}" />
+                                    <Viewbox Grid.Column="1" Width="17" Height="17" HorizontalAlignment="Center" Margin="6,0,0,0">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Data="M12 20h9 M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"
+                                                  Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.75"
+                                                  StrokeLineCap="Round" StrokeJoin="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Grid.Column="2" Text="Biên tập truyện"
+                                               FontSize="13" Margin="10,0,0,0"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               IsVisible="{Binding !IsNavCollapsed}" />
+                                    <Border Grid.Column="3"
+                                            Classes="badge badge-info"
+                                            Padding="6,1"
+                                            IsVisible="{Binding !IsNavCollapsed}">
+                                        <TextBlock Text="{Binding TotalChaptersText}"
+                                                   FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentTextBrush}" />
+                                    </Border>
+                                </Grid>
+                            </Button>
+
+                            <TextBlock Text="Xử lý &amp; Xuất bản"
+                                       Classes="nav-section-label"
+                                       IsVisible="{Binding !IsNavCollapsed}" />
+
+                            <!-- AI Translation -->
+                            <Button Name="NavTranslationButton"
+                                    Classes="nav-item"
+                                    Classes.active="{Binding IsTranslationPage}"
+                                    ToolTip.Tip="Dịch thuật AI"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="{x:Static m:NavPage.Translation}">
+                                <Grid ColumnDefinitions="4,22,*,Auto" Margin="4,0,8,0">
+                                    <Border Grid.Column="0" Width="3" Height="18" CornerRadius="99"
+                                            Background="{DynamicResource AccentBrush}"
+                                            IsVisible="{Binding IsTranslationPage}" />
+                                    <Viewbox Grid.Column="1" Width="17" Height="17" HorizontalAlignment="Center" Margin="6,0,0,0">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Data="M5 8l6 6 M4 14l6-6 2-3 M2 5h12 M7 2h1 M22 22l-5-10-5 10 M14 18h6"
+                                                  Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.75"
+                                                  StrokeLineCap="Round" StrokeJoin="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Grid.Column="2" Text="Dịch thuật AI"
+                                               FontSize="13" Margin="10,0,0,0"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               IsVisible="{Binding !IsNavCollapsed}" />
+                                    <Border Grid.Column="3"
+                                            Classes="badge badge-neutral"
+                                            Padding="6,1"
+                                            IsVisible="{Binding !IsNavCollapsed}">
+                                        <TextBlock Text="{Binding UntranslatedChaptersText}"
+                                                   FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </Border>
+                                </Grid>
+                            </Button>
+
+                            <!-- Export -->
+                            <Button Name="NavExportButton"
+                                    Classes="nav-item"
+                                    Classes.active="{Binding IsExportPage}"
+                                    ToolTip.Tip="Xuất EPUB &amp; ZIP"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="{x:Static m:NavPage.Export}">
+                                <Grid ColumnDefinitions="4,22,*" Margin="4,0,8,0">
+                                    <Border Grid.Column="0" Width="3" Height="18" CornerRadius="99"
+                                            Background="{DynamicResource AccentBrush}"
+                                            IsVisible="{Binding IsExportPage}" />
+                                    <Viewbox Grid.Column="1" Width="17" Height="17" HorizontalAlignment="Center" Margin="6,0,0,0">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Data="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3"
+                                                  Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.75"
+                                                  StrokeLineCap="Round" StrokeJoin="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Grid.Column="2" Text="Xuất EPUB &amp; ZIP"
+                                               FontSize="13" Margin="10,0,0,0"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               IsVisible="{Binding !IsNavCollapsed}" />
+                                </Grid>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- Bottom Nav Items -->
+                        <StackPanel Grid.Row="3" Spacing="2">
+                            <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="10,6" />
+
+                            <!-- History -->
+                            <Button Name="NavHistoryButton"
+                                    Classes="nav-item"
+                                    Classes.active="{Binding IsHistoryPage}"
+                                    ToolTip.Tip="Lịch sử biên tập"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="{x:Static m:NavPage.History}">
+                                <Grid ColumnDefinitions="4,22,*" Margin="4,0,8,0">
+                                    <Border Grid.Column="0" Width="3" Height="18" CornerRadius="99"
+                                            Background="{DynamicResource AccentBrush}"
+                                            IsVisible="{Binding IsHistoryPage}" />
+                                    <Viewbox Grid.Column="1" Width="17" Height="17" HorizontalAlignment="Center" Margin="6,0,0,0">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Data="M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 7v5l3 2"
+                                                  Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.75"
+                                                  StrokeLineCap="Round" StrokeJoin="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Grid.Column="2" Text="Lịch sử biên tập"
+                                               FontSize="13" Margin="10,0,0,0"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               IsVisible="{Binding !IsNavCollapsed}" />
+                                </Grid>
+                            </Button>
+
+                            <!-- Settings -->
+                            <Button Name="NavSettingsButton"
+                                    Classes="nav-item"
+                                    Classes.active="{Binding IsSettingsPage}"
+                                    ToolTip.Tip="Cài đặt"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="{x:Static m:NavPage.Settings}">
+                                <Grid ColumnDefinitions="4,22,*" Margin="4,0,8,0">
+                                    <Border Grid.Column="0" Width="3" Height="18" CornerRadius="99"
+                                            Background="{DynamicResource AccentBrush}"
+                                            IsVisible="{Binding IsSettingsPage}" />
+                                    <Viewbox Grid.Column="1" Width="17" Height="17" HorizontalAlignment="Center" Margin="6,0,0,0">
+                                        <Canvas Width="24" Height="24">
+                                            <Ellipse Canvas.Left="9" Canvas.Top="9" Width="6" Height="6"
+                                                     Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.75" />
+                                            <Path Data="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"
+                                                  Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.75"
+                                                  StrokeLineCap="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Grid.Column="2" Text="Cài đặt"
+                                               FontSize="13" Margin="10,0,0,0"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               IsVisible="{Binding !IsNavCollapsed}" />
+                                </Grid>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Rounded Top-Left Main Content Frame -->
+                <Border Grid.Column="1"
+                        Background="{DynamicResource LayerAltBrush}"
+                        BorderBrush="{DynamicResource CardBorderBrush}"
+                        BorderThickness="1,1,0,0"
+                        CornerRadius="8,0,0,0"
+                        ClipToBounds="True">
+                    <Grid RowDefinitions="Auto,*">
+                        <!-- Unsaved Changes InfoBar -->
+                        <Border Grid.Row="0"
+                                IsVisible="{Binding IsDirty}"
+                                Background="{DynamicResource WarningBgBrush}"
+                                BorderBrush="{DynamicResource WarningBorderBrush}"
+                                BorderThickness="0,0,0,1"
+                                Padding="16,8">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                <TextBlock Grid.Column="0" Text="⚠" FontSize="14"
+                                           Foreground="{DynamicResource WarningFgBrush}"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1"
+                                           Text="Có thay đổi chưa lưu. Hãy hoàn tất biên tập để cập nhật và bật lại nút xuất EPUB / ZIP."
+                                           FontSize="12.5"
+                                           Foreground="{DynamicResource WarningFgBrush}"
+                                           VerticalAlignment="Center"
+                                           TextWrapping="Wrap" />
+                                <Button Grid.Column="2"
+                                        Content="Hoàn tất biên tập"
+                                        Classes="btn-primary btn-sm"
+                                        Command="{Binding SaveEditionCommand}" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Active View Host -->
+                        <Grid Grid.Row="1">
+                            <views:ImportLibraryView IsVisible="{Binding IsImportPage}" />
+                            <views:WorkspaceView IsVisible="{Binding IsWorkspacePage}" />
+                            <views:TranslationView IsVisible="{Binding IsTranslationPage}" />
+                            <views:ExportView IsVisible="{Binding IsExportPage}" />
+                            <views:HistoryView IsVisible="{Binding IsHistoryPage}" />
+                            <views:SettingsView IsVisible="{Binding IsSettingsPage}" />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Row 2: Bottom Fluent Status Bar -->
+            <Border Grid.Row="2"
+                    Background="{DynamicResource LayerAltBrush}"
+                    BorderBrush="{DynamicResource DividerBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="14,0">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding StatusText}"
+                               FontSize="11.5"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <Ellipse Width="7" Height="7"
+                                     Classes="engine-dot"
+                                     Classes.online="{Binding IsEngineOnline}" />
+                            <TextBlock Text="{Binding StatusBarEngineText}" FontSize="11.5"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding StatusBarChaptersText}" FontSize="11.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="EPUB 3" FontSize="11.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Fluent ContentDialog Overlay -->
+        <Border IsVisible="{Binding IsConfirmDialogOpen}"
+                Background="{DynamicResource ModalBackdropBrush}">
+            <Border Width="420"
+                    Background="{DynamicResource LayerDefaultBrush}"
+                    BorderBrush="{DynamicResource CardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    ClipToBounds="True"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <StackPanel>
+                    <StackPanel Margin="22,20,22,18" Spacing="8">
+                        <TextBlock Text="{Binding ConfirmDialogTitle}" FontSize="17" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding ConfirmDialogMessage}"
+                                   FontSize="13"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Border Background="{DynamicResource DialogFooterBrush}"
+                            BorderBrush="{DynamicResource DividerBrush}"
+                            BorderThickness="0,1,0,0"
+                            Padding="22,14">
+                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                            <Button Content="Hủy" Classes="fluent-btn" Command="{Binding ConfirmCancelCommand}" />
+                            <Button Content="{Binding ConfirmDialogOkLabel}" Classes="btn-primary" Command="{Binding ConfirmOkCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- Toast Notification Overlay -->
+        <Border IsVisible="{Binding IsToastVisible}"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Margin="0,0,20,40"
+                Background="{DynamicResource LayerDefaultBrush}"
+                BorderBrush="{DynamicResource StrokeDefaultBrush}"
                 BorderThickness="1"
-                BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
                 CornerRadius="6"
-                Padding="12">
-            <DockPanel LastChildFill="True">
-                <TextBlock DockPanel.Dock="Top"
-                           Text="Models"
-                           FontWeight="SemiBold"
-                           Margin="0,0,0,8" />
-                <ListBox Name="ModelsListBox"
-                         ItemsSource="{Binding Models}" />
-            </DockPanel>
+                Padding="14,10"
+                IsHitTestVisible="False">
+            <TextBlock Text="{Binding ToastMessage}" FontSize="12.5" />
         </Border>
     </Grid>
-
 </Window>

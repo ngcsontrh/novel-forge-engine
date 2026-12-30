@@ -1,0 +1,479 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Base Window & Text -->
+  <Style Selector="Window">
+    <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}" />
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="Background" Value="{DynamicResource WindowBackdropBrush}" />
+  </Style>
+
+  <Style Selector="UserControl">
+    <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+
+  <!-- Cards & Surfaces -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource LayerDefaultBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="16,14" />
+  </Style>
+
+  <Style Selector="Border.setting-row">
+    <Setter Property="Background" Value="{DynamicResource LayerDefaultBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="18,14" />
+  </Style>
+
+  <Style Selector="Border.stat-tile">
+    <Setter Property="Background" Value="{DynamicResource LayerDefaultBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="16,14" />
+  </Style>
+
+  <Style Selector="Border.dropzone">
+    <Setter Property="Background" Value="{DynamicResource LayerDefaultBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrokeStrongBrush}" />
+    <Setter Property="BorderThickness" Value="1.5" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="24,30" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Border.dropzone:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+  </Style>
+
+  <!-- Typography Helpers -->
+  <Style Selector="TextBlock.page-title">
+    <Setter Property="FontSize" Value="24" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.page-subtitle">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <Style Selector="TextBlock.card-title">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.field-label">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.field-hint">
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <Style Selector="TextBlock.nav-section-label">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+    <Setter Property="Margin" Value="12,10,8,4" />
+  </Style>
+
+  <!-- Fluent Buttons -->
+  <Style Selector="Button.fluent-btn">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="13,0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrokeDefaultBrush}" />
+    <Setter Property="Background" Value="{DynamicResource ControlBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.fluent-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ControlBgHoverBrush}" />
+  </Style>
+
+  <Style Selector="Button.btn-primary">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="13,0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextOnAccentBrush}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.btn-primary:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextOnAccentBrush}" />
+  </Style>
+  <Style Selector="Button.btn-primary:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextOnAccentBrush}" />
+  </Style>
+
+  <Style Selector="Button.btn-subtle">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.btn-subtle:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LayerHoverBrush}" />
+  </Style>
+
+  <Style Selector="Button.btn-danger">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DangerBorderBrush}" />
+    <Setter Property="Background" Value="{DynamicResource DangerBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DangerFgBrush}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+
+  <Style Selector="Button.btn-sm">
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <Style Selector="Button.btn-icon">
+    <Setter Property="Width" Value="30" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+
+  <!-- Titlebar tool button -->
+  <Style Selector="Button.tb-tool-btn">
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="9,0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.tb-tool-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LayerHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+
+  <!-- NavigationView Items -->
+  <Style Selector="Button.nav-item">
+    <Setter Property="Height" Value="36" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.nav-item:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LayerHoverBrush}" />
+  </Style>
+  <Style Selector="Button.nav-item.active">
+    <Setter Property="Background" Value="{DynamicResource LayerActiveBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.nav-item.active /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LayerActiveBrush}" />
+  </Style>
+  <Style Selector="Button.nav-item.active Path">
+    <Setter Property="Stroke" Value="{DynamicResource AccentTextBrush}" />
+  </Style>
+  <Style Selector="Button.nav-item.active Ellipse">
+    <Setter Property="Stroke" Value="{DynamicResource AccentTextBrush}" />
+  </Style>
+
+  <!-- Badges & Pills -->
+  <Style Selector="Border.badge">
+    <Setter Property="CornerRadius" Value="99" />
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.badge-neutral">
+    <Setter Property="Background" Value="{DynamicResource LayerSubtleBrush}" />
+  </Style>
+  <Style Selector="Border.badge-success">
+    <Setter Property="Background" Value="{DynamicResource SuccessBgBrush}" />
+  </Style>
+  <Style Selector="Border.badge-warning">
+    <Setter Property="Background" Value="{DynamicResource WarningBgBrush}" />
+  </Style>
+  <Style Selector="Border.badge-info">
+    <Setter Property="Background" Value="{DynamicResource InfoBgBrush}" />
+  </Style>
+  <Style Selector="Border.badge-danger">
+    <Setter Property="Background" Value="{DynamicResource DangerBgBrush}" />
+  </Style>
+
+  <!-- Theme-reactive chapter status badges & dots -->
+  <Style Selector="Border.status-badge">
+    <Setter Property="CornerRadius" Value="99" />
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource WarningBgBrush}" />
+  </Style>
+  <Style Selector="Border.status-badge.translated">
+    <Setter Property="Background" Value="{DynamicResource SuccessBgBrush}" />
+  </Style>
+  <Style Selector="Border.status-badge.edited">
+    <Setter Property="Background" Value="{DynamicResource InfoBgBrush}" />
+  </Style>
+  <Style Selector="TextBlock.status-badge-text">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource WarningFgBrush}" />
+  </Style>
+  <Style Selector="Border.status-badge.translated TextBlock.status-badge-text">
+    <Setter Property="Foreground" Value="{DynamicResource SuccessFgBrush}" />
+  </Style>
+  <Style Selector="Border.status-badge.edited TextBlock.status-badge-text">
+    <Setter Property="Foreground" Value="{DynamicResource InfoFgBrush}" />
+  </Style>
+  <Style Selector="Ellipse.status-dot">
+    <Setter Property="Fill" Value="{DynamicResource WarningFgBrush}" />
+  </Style>
+  <Style Selector="Ellipse.status-dot.translated">
+    <Setter Property="Fill" Value="{DynamicResource SuccessFgBrush}" />
+  </Style>
+  <Style Selector="Ellipse.status-dot.edited">
+    <Setter Property="Fill" Value="{DynamicResource InfoFgBrush}" />
+  </Style>
+
+  <!-- Theme-reactive engine badge & dot -->
+  <Style Selector="Border.engine-badge">
+    <Setter Property="CornerRadius" Value="99" />
+    <Setter Property="Padding" Value="10,4" />
+    <Setter Property="Background" Value="{DynamicResource WarningBgBrush}" />
+  </Style>
+  <Style Selector="Border.engine-badge.online">
+    <Setter Property="Background" Value="{DynamicResource SuccessBgBrush}" />
+  </Style>
+  <Style Selector="TextBlock.engine-badge-text">
+    <Setter Property="Foreground" Value="{DynamicResource WarningFgBrush}" />
+  </Style>
+  <Style Selector="Border.engine-badge.online TextBlock.engine-badge-text">
+    <Setter Property="Foreground" Value="{DynamicResource SuccessFgBrush}" />
+  </Style>
+  <Style Selector="Ellipse.engine-dot">
+    <Setter Property="Fill" Value="{DynamicResource WarningFgBrush}" />
+  </Style>
+  <Style Selector="Ellipse.engine-dot.online">
+    <Setter Property="Fill" Value="{DynamicResource SuccessFgBrush}" />
+  </Style>
+
+  <!-- Theme-reactive book card badge -->
+  <Style Selector="Border.book-badge">
+    <Setter Property="CornerRadius" Value="99" />
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="Background" Value="{DynamicResource LayerSubtleBrush}" />
+  </Style>
+  <Style Selector="Border.book-badge.active">
+    <Setter Property="Background" Value="{DynamicResource InfoBgBrush}" />
+  </Style>
+  <Style Selector="TextBlock.book-badge-text">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+  </Style>
+  <Style Selector="Border.book-badge.active TextBlock.book-badge-text">
+    <Setter Property="Foreground" Value="{DynamicResource InfoFgBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.dirty-state-text">
+    <Setter Property="Foreground" Value="{DynamicResource SuccessFgBrush}" />
+  </Style>
+  <Style Selector="TextBlock.dirty-state-text.dirty">
+    <Setter Property="Foreground" Value="{DynamicResource WarningFgBrush}" />
+  </Style>
+
+  <!-- Theme-reactive translation log console lines -->
+  <Style Selector="TextBlock.log-line">
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.log-line.ok">
+    <Setter Property="Foreground" Value="{DynamicResource SuccessFgBrush}" />
+  </Style>
+  <Style Selector="TextBlock.log-line.info">
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+  </Style>
+  <Style Selector="TextBlock.log-line.warn">
+    <Setter Property="Foreground" Value="{DynamicResource WarningFgBrush}" />
+  </Style>
+
+  <Style Selector="Border.tag-pill">
+    <Setter Property="Background" Value="{DynamicResource LayerSubtleBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="99" />
+    <Setter Property="Padding" Value="9,2" />
+  </Style>
+
+  <!-- Pivot Tabs -->
+  <Style Selector="Button.pivot-tab">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="8,9" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.pivot-tab:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.pivot-tab.active">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- Segmented mode toggle button -->
+  <Style Selector="Button.seg-btn">
+    <Setter Property="Height" Value="26" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.seg-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LayerHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.seg-btn.active">
+    <Setter Property="Background" Value="{DynamicResource LayerDefaultBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.seg-btn.active /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LayerDefaultBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+  </Style>
+
+  <!-- Chapter Tree Rows -->
+  <Style Selector="Border.chapter-row">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="8,6,6,6" />
+    <Setter Property="Margin" Value="0,1" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Border.chapter-row:pointerover">
+    <Setter Property="Background" Value="{DynamicResource LayerHoverBrush}" />
+  </Style>
+  <Style Selector="Border.chapter-row.active">
+    <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+  </Style>
+
+  <!-- Book Library Cards -->
+  <Style Selector="Border.book-card">
+    <Setter Property="Background" Value="{DynamicResource LayerDefaultBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="14" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Border.book-card:pointerover">
+    <Setter Property="Background" Value="{DynamicResource LayerHoverBrush}" />
+  </Style>
+  <Style Selector="Border.book-card.active">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+  <!-- Fluent Editor Inputs -->
+  <Style Selector="TextBox.fluent-input">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="{DynamicResource ControlInputBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrokeDefaultBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="Padding" Value="9,6" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="TextBox.editor-title">
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="14,10" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="TextBox.editor-title[IsReadOnly=True]">
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+  </Style>
+
+  <Style Selector="TextBox.editor-body">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="16,14" />
+    <Setter Property="AcceptsReturn" Value="True" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="TextBox.editor-body[IsReadOnly=True]">
+    <Setter Property="Background" Value="{DynamicResource ReadOnlyBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+  </Style>
+
+  <Style Selector="ProgressBar.fluent-progress">
+    <Setter Property="Height" Value="5" />
+    <Setter Property="Minimum" Value="0" />
+    <Setter Property="Maximum" Value="100" />
+    <Setter Property="CornerRadius" Value="99" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource LayerActiveBrush}" />
+  </Style>
+</Styles>

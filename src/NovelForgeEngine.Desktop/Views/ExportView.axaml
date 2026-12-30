@@ -1,0 +1,219 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NovelForgeEngine.Desktop.ViewModels"
+             xmlns:m="using:NovelForgeEngine.Desktop.Models"
+             x:Class="NovelForgeEngine.Desktop.Views.ExportView"
+             x:DataType="vm:MainViewModel">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="26,20,26,26" Spacing="18">
+
+            <!-- Page Header -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Xuất EPUB 3 &amp; ZIP" Classes="page-title" />
+                    <TextBlock Text="Thuần EPUB 3 (nav.xhtml), không nhúng CSS để máy đọc sách (Kindle, Kobo, Boox, KOReader) tự căn chỉnh."
+                               Classes="page-subtitle" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                    <TextBlock Text="Truyện xuất:" FontSize="12.5"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               VerticalAlignment="Center" />
+                    <ComboBox Width="230" Height="32"
+                              ItemsSource="{Binding Books}"
+                              SelectedItem="{Binding ActiveBook, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="m:BookProject">
+                                <TextBlock Text="{Binding ExportOptionLabel}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+            </Grid>
+
+            <!-- 2-Column Layout: Settings Left + Summary Right -->
+            <Grid ColumnDefinitions="*,290" ColumnSpacing="14">
+                <!-- Left Options -->
+                <StackPanel Grid.Column="0" Spacing="8">
+                    <!-- Include Cover -->
+                    <Border Classes="setting-row">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                            <Viewbox Grid.Column="0" Width="20" Height="20" VerticalAlignment="Center">
+                                <Canvas Width="24" Height="24">
+                                    <Rectangle Canvas.Left="3" Canvas.Top="3" Width="18" Height="18" RadiusX="2" RadiusY="2"
+                                               Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.8" />
+                                    <Ellipse Canvas.Left="7" Canvas.Top="7" Width="3" Height="3"
+                                             Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.8" />
+                                    <Path Data="M21 15l-5-5L5 21"
+                                          Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.8" />
+                                </Canvas>
+                            </Viewbox>
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="Nhúng ảnh bìa" FontSize="13.5" FontWeight="Medium" />
+                                <TextBlock Text="Tắt để xuất file chữ thuần siêu nhẹ"
+                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="2" OnContent="" OffContent=""
+                                          IsChecked="{Binding ExportIncludeCover, Mode=TwoWay}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Compress Cover -->
+                    <Border Classes="setting-row">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                            <Viewbox Grid.Column="0" Width="20" Height="20" VerticalAlignment="Center">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"
+                                          Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.8"
+                                          StrokeLineCap="Round" />
+                                </Canvas>
+                            </Viewbox>
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="Nén ảnh bìa sang JPEG" FontSize="13.5" FontWeight="Medium" />
+                                <TextBlock Text="Thu nhỏ kích thước và chuyển JPEG để tương thích mọi máy đọc sách"
+                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="2" OnContent="" OffContent=""
+                                          IsChecked="{Binding ExportCompressCover, Mode=TwoWay}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Compression Params -->
+                    <Border Classes="card">
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                            <StackPanel Grid.Column="0" Spacing="5">
+                                <TextBlock Text="Chiều rộng tối đa" Classes="field-label" />
+                                <ComboBox HorizontalAlignment="Stretch"
+                                          SelectedIndex="{Binding SelectedMaxWidthIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="400px (Siêu nhẹ)" />
+                                    <ComboBoxItem Content="600px (Chuẩn E-Ink)" />
+                                    <ComboBoxItem Content="800px (Sắc nét)" />
+                                    <ComboBoxItem Content="1000px (Lớn)" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="5">
+                                <TextBlock Text="Chất lượng JPEG" Classes="field-label" />
+                                <ComboBox HorizontalAlignment="Stretch"
+                                          SelectedIndex="{Binding SelectedJpegQualityIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="55% (Siêu nhẹ)" />
+                                    <ComboBoxItem Content="70% (Cân bằng)" />
+                                    <ComboBoxItem Content="85% (Cao)" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="5">
+                                <TextBlock Text="Mức nén tệp EPUB" Classes="field-label" />
+                                <ComboBox HorizontalAlignment="Stretch"
+                                          SelectedIndex="{Binding SelectedZipCompressionIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="Mức 9 — Tối đa (Nhẹ nhất)" />
+                                    <ComboBoxItem Content="Mức 6 — Tiêu chuẩn" />
+                                    <ComboBoxItem Content="Mức 1 — Nhanh" />
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Split Options -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Chia thành nhiều phần EPUB" Classes="card-title" />
+                                <TextBlock Text="Hữu ích cho truyện dài trên máy đọc sách đời cũ (Kindle, Kobo)."
+                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </StackPanel>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                                <StackPanel Grid.Column="0" Spacing="5">
+                                    <TextBlock Text="Chế độ chia" Classes="field-label" />
+                                    <ComboBox HorizontalAlignment="Stretch"
+                                              SelectedIndex="{Binding SelectedSplitModeIndex, Mode=TwoWay}">
+                                        <ComboBoxItem Content="Một tệp duy nhất (không chia)" />
+                                        <ComboBoxItem Content="Theo số chương mỗi phần" />
+                                        <ComboBoxItem Content="Theo số phần muốn chia" />
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="{Binding SplitValueLabel}" Classes="field-label" />
+                                    <NumericUpDown Minimum="1" Maximum="500"
+                                                   Increment="1"
+                                                   FormatString="0"
+                                                   IsEnabled="{Binding IsSplitValueEnabled}"
+                                                   Value="{Binding ExportSplitValue, Mode=TwoWay}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Border Background="{DynamicResource InfoBgBrush}"
+                                    CornerRadius="4"
+                                    Padding="11,8">
+                                <TextBlock Text="{Binding SplitPreviewText}"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource InfoFgBrush}"
+                                           TextWrapping="Wrap" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Right Summary Card -->
+                <Border Grid.Column="1" Classes="card" VerticalAlignment="Top">
+                    <StackPanel Spacing="0">
+                        <TextBlock Text="Tóm tắt gói xuất" Classes="card-title" Margin="0,0,0,10" />
+
+                        <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1" Padding="0,7">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Tác phẩm" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Column="1" Text="{Binding ActiveBookTitle}" FontSize="12.5" FontWeight="SemiBold"
+                                           MaxWidth="150" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </Border>
+                        <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1" Padding="0,7">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Số chương xuất" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Column="1" Text="{Binding ExportCountSummary}" FontSize="12.5" FontWeight="SemiBold" />
+                            </Grid>
+                        </Border>
+                        <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1" Padding="0,7">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Đã dịch" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Column="1" Text="{Binding ExportTranslatedSummary}" FontSize="12.5" FontWeight="SemiBold" />
+                            </Grid>
+                        </Border>
+                        <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1" Padding="0,7">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Ảnh bìa" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Column="1" Text="{Binding ExportCoverSummary}" FontSize="12.5" FontWeight="SemiBold" />
+                            </Grid>
+                        </Border>
+                        <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1" Padding="0,7">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Mức nén ZIP" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Column="1" Text="{Binding ExportZipSummary}" FontSize="12.5" FontWeight="SemiBold" />
+                            </Grid>
+                        </Border>
+                        <Border Padding="0,7">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Định dạng" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Column="1" Text="EPUB 3 (No CSS)" FontSize="12.5" FontWeight="SemiBold" />
+                            </Grid>
+                        </Border>
+
+                        <StackPanel Spacing="8" Margin="0,14,0,0">
+                            <Button Classes="btn-primary" HorizontalAlignment="Stretch"
+                                    Command="{Binding ExportEpubCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="↓" FontWeight="Bold" />
+                                    <TextBlock Text="Tạo và tải EPUB" />
+                                </StackPanel>
+                            </Button>
+                            <Button Content="Tải chương dạng ZIP (.txt)"
+                                    Classes="fluent-btn" HorizontalAlignment="Stretch"
+                                    Command="{Binding ExportZipCommand}" />
+                            <Button Content="Hoàn tất &amp; lưu vào Lịch sử"
+                                    Classes="btn-subtle" HorizontalAlignment="Stretch"
+                                    Command="{Binding SaveEditionCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

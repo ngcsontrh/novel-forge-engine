@@ -1,0 +1,793 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NovelForgeEngine.Desktop.ViewModels"
+             xmlns:m="using:NovelForgeEngine.Desktop.Models"
+             xmlns:conv="using:NovelForgeEngine.Desktop.Converters"
+             x:Class="NovelForgeEngine.Desktop.Views.WorkspaceView"
+             x:DataType="vm:MainViewModel">
+
+    <Grid RowDefinitions="Auto,*" Margin="14,10,14,12" RowSpacing="8">
+
+        <!-- Compact Book Strip Header -->
+        <Border Grid.Row="0" Classes="card" Padding="12,8">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12">
+                <Button Grid.Column="0"
+                        Classes="fluent-btn btn-icon"
+                        ToolTip.Tip="Ẩn / hiện bảng Mục lục &amp; Thông tin sách"
+                        Command="{Binding ToggleWorkspaceSidebarCommand}">
+                    <Viewbox Width="15" Height="15">
+                        <Canvas Width="24" Height="24">
+                            <Rectangle Canvas.Left="3" Canvas.Top="3" Width="18" Height="18" RadiusX="2" RadiusY="2"
+                                       Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.8" />
+                            <Line StartPoint="9,3" EndPoint="9,21"
+                                  Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.8" />
+                        </Canvas>
+                    </Viewbox>
+                </Button>
+
+                <!-- Mini Cover -->
+                <Border Grid.Column="1"
+                        Width="30" Height="40"
+                        CornerRadius="3"
+                        ClipToBounds="True"
+                        Background="{DynamicResource CoverPlaceholderBrush}">
+                    <Grid>
+                        <TextBlock Text="{Binding ActiveBook.CoverInitial, FallbackValue=N}"
+                                   FontSize="12" FontWeight="SemiBold" Foreground="White"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   IsVisible="{Binding ActiveBook.ShowPlaceholderCover, FallbackValue=True}" />
+                        <Image Source="{Binding ActiveBook.CoverBitmap}"
+                               Stretch="UniformToFill"
+                               IsVisible="{Binding !ActiveBook.ShowPlaceholderCover, FallbackValue=False}" />
+                    </Grid>
+                </Border>
+
+                <!-- Book Switcher & Meta -->
+                <StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center">
+                    <ComboBox ItemsSource="{Binding Books}"
+                              SelectedItem="{Binding ActiveBook, Mode=TwoWay}"
+                              MinWidth="190"
+                              MaxWidth="270"
+                              Height="28"
+                              FontSize="13"
+                              FontWeight="SemiBold"
+                              Padding="8,2"
+                              BorderThickness="0"
+                              Background="Transparent">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="m:BookProject">
+                                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Text="{Binding WorkspaceStripMeta}"
+                               FontSize="11.5"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               Margin="8,0,0,0" />
+                </StackPanel>
+
+                <!-- Strip Actions -->
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button Content="Định dạng đã chọn"
+                            Classes="fluent-btn btn-sm"
+                            ToolTip.Tip="Định dạng tất cả chương đã chọn"
+                            Command="{Binding FormatSelectedChaptersCommand}" />
+                    <Button Content="{Binding BatchTranslateButtonText}"
+                            Classes="fluent-btn btn-sm"
+                            Command="{Binding GoToTranslationCommand}" />
+                    <Button Content="Hoàn tất biên tập"
+                            Classes="btn-primary btn-sm"
+                            Command="{Binding SaveEditionCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Split Workspace Body -->
+        <Grid Grid.Row="1"
+              ColumnDefinitions="Auto,*"
+              ColumnSpacing="10">
+
+            <!-- Left Sidebar (Pivot: Mục lục | Thông tin & Bìa | Từ điển dịch) -->
+            <Border Grid.Column="0"
+                    Width="336"
+                    IsVisible="{Binding IsWorkspaceSidebarVisible}"
+                    Classes="card"
+                    Padding="0"
+                    ClipToBounds="True">
+                <Grid RowDefinitions="Auto,*">
+                    <!-- Pivots Header -->
+                    <Border Grid.Row="0"
+                            Background="{DynamicResource LayerSubtleBrush}"
+                            BorderBrush="{DynamicResource DividerBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="6,0">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <StackPanel>
+                                <Button Content="{Binding TocPivotLabel}"
+                                        Classes="pivot-tab"
+                                        Classes.active="{Binding IsTocTabActive}"
+                                        Command="{Binding SelectSideTabCommand}"
+                                        CommandParameter="0" />
+                                <Border Height="2.5" CornerRadius="99" Margin="6,0"
+                                        Background="{DynamicResource AccentBrush}"
+                                        IsVisible="{Binding IsTocTabActive}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <Button Content="Thông tin &amp; Bìa"
+                                        Classes="pivot-tab"
+                                        Classes.active="{Binding IsMetaTabActive}"
+                                        Command="{Binding SelectSideTabCommand}"
+                                        CommandParameter="1" />
+                                <Border Height="2.5" CornerRadius="99" Margin="6,0"
+                                        Background="{DynamicResource AccentBrush}"
+                                        IsVisible="{Binding IsMetaTabActive}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <Button Name="PivotDictButton"
+                                        Content="Từ điển dịch"
+                                        Classes="pivot-tab"
+                                        Classes.active="{Binding IsDictionaryTabActive}"
+                                        Command="{Binding SelectSideTabCommand}"
+                                        CommandParameter="2" />
+                                <Border Height="2.5" CornerRadius="99" Margin="6,0"
+                                        Background="{DynamicResource AccentBrush}"
+                                        IsVisible="{Binding IsDictionaryTabActive}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Tab 1: TOC / Chapter Tree -->
+                    <Grid Grid.Row="1"
+                          RowDefinitions="Auto,*,Auto"
+                          IsVisible="{Binding IsTocTabActive}">
+                        <Border Grid.Row="0"
+                                BorderBrush="{DynamicResource DividerBrush}"
+                                BorderThickness="0,0,0,1"
+                                Padding="10,8">
+                            <StackPanel Spacing="6">
+                                <TextBox Height="28"
+                                         Classes="fluent-input"
+                                         FontSize="12"
+                                         PlaceholderText="Tìm chương..."
+                                         Text="{Binding ChapterSearchQuery, Mode=TwoWay}" />
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="5">
+                                    <ComboBox Grid.Column="0"
+                                              Height="26"
+                                              FontSize="11.5"
+                                              HorizontalAlignment="Stretch"
+                                              SelectedIndex="{Binding SelectedChapterFilterIndex, Mode=TwoWay}">
+                                        <ComboBoxItem Content="Tất cả" />
+                                        <ComboBoxItem Content="Đã dịch" />
+                                        <ComboBoxItem Content="Chưa dịch" />
+                                        <ComboBoxItem Content="Đã sửa" />
+                                    </ComboBox>
+                                    <Button Grid.Column="1" Content="Hết"
+                                            Classes="fluent-btn btn-sm"
+                                            Height="26" Padding="8,0" FontSize="11.5"
+                                            Command="{Binding SelectAllChaptersCommand}" />
+                                    <Button Grid.Column="2" Content="Bỏ"
+                                            Classes="fluent-btn btn-sm"
+                                            Height="26" Padding="8,0" FontSize="11.5"
+                                            Command="{Binding DeselectAllChaptersCommand}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Volumes & Chapters Tree -->
+                        <ScrollViewer Grid.Row="1"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding VisibleVolumes}" Margin="8,6,8,10">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="m:VolumeItem">
+                                        <StackPanel Margin="0,0,0,6">
+                                            <!-- Volume Header -->
+                                            <Button Background="Transparent"
+                                                    BorderThickness="0"
+                                                    Padding="6,6"
+                                                    HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Stretch"
+                                                    CornerRadius="4"
+                                                    Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).ToggleVolumeCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                                                    <TextBlock Grid.Column="0"
+                                                               Text="▸"
+                                                               FontSize="11"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               IsVisible="{Binding !IsExpanded}" />
+                                                    <TextBlock Grid.Column="0"
+                                                               Text="▾"
+                                                               FontSize="11"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               IsVisible="{Binding IsExpanded}" />
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="{Binding Name}"
+                                                               FontSize="12" FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="2"
+                                                               Text="{Binding VisibleCount}"
+                                                               FontSize="10.5"
+                                                               Foreground="{DynamicResource TextTertiaryBrush}" />
+                                                </Grid>
+                                            </Button>
+
+                                            <!-- Chapters in Volume -->
+                                            <StackPanel IsVisible="{Binding IsExpanded}">
+                                                <ItemsControl ItemsSource="{Binding VisibleChapters}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="m:ChapterItem">
+                                                            <Border Classes="chapter-row"
+                                                                    Classes.active="{Binding IsActive}">
+                                                                <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="6">
+                                                                    <!-- Active Accent Pill -->
+                                                                    <Border Grid.Column="0"
+                                                                            Width="3" Height="18"
+                                                                            CornerRadius="99"
+                                                                            Background="{DynamicResource AccentBrush}"
+                                                                            IsVisible="{Binding IsActive}" />
+                                                                    <LayoutTransformControl Grid.Column="1" VerticalAlignment="Center">
+                                                                        <LayoutTransformControl.LayoutTransform>
+                                                                            <ScaleTransform ScaleX="0.78" ScaleY="0.78" />
+                                                                        </LayoutTransformControl.LayoutTransform>
+                                                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                                  MinWidth="0" Padding="0"
+                                                                                  VerticalAlignment="Center"
+                                                                                  Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).ChapterSelectionChangedCommand}" />
+                                                                    </LayoutTransformControl>
+                                                                    <Button Grid.Column="2"
+                                                                            Background="Transparent"
+                                                                            BorderThickness="0"
+                                                                            Padding="0"
+                                                                            HorizontalAlignment="Stretch"
+                                                                            HorizontalContentAlignment="Stretch"
+                                                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectChapterCommand}"
+                                                                            CommandParameter="{Binding}">
+                                                                        <StackPanel Spacing="1">
+                                                                            <TextBlock Text="{Binding DisplayTitle}"
+                                                                                       FontSize="12.5" FontWeight="Medium"
+                                                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                                                       TextTrimming="CharacterEllipsis" />
+                                                                            <TextBlock Text="{Binding SubTitle}"
+                                                                                       FontSize="11"
+                                                                                       Foreground="{DynamicResource TextTertiaryBrush}"
+                                                                                       TextTrimming="CharacterEllipsis" />
+                                                                        </StackPanel>
+                                                                    </Button>
+                                                                    <!-- Status Dot -->
+                                                                    <Ellipse Grid.Column="3"
+                                                                             Width="7" Height="7"
+                                                                             VerticalAlignment="Center"
+                                                                             ToolTip.Tip="{Binding StatusLabel}"
+                                                                             Classes="status-dot"
+                                                                             Classes.translated="{Binding IsTranslated}"
+                                                                             Classes.edited="{Binding IsEdited}" />
+                                                                    <!-- Delete Button -->
+                                                                    <Button Grid.Column="4"
+                                                                            Content="×"
+                                                                            Width="20" Height="20"
+                                                                            Padding="0"
+                                                                            FontSize="14"
+                                                                            Background="Transparent"
+                                                                            BorderThickness="0"
+                                                                            Foreground="{DynamicResource DangerFgBrush}"
+                                                                            Opacity="0.65"
+                                                                            ToolTip.Tip="Xóa chương"
+                                                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).RequestDeleteChapterCommand}"
+                                                                            CommandParameter="{Binding}" />
+                                                                </Grid>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock Text="Không có chương khớp bộ lọc."
+                                                           FontSize="11.5"
+                                                           Foreground="{DynamicResource TextTertiaryBrush}"
+                                                           Margin="12,6"
+                                                           IsVisible="{Binding HasNoVisibleChapters}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <!-- TOC Footer -->
+                        <Border Grid.Row="2"
+                                BorderBrush="{DynamicResource DividerBrush}"
+                                BorderThickness="0,1,0,0"
+                                Padding="10,6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding ChaptersSummaryText}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource TextTertiaryBrush}" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                    <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}" />
+                                    <TextBlock Text="Sửa" FontSize="10.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                                    <Ellipse Width="6" Height="6" Fill="{DynamicResource SuccessFgBrush}" />
+                                    <TextBlock Text="Dịch" FontSize="10.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                                    <Ellipse Width="6" Height="6" Fill="{DynamicResource WarningFgBrush}" />
+                                    <TextBlock Text="Chưa" FontSize="10.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Tab 2: Book Metadata & Cover -->
+                    <ScrollViewer Grid.Row="1"
+                                  IsVisible="{Binding IsMetaTabActive}"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="12,10" Spacing="9">
+                            <!-- Cover Row -->
+                            <Grid ColumnDefinitions="76,*" ColumnSpacing="10">
+                                <Border Grid.Column="0"
+                                        Width="76" Height="102"
+                                        CornerRadius="5"
+                                        BorderBrush="{DynamicResource StrokeDefaultBrush}"
+                                        BorderThickness="1"
+                                        Background="{DynamicResource LayerSubtleBrush}"
+                                        ClipToBounds="True">
+                                    <Grid>
+                                        <TextBlock Text="Chưa có&#x0a;ảnh bìa"
+                                                   FontSize="10.5"
+                                                   TextAlignment="Center"
+                                                   Foreground="{DynamicResource TextTertiaryBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   IsVisible="{Binding ActiveBook.ShowPlaceholderCover, FallbackValue=True}" />
+                                        <Image Source="{Binding ActiveBook.CoverBitmap}"
+                                               Stretch="UniformToFill"
+                                               Opacity="{Binding IsEinkPreview, Converter={x:Static conv:AppConverters.BoolToEinkOpacity}}"
+                                               IsVisible="{Binding !ActiveBook.ShowPlaceholderCover, FallbackValue=False}" />
+                                    </Grid>
+                                </Border>
+                                <StackPanel Grid.Column="1" Spacing="6">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="Ảnh bìa" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <Border Grid.Column="1" Classes="badge badge-neutral" Padding="6,1">
+                                            <TextBlock Text="{Binding ActiveBook.CoverDimLabel, FallbackValue=Trống}"
+                                                       FontSize="10" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        </Border>
+                                    </Grid>
+                                    <Button Content="Chọn ảnh mới"
+                                            Classes="fluent-btn btn-sm"
+                                            HorizontalAlignment="Stretch"
+                                            Click="OnPickCoverClick" />
+                                    <Button Content="Xóa ảnh bìa"
+                                            Classes="btn-danger btn-sm"
+                                            HorizontalAlignment="Stretch"
+                                            Command="{Binding RequestRemoveCoverCommand}" />
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <TextBlock Text="Xem E-Ink" FontSize="11"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" />
+                                        <LayoutTransformControl Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                            <LayoutTransformControl.LayoutTransform>
+                                                <ScaleTransform ScaleX="0.82" ScaleY="0.82" />
+                                            </LayoutTransformControl.LayoutTransform>
+                                            <ToggleSwitch OnContent="" OffContent=""
+                                                          MinWidth="0" Padding="0" Margin="0"
+                                                          IsChecked="{Binding IsEinkPreview, Mode=TwoWay}" />
+                                        </LayoutTransformControl>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Tên truyện" Classes="field-label" FontSize="11.5" />
+                                <TextBox Classes="fluent-input" FontSize="12.5"
+                                         Text="{Binding MetaTitle, Mode=TwoWay}" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Tác giả" Classes="field-label" FontSize="11.5" />
+                                <TextBox Classes="fluent-input" FontSize="12.5"
+                                         Text="{Binding MetaAuthor, Mode=TwoWay}" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Ngôn ngữ sách (dc:language)" Classes="field-label" FontSize="11.5" />
+                                <ComboBox HorizontalAlignment="Stretch" FontSize="12.5"
+                                          SelectedIndex="{Binding SelectedMetaLanguageIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="Tiếng Việt (vi)" />
+                                    <ComboBoxItem Content="Tiếng Trung (zh)" />
+                                    <ComboBoxItem Content="Tiếng Anh (en)" />
+                                </ComboBox>
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Tag truyện" Classes="field-label" FontSize="11.5" />
+                                    <TextBlock Grid.Column="1" Text="cách nhau dấu phẩy"
+                                               FontSize="10.5"
+                                               Foreground="{DynamicResource TextTertiaryBrush}" />
+                                </Grid>
+                                <TextBox Classes="fluent-input" FontSize="12"
+                                         Text="{Binding MetaTags, Mode=TwoWay}" />
+                                <ItemsControl ItemsSource="{Binding MetaTagPills}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Border Classes="tag-pill" Margin="0,4,5,0">
+                                                <TextBlock Text="{Binding}" FontSize="11"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Mô tả" Classes="field-label" FontSize="11.5" />
+                                <TextBox Classes="fluent-input"
+                                         FontSize="12"
+                                         MinHeight="80"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         VerticalContentAlignment="Top"
+                                         Text="{Binding MetaDescription, Mode=TwoWay}" />
+                            </StackPanel>
+
+                            <TextBlock Text="{Binding MetaSourceText}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextTertiaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Tab 3: Translation Dictionary (2-column Table + Raw source=target) -->
+                    <Grid Grid.Row="1"
+                          RowDefinitions="Auto,*,Auto"
+                          IsVisible="{Binding IsDictionaryTabActive}">
+
+                        <!-- Dictionary Toolbar -->
+                        <Border Grid.Row="0"
+                                BorderBrush="{DynamicResource DividerBrush}"
+                                BorderThickness="0,0,0,1"
+                                Padding="10,8">
+                            <StackPanel Spacing="8">
+                                <!-- Mode Segmented Switch -->
+                                <Border Background="{DynamicResource LayerSubtleBrush}"
+                                        BorderBrush="{DynamicResource DividerBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="2">
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="2">
+                                        <Button Name="DictTableModeButton"
+                                                Grid.Column="0"
+                                                Content="Bảng (2 cột)"
+                                                HorizontalAlignment="Stretch"
+                                                Classes="seg-btn"
+                                                Classes.active="{Binding IsDictionaryTableMode}"
+                                                Command="{Binding SetDictionaryModeCommand}"
+                                                CommandParameter="table" />
+                                        <Button Name="DictRawModeButton"
+                                                Grid.Column="1"
+                                                Content="Raw (source=target)"
+                                                HorizontalAlignment="Stretch"
+                                                Classes="seg-btn"
+                                                Classes.active="{Binding IsDictionaryRawMode}"
+                                                Command="{Binding SetDictionaryModeCommand}"
+                                                CommandParameter="raw" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- Table Mode Controls: Search + Quick Add -->
+                                <StackPanel Spacing="6" IsVisible="{Binding IsDictionaryTableMode}">
+                                    <TextBox Height="28"
+                                             Classes="fluent-input"
+                                             FontSize="12"
+                                             PlaceholderText="Tìm source hoặc target..."
+                                             Text="{Binding DictionarySearchQuery, Mode=TwoWay}" />
+                                    <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="4">
+                                        <TextBox Grid.Column="0"
+                                                 Height="28"
+                                                 MinHeight="28"
+                                                 Classes="fluent-input"
+                                                 FontSize="11.5"
+                                                 Padding="7,4"
+                                                 PlaceholderText="Source"
+                                                 Text="{Binding NewDictSource, Mode=TwoWay}" />
+                                        <TextBox Grid.Column="1"
+                                                 Height="28"
+                                                 MinHeight="28"
+                                                 Classes="fluent-input"
+                                                 FontSize="11.5"
+                                                 Padding="7,4"
+                                                 PlaceholderText="Target"
+                                                 Text="{Binding NewDictTarget, Mode=TwoWay}" />
+                                        <Button Grid.Column="2"
+                                                Content="+"
+                                                Classes="btn-primary btn-sm"
+                                                Width="28" Height="28" Padding="0"
+                                                FontSize="15" FontWeight="SemiBold"
+                                                ToolTip.Tip="Thêm mục từ điển"
+                                                Command="{Binding AddDictionaryEntryCommand}" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Raw Mode Controls -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8"
+                                      IsVisible="{Binding IsDictionaryRawMode}">
+                                    <TextBlock Grid.Column="0"
+                                               Text="Định dạng mỗi dòng: source=target"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource TextTertiaryBrush}"
+                                               VerticalAlignment="Center"
+                                               TextWrapping="Wrap" />
+                                    <Button Grid.Column="1"
+                                            Content="Áp dụng"
+                                            Classes="btn-primary btn-sm"
+                                            Height="26" Padding="10,0" FontSize="11.5"
+                                            Command="{Binding ApplyDictionaryRawCommand}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Body: 2-Column Editable Table Mode -->
+                        <Grid Grid.Row="1"
+                              RowDefinitions="Auto,*"
+                              IsVisible="{Binding IsDictionaryTableMode}">
+                            <!-- Column Header -->
+                            <Border Grid.Row="0"
+                                    Background="{DynamicResource LayerSubtleBrush}"
+                                    BorderBrush="{DynamicResource DividerBrush}"
+                                    BorderThickness="0,0,0,1"
+                                    Padding="10,6">
+                                <Grid ColumnDefinitions="*,*,24" ColumnSpacing="6">
+                                    <TextBlock Grid.Column="0" Text="Source"
+                                               FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Column="1" Text="Target"
+                                               FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Rows -->
+                            <ScrollViewer Grid.Row="1"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding FilteredDictionaryEntries}" Margin="8,6,8,10">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="m:DictionaryEntryItem">
+                                            <Border BorderBrush="{DynamicResource DividerBrush}"
+                                                    BorderThickness="0,0,0,1"
+                                                    Padding="2,5">
+                                                <Grid ColumnDefinitions="*,*,24" ColumnSpacing="6">
+                                                    <TextBox Grid.Column="0"
+                                                             Classes="fluent-input"
+                                                             MinHeight="28" Height="28"
+                                                             FontSize="12" Padding="6,3"
+                                                             Text="{Binding Source, Mode=TwoWay}" />
+                                                    <TextBox Grid.Column="1"
+                                                             Classes="fluent-input"
+                                                             MinHeight="28" Height="28"
+                                                             FontSize="12" Padding="6,3"
+                                                             Text="{Binding Target, Mode=TwoWay}" />
+                                                    <Button Grid.Column="2"
+                                                            Content="×"
+                                                            Width="22" Height="22" Padding="0"
+                                                            FontSize="14"
+                                                            Background="Transparent"
+                                                            BorderThickness="0"
+                                                            Foreground="{DynamicResource DangerFgBrush}"
+                                                            Opacity="0.7"
+                                                            ToolTip.Tip="Xóa mục"
+                                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).DeleteDictionaryEntryCommand}"
+                                                            CommandParameter="{Binding}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+
+                        <!-- Body: Raw source=target TextArea Mode -->
+                        <TextBox Grid.Row="1"
+                                 IsVisible="{Binding IsDictionaryRawMode}"
+                                 BorderThickness="0"
+                                 CornerRadius="0"
+                                 Background="{DynamicResource ControlInputBgBrush}"
+                                 Foreground="{DynamicResource TextPrimaryBrush}"
+                                 Padding="12,10"
+                                 AcceptsReturn="True"
+                                 TextWrapping="NoWrap"
+                                 VerticalContentAlignment="Top"
+                                 FontFamily="{DynamicResource MonoFontFamily}"
+                                 FontSize="12"
+                                 LineHeight="20"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 PlaceholderText="林轩=Lâm Hiên&#x0a;青山镇=Trấn Thanh Sơn"
+                                 Text="{Binding DictionaryRawText, Mode=TwoWay}" />
+
+                        <!-- Dictionary Footer -->
+                        <Border Grid.Row="2"
+                                BorderBrush="{DynamicResource DividerBrush}"
+                                BorderThickness="0,1,0,0"
+                                Padding="10,6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding DictionaryCountText}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource TextTertiaryBrush}" />
+                                <TextBlock Grid.Column="1"
+                                           Text="source=target"
+                                           FontFamily="{DynamicResource MonoFontFamily}"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource TextTertiaryBrush}" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Right Pane: Side-by-Side Chapter Editor -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="8">
+                <!-- Editor Topbar -->
+                <Border Grid.Row="0" Classes="card" Padding="10,6">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Grid Grid.Column="0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6" VerticalAlignment="Center">
+                            <Button Grid.Column="0"
+                                    Content="‹"
+                                    FontSize="16"
+                                    Classes="fluent-btn btn-icon"
+                                    ToolTip.Tip="Chương trước"
+                                    Command="{Binding PrevChapterCommand}" />
+                            <ComboBox Grid.Column="1"
+                                      ItemsSource="{Binding ActiveChapters}"
+                                      SelectedItem="{Binding ActiveChapter, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch"
+                                      MinWidth="120"
+                                      Height="28"
+                                      FontSize="12">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="m:ChapterItem">
+                                        <TextBlock Text="{Binding DisplayTitle}" TextTrimming="CharacterEllipsis" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Grid.Column="2"
+                                    Content="›"
+                                    FontSize="16"
+                                    Classes="fluent-btn btn-icon"
+                                    ToolTip.Tip="Chương sau"
+                                    Command="{Binding NextChapterCommand}" />
+                            <Border Grid.Column="3"
+                                    Classes="status-badge"
+                                    Classes.translated="{Binding IsEditorStatusTranslated}"
+                                    Classes.edited="{Binding IsEditorStatusEdited}">
+                                <TextBlock Text="{Binding EditorStatusLabel}"
+                                           Classes="status-badge-text" />
+                            </Border>
+                        </Grid>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button Content="Dịch chương này"
+                                    Classes="fluent-btn btn-sm"
+                                    IsEnabled="{Binding !IsTranslatingSingle}"
+                                    Command="{Binding TranslateSingleChapterCommand}" />
+                            <Button Content="Định dạng"
+                                    Classes="fluent-btn btn-sm"
+                                    ToolTip.Tip="Chuẩn hóa dấu ngoặc kép, khoảng trắng và ngắt dòng"
+                                    Command="{Binding FormatSingleChapterCommand}" />
+                            <Button Content="Khôi phục"
+                                    Classes="fluent-btn btn-sm"
+                                    Command="{Binding RequestRestoreOriginalCommand}" />
+                            <Button Content="Lưu chương"
+                                    Classes="btn-primary btn-sm"
+                                    Command="{Binding SaveChapterCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 2-Column Split Editor -->
+                <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <!-- Original ZH (Read-Only) -->
+                    <Border Grid.Column="0" Classes="card" Padding="0" ClipToBounds="True">
+                        <Grid RowDefinitions="Auto,Auto,*,Auto">
+                            <Border Grid.Row="0"
+                                    Background="{DynamicResource LayerSubtleBrush}"
+                                    BorderBrush="{DynamicResource DividerBrush}"
+                                    BorderThickness="0,0,0,1"
+                                    Padding="12,8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Văn bản gốc (Chỉ đọc)"
+                                               FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center" />
+                                    <Border Grid.Column="1" Classes="badge badge-neutral" Padding="7,1">
+                                        <TextBlock Text="ZH" FontSize="10.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <TextBox Grid.Row="1"
+                                     Classes="editor-title"
+                                     IsReadOnly="True"
+                                     Text="{Binding OrigTitle}" />
+
+                            <TextBox Grid.Row="2"
+                                     Classes="editor-body"
+                                     IsReadOnly="True"
+                                     FontSize="{Binding EditorFontSize}"
+                                     LineHeight="{Binding EditorLineHeightPixels}"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     Text="{Binding OrigContent}" />
+
+                            <Border Grid.Row="3"
+                                    BorderBrush="{DynamicResource DividerBrush}"
+                                    BorderThickness="0,1,0,0"
+                                    Padding="12,6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="{Binding OrigCharCountText}"
+                                               FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                                    <TextBlock Grid.Column="1" Text="Đối chiếu song song"
+                                               FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Working Copy / Editable Pane (Edit or Translate) -->
+                    <Border Grid.Column="1" Classes="card" Padding="0" ClipToBounds="True">
+                        <Grid RowDefinitions="Auto,Auto,*,Auto">
+                            <Border Grid.Row="0"
+                                    Background="{DynamicResource LayerSubtleBrush}"
+                                    BorderBrush="{DynamicResource DividerBrush}"
+                                    BorderThickness="0,0,0,1"
+                                    Padding="12,8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Nội dung biên tập (Sửa / Dịch)"
+                                               FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center" />
+                                    <Border Grid.Column="1" Classes="badge badge-info" Padding="7,1">
+                                        <TextBlock Text="EDIT / VI" FontSize="10.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource InfoFgBrush}" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <TextBox Grid.Row="1"
+                                     Classes="editor-title"
+                                     PlaceholderText="Nhập tiêu đề biên tập..."
+                                     Text="{Binding TransTitle, Mode=TwoWay}" />
+
+                            <TextBox Grid.Row="2"
+                                     Classes="editor-body"
+                                     PlaceholderText="Tự điền từ bản gốc khi nhập sách. Sửa trực tiếp hoặc bấm 'Dịch chương này' để dịch AI..."
+                                     FontSize="{Binding EditorFontSize}"
+                                     LineHeight="{Binding EditorLineHeightPixels}"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     Text="{Binding TransContent, Mode=TwoWay}" />
+
+                            <Border Grid.Row="3"
+                                    BorderBrush="{DynamicResource DividerBrush}"
+                                    BorderThickness="0,1,0,0"
+                                    Padding="12,6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="{Binding TransWordCountText}"
+                                               FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding EditorDirtyText}"
+                                               FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,115 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NovelForgeEngine.Desktop.ViewModels"
+             x:Class="NovelForgeEngine.Desktop.Views.SettingsView"
+             x:DataType="vm:MainViewModel">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="26,20,26,26" Spacing="8">
+
+            <!-- Page Header -->
+            <StackPanel Spacing="4" Margin="0,0,0,10">
+                <TextBlock Text="Cài đặt ứng dụng" Classes="page-title" />
+                <TextBlock Text="Tùy chỉnh giao diện Fluent UI 2, ngôn ngữ và trình biên tập."
+                           Classes="page-subtitle" />
+            </StackPanel>
+
+            <!-- Theme -->
+            <Border Classes="setting-row">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                    <Viewbox Grid.Column="0" Width="20" Height="20" VerticalAlignment="Center">
+                        <Canvas Width="24" Height="24">
+                            <Ellipse Canvas.Left="7" Canvas.Top="7" Width="10" Height="10"
+                                     Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.8" />
+                            <Path Data="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"
+                                  Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.8" StrokeLineCap="Round" />
+                        </Canvas>
+                    </Viewbox>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="Chế độ giao diện" FontSize="13.5" FontWeight="Medium" />
+                        <TextBlock Text="Áp dụng tức thì cho hiệu ứng nền Mica và toàn bộ thẻ điều khiển"
+                                   FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                    <ComboBox Grid.Column="2" Width="150"
+                              SelectedIndex="{Binding SelectedThemeIndex, Mode=TwoWay}">
+                        <ComboBoxItem Content="Sáng (Light)" />
+                        <ComboBoxItem Content="Tối (Dark)" />
+                    </ComboBox>
+                </Grid>
+            </Border>
+
+            <!-- Editor Font Size -->
+            <Border Classes="setting-row">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                    <Viewbox Grid.Column="0" Width="20" Height="20" VerticalAlignment="Center">
+                        <Canvas Width="24" Height="24">
+                            <Path Data="M4 7V4h16v3M9 20h6M12 4v16"
+                                  Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.8"
+                                  StrokeLineCap="Round" StrokeJoin="Round" />
+                        </Canvas>
+                    </Viewbox>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="Cỡ chữ trình biên tập" FontSize="13.5" FontWeight="Medium" />
+                        <TextBlock Text="Điều chỉnh hiển thị cho hai khung đối chiếu gốc &amp; bản dịch"
+                                   FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Slider Width="130" Minimum="12" Maximum="20"
+                                TickFrequency="1" IsSnapToTickEnabled="True"
+                                Value="{Binding EditorFontSize, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding EditorFontSizeDisplay}"
+                                   Width="40" FontSize="12.5" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Editor Line Height -->
+            <Border Classes="setting-row">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                    <Viewbox Grid.Column="0" Width="20" Height="20" VerticalAlignment="Center">
+                        <Canvas Width="24" Height="24">
+                            <Path Data="M3 6h18M3 12h18M3 18h18"
+                                  Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.8"
+                                  StrokeLineCap="Round" />
+                        </Canvas>
+                    </Viewbox>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="Giãn dòng văn bản" FontSize="13.5" FontWeight="Medium" />
+                        <TextBlock Text="Độ thoáng giữa các dòng khi đọc soát lỗi"
+                                   FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Slider Width="130" Minimum="14" Maximum="22"
+                                TickFrequency="1" IsSnapToTickEnabled="True"
+                                Value="{Binding EditorLineHeightSlider, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding EditorLineHeightDisplay}"
+                                   Width="40" FontSize="12.5" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Version -->
+            <Border Classes="setting-row">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                    <Viewbox Grid.Column="0" Width="20" Height="20" VerticalAlignment="Center">
+                        <Canvas Width="24" Height="24">
+                            <Ellipse Canvas.Left="2" Canvas.Top="2" Width="20" Height="20"
+                                     Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.8" />
+                            <Path Data="M12 16v-4M12 8h.01"
+                                  Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.8" StrokeLineCap="Round" />
+                        </Canvas>
+                    </Viewbox>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="Phiên bản" FontSize="13.5" FontWeight="Medium" />
+                        <TextBlock Text="NovelForge Desktop"
+                                   FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                    <Border Grid.Column="2" Classes="badge badge-neutral">
+                        <TextBlock Text="v1.0.0" FontSize="11.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </Border>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

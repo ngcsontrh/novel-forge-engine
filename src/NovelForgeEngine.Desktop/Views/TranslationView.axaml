@@ -1,0 +1,184 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NovelForgeEngine.Desktop.ViewModels"
+             xmlns:m="using:NovelForgeEngine.Desktop.Models"
+             x:Class="NovelForgeEngine.Desktop.Views.TranslationView"
+             x:DataType="vm:MainViewModel">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="26,20,26,26" Spacing="14">
+
+            <!-- Page Header -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Dịch thuật AI" Classes="page-title" />
+                    <TextBlock Text="Gọi Novel Forge Engine cục bộ trực tiếp qua stdin/stdout để dịch từng chương hoặc theo batch."
+                               Classes="page-subtitle" />
+                </StackPanel>
+                <Border Grid.Column="1"
+                        Classes="engine-badge"
+                        Classes.online="{Binding IsEngineOnline}"
+                        VerticalAlignment="Top">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Ellipse Width="6" Height="6"
+                                 Classes="engine-dot"
+                                 Classes.online="{Binding IsEngineOnline}" />
+                        <TextBlock Text="{Binding EngineStatusText}"
+                                   FontSize="11.5" FontWeight="SemiBold"
+                                   Classes="engine-badge-text" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 2-Column Engine + Batch Cards -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                <!-- Engine Card -->
+                <Border Grid.Column="0" Classes="card">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Novel Forge Engine (stdin/stdout)"
+                                       Classes="card-title" VerticalAlignment="Center" />
+                            <Button Grid.Column="1"
+                                    Content="Kiểm tra Engine"
+                                    Classes="fluent-btn btn-sm"
+                                    Command="{Binding CheckEngineUiCommand}" />
+                        </Grid>
+
+                        <Border Background="{DynamicResource LayerSubtleBrush}"
+                                BorderBrush="{DynamicResource DividerBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="10,8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Giao thức giao tiếp cục bộ"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           VerticalAlignment="Center" />
+                                <Border Grid.Column="1" Classes="badge badge-info">
+                                    <TextBlock Text="stdin → stdout"
+                                               FontSize="11" FontWeight="SemiBold"
+                                               FontFamily="{DynamicResource MonoFontFamily}"
+                                               Foreground="{DynamicResource InfoFgBrush}" />
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <StackPanel Grid.Column="0" Spacing="5">
+                                <TextBlock Text="Ngôn ngữ gốc" Classes="field-label" />
+                                <ComboBox HorizontalAlignment="Stretch"
+                                          SelectedIndex="{Binding SelectedSrcLangIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="Tiếng Trung (zh)" />
+                                    <ComboBoxItem Content="Tiếng Anh (en)" />
+                                    <ComboBoxItem Content="Tiếng Việt (vi)" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="5">
+                                <TextBlock Text="Ngôn ngữ đích" Classes="field-label" />
+                                <ComboBox HorizontalAlignment="Stretch"
+                                          SelectedIndex="{Binding SelectedTgtLangIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="Tiếng Việt (vi)" />
+                                    <ComboBoxItem Content="Tiếng Anh (en)" />
+                                    <ComboBoxItem Content="Tiếng Trung (zh)" />
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="Model AI khả dụng" Classes="field-label" />
+                            <ComboBox HorizontalAlignment="Stretch"
+                                      ItemsSource="{Binding AvailableAiModels}"
+                                      SelectedIndex="{Binding SelectedAiModelIndex, Mode=TwoWay}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Batch Card -->
+                <Border Grid.Column="1" Classes="card">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Dịch hàng loạt theo Batch" Classes="card-title" />
+
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Số chương mỗi batch" Classes="field-label" VerticalAlignment="Center" />
+                                <Border Grid.Column="1" Classes="badge badge-neutral">
+                                    <TextBlock Text="{Binding BatchSizeText}"
+                                               FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </Border>
+                            </Grid>
+                            <Slider Minimum="1" Maximum="20"
+                                    Value="{Binding BatchSize, Mode=TwoWay}"
+                                    TickFrequency="1"
+                                    IsSnapToTickEnabled="True" />
+                            <TextBlock Text="Từ 1 đến 200 chương/lần gửi. Giảm số này nếu CPU/GPU yếu để chạy nhẹ và lưu tiến độ dần."
+                                       Classes="field-hint" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,2">
+                            <Button Content="{Binding RunBatchUntranslatedText}"
+                                    Classes="btn-primary"
+                                    IsEnabled="{Binding CanRunBatchUntranslated}"
+                                    Command="{Binding RunBatchUntranslatedCommand}" />
+                            <Button Content="{Binding RunBatchSelectedText}"
+                                    Classes="fluent-btn"
+                                    IsEnabled="{Binding !IsBatchRunning}"
+                                    Command="{Binding RunBatchSelectedCommand}" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="6">
+                            <ProgressBar Classes="fluent-progress" Height="6" Value="{Binding BatchProgressPercent}" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding BatchProgressLabel}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Column="1" Text="{Binding BatchProgressPercentText}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Log Console Card -->
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Nhật ký phiên dịch" Classes="card-title" VerticalAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Content="Xóa nhật ký"
+                                Classes="btn-subtle btn-sm"
+                                Command="{Binding ClearLogsCommand}" />
+                    </Grid>
+
+                    <Border Background="{DynamicResource MicaBaseBrush}"
+                            BorderBrush="{DynamicResource DividerBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="12,10"
+                            MinHeight="120"
+                            MaxHeight="200">
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding TranslationLogs}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="m:TranslationLogEntry">
+                                        <TextBlock Text="{Binding FormattedLine}"
+                                                   FontFamily="{DynamicResource MonoFontFamily}"
+                                                   FontSize="12"
+                                                   Margin="0,1"
+                                                   TextWrapping="Wrap"
+                                                   Classes="log-line"
+                                                   Classes.ok="{Binding IsOk}"
+                                                   Classes.info="{Binding IsInfo}"
+                                                   Classes.warn="{Binding IsWarn}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

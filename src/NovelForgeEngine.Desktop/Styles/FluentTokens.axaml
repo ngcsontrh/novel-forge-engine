@@ -1,0 +1,122 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <!-- Mica & Layer Surfaces -->
+      <SolidColorBrush x:Key="MicaBaseBrush" Color="#F3F3F3" />
+      <LinearGradientBrush x:Key="WindowBackdropBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#EBF2FA" />
+        <GradientStop Offset="0.45" Color="#F3F3F3" />
+        <GradientStop Offset="1" Color="#EDF2FC" />
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="LayerDefaultBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="LayerAltBrush" Color="#F9F9F9" />
+      <SolidColorBrush x:Key="LayerSubtleBrush" Color="#08000000" />
+      <SolidColorBrush x:Key="LayerHoverBrush" Color="#0B000000" />
+      <SolidColorBrush x:Key="LayerActiveBrush" Color="#10000000" />
+      <SolidColorBrush x:Key="CardBorderBrush" Color="#11000000" />
+      <SolidColorBrush x:Key="StrokeDefaultBrush" Color="#17000000" />
+      <SolidColorBrush x:Key="StrokeStrongBrush" Color="#3D000000" />
+      <SolidColorBrush x:Key="DividerBrush" Color="#12000000" />
+      <SolidColorBrush x:Key="ControlBgBrush" Color="#C7FFFFFF" />
+      <SolidColorBrush x:Key="ControlBgHoverBrush" Color="#E6F9F9F9" />
+      <SolidColorBrush x:Key="ControlInputBgBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ReadOnlyBgBrush" Color="#07808080" />
+      <SolidColorBrush x:Key="ModalBackdropBrush" Color="#59000000" />
+      <SolidColorBrush x:Key="DialogFooterBrush" Color="#F9F9F9" />
+
+      <!-- Text -->
+      <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1A1A1A" />
+      <SolidColorBrush x:Key="TextSecondaryBrush" Color="#5C5C5C" />
+      <SolidColorBrush x:Key="TextTertiaryBrush" Color="#787878" />
+      <SolidColorBrush x:Key="TextDisabledBrush" Color="#A0A0A0" />
+      <SolidColorBrush x:Key="TextOnAccentBrush" Color="#FFFFFF" />
+
+      <!-- Accent (Windows 11 Blue) -->
+      <SolidColorBrush x:Key="AccentBrush" Color="#0067C0" />
+      <SolidColorBrush x:Key="AccentHoverBrush" Color="#005BA9" />
+      <SolidColorBrush x:Key="AccentPressedBrush" Color="#004E91" />
+      <SolidColorBrush x:Key="AccentSubtleBrush" Color="#170067C0" />
+      <SolidColorBrush x:Key="AccentTextBrush" Color="#005FB8" />
+
+      <!-- Semantic Status -->
+      <SolidColorBrush x:Key="SuccessBgBrush" Color="#DFF6DD" />
+      <SolidColorBrush x:Key="SuccessFgBrush" Color="#0F7B0F" />
+      <SolidColorBrush x:Key="SuccessBorderBrush" Color="#2E0F7B0F" />
+      <SolidColorBrush x:Key="WarningBgBrush" Color="#FFF4CE" />
+      <SolidColorBrush x:Key="WarningFgBrush" Color="#9D5D00" />
+      <SolidColorBrush x:Key="WarningBorderBrush" Color="#389D5D00" />
+      <SolidColorBrush x:Key="DangerBgBrush" Color="#FDE7E9" />
+      <SolidColorBrush x:Key="DangerFgBrush" Color="#C42B1C" />
+      <SolidColorBrush x:Key="DangerBorderBrush" Color="#33C42B1C" />
+      <SolidColorBrush x:Key="InfoBgBrush" Color="#E5F1FB" />
+      <SolidColorBrush x:Key="InfoFgBrush" Color="#005FB8" />
+      <SolidColorBrush x:Key="InfoBorderBrush" Color="#2E005FB8" />
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Dark">
+      <!-- Mica & Layer Surfaces -->
+      <SolidColorBrush x:Key="MicaBaseBrush" Color="#202020" />
+      <LinearGradientBrush x:Key="WindowBackdropBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#1D2630" />
+        <GradientStop Offset="0.45" Color="#202020" />
+        <GradientStop Offset="1" Color="#1E232E" />
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="LayerDefaultBrush" Color="#2B2B2B" />
+      <SolidColorBrush x:Key="LayerAltBrush" Color="#252525" />
+      <SolidColorBrush x:Key="LayerSubtleBrush" Color="#0AFFFFFF" />
+      <SolidColorBrush x:Key="LayerHoverBrush" Color="#11FFFFFF" />
+      <SolidColorBrush x:Key="LayerActiveBrush" Color="#17FFFFFF" />
+      <SolidColorBrush x:Key="CardBorderBrush" Color="#13FFFFFF" />
+      <SolidColorBrush x:Key="StrokeDefaultBrush" Color="#1AFFFFFF" />
+      <SolidColorBrush x:Key="StrokeStrongBrush" Color="#38FFFFFF" />
+      <SolidColorBrush x:Key="DividerBrush" Color="#13FFFFFF" />
+      <SolidColorBrush x:Key="ControlBgBrush" Color="#0FFFFFFF" />
+      <SolidColorBrush x:Key="ControlBgHoverBrush" Color="#17FFFFFF" />
+      <SolidColorBrush x:Key="ControlInputBgBrush" Color="#202020" />
+      <SolidColorBrush x:Key="ReadOnlyBgBrush" Color="#08808080" />
+      <SolidColorBrush x:Key="ModalBackdropBrush" Color="#80000000" />
+      <SolidColorBrush x:Key="DialogFooterBrush" Color="#252525" />
+
+      <!-- Text -->
+      <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F5F5F5" />
+      <SolidColorBrush x:Key="TextSecondaryBrush" Color="#C5C5C5" />
+      <SolidColorBrush x:Key="TextTertiaryBrush" Color="#9A9A9A" />
+      <SolidColorBrush x:Key="TextDisabledBrush" Color="#6E6E6E" />
+      <SolidColorBrush x:Key="TextOnAccentBrush" Color="#0C0C0C" />
+
+      <!-- Accent -->
+      <SolidColorBrush x:Key="AccentBrush" Color="#60CDFF" />
+      <SolidColorBrush x:Key="AccentHoverBrush" Color="#74D4FF" />
+      <SolidColorBrush x:Key="AccentPressedBrush" Color="#4EC2F7" />
+      <SolidColorBrush x:Key="AccentSubtleBrush" Color="#2460CDFF" />
+      <SolidColorBrush x:Key="AccentTextBrush" Color="#60CDFF" />
+
+      <!-- Semantic Status -->
+      <SolidColorBrush x:Key="SuccessBgBrush" Color="#1E3B1E" />
+      <SolidColorBrush x:Key="SuccessFgBrush" Color="#6CCB5F" />
+      <SolidColorBrush x:Key="SuccessBorderBrush" Color="#386CCB5F" />
+      <SolidColorBrush x:Key="WarningBgBrush" Color="#433519" />
+      <SolidColorBrush x:Key="WarningFgBrush" Color="#FCE100" />
+      <SolidColorBrush x:Key="WarningBorderBrush" Color="#38FCE100" />
+      <SolidColorBrush x:Key="DangerBgBrush" Color="#442726" />
+      <SolidColorBrush x:Key="DangerFgBrush" Color="#FF99A4" />
+      <SolidColorBrush x:Key="DangerBorderBrush" Color="#3DFF99A4" />
+      <SolidColorBrush x:Key="InfoBgBrush" Color="#1E3347" />
+      <SolidColorBrush x:Key="InfoFgBrush" Color="#60CDFF" />
+      <SolidColorBrush x:Key="InfoBorderBrush" Color="#3D60CDFF" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- Static Brand & Cover Gradients -->
+  <LinearGradientBrush x:Key="LogoGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#0067C0" />
+    <GradientStop Offset="1" Color="#2B88D8" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="CoverPlaceholderBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#2D3E50" />
+    <GradientStop Offset="1" Color="#4A6B8A" />
+  </LinearGradientBrush>
+  <FontFamily x:Key="MonoFontFamily">Cascadia Code, Consolas, DejaVu Sans Mono, monospace</FontFamily>
+  <FontFamily x:Key="AppFontFamily">Inter, Segoe UI Variable, Segoe UI, Noto Sans CJK SC, Noto Sans, sans-serif</FontFamily>
+</ResourceDictionary>
