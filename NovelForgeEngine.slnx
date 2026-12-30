@@ -4,10 +4,12 @@
     <Project Path="src/NovelForgeEngine.API/NovelForgeEngine.API.csproj" />
     <Project Path="src/NovelForgeEngine.Cli/NovelForgeEngine.Cli.csproj" />
     <Project Path="src/NovelForgeEngine.Desktop/NovelForgeEngine.Desktop.csproj" />
+    <Project Path="src/NovelForgeEngine.Updater/NovelForgeEngine.Updater.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/NovelForgeEngine.AI.Tests/NovelForgeEngine.AI.Tests.csproj" />
     <Project Path="tests/NovelForgeEngine.Cli.Tests/NovelForgeEngine.Cli.Tests.csproj" />
     <Project Path="tests/NovelForgeEngine.Desktop.Tests/NovelForgeEngine.Desktop.Tests.csproj" />
+    <Project Path="tests/NovelForgeEngine.Updater.Tests/NovelForgeEngine.Updater.Tests.csproj" />
   </Folder>
 </Solution>

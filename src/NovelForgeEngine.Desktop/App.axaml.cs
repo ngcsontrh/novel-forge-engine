@@ -4,6 +4,7 @@ using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NovelForgeEngine.Desktop.Services.Sidecar;
+using NovelForgeEngine.Desktop.Services.Updates;
 using NovelForgeEngine.Desktop.ViewModels;
 using NovelForgeEngine.Desktop.Views;
 #if DEBUG
@@ -29,6 +30,7 @@ public partial class App : Application
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLogging(builder => builder.AddConsole());
         serviceCollection.AddSingleton<ISidecarClient, SidecarProcessClient>();
+        serviceCollection.AddSingleton<IUpdateService>(_ => new UpdateService());
         serviceCollection.AddTransient<MainViewModel>();
         _services = serviceCollection.BuildServiceProvider();
 

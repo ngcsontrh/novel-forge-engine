@@ -79,10 +79,23 @@ jobs:
             -warnaserror
           rm -rf dist/desktop/*.pdb dist/desktop/*.dbg dist/desktop/*.dSYM
 
+      - name: Publish Updater (NativeAOT)
+        shell: bash
+        run: |
+          dotnet publish src/NovelForgeEngine.Updater/NovelForgeEngine.Updater.csproj \
+            -c Release \
+            -r "${{ matrix.rid }}" \
+            -o dist/desktop \
+            /p:DebugType=None \
+            /p:DebugSymbols=false \
+            /p:StripSymbols=true \
+            -warnaserror
+          rm -rf dist/desktop/*.pdb dist/desktop/*.dbg dist/desktop/*.lib dist/desktop/*.a dist/desktop/*.dSYM
+
       - name: Ensure executables are marked executable (Unix)
         if: matrix.ext == 'tar.gz'
         shell: bash
-        run: chmod +x dist/desktop/NovelForgeEngine.Desktop dist/desktop/sidecar/NovelForgeEngine.Cli
+        run: chmod +x dist/desktop/NovelForgeEngine.Desktop dist/desktop/NovelForgeEngine.Updater dist/desktop/sidecar/NovelForgeEngine.Cli
 
       - name: Package Desktop archive (Unix)
         if: matrix.ext == 'tar.gz'
