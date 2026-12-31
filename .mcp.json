@@ -1,0 +1,24 @@
+{
+	"mcpServers": {
+		"avalonia-docs": {
+			"type": "http",
+			"url": "https://docs-mcp.avaloniaui.net/mcp",
+			"tools": [
+				"*"
+			]
+		},
+		"xamlmcp": {
+			"type": "stdio",
+			"command": "dnx",
+			"args": [
+				"XamlMcp.Server@1.0.0"
+			],
+			"tools": [
+				"*"
+			],
+			"env": {
+				"DOTNET_ROLL_FORWARD": "Major"
+			}
+		}
+	}
+}
