@@ -434,4 +434,29 @@ cover</value></data>
   <data name="CoverCropLabel" xml:space="preserve"><value>Crop to 1:1.6</value></data>
   <data name="CoverRestoreLabel" xml:space="preserve"><value>Restore original</value></data>
   <data name="CoverRemoveLabel" xml:space="preserve"><value>Remove cover</value></data>
+  <data name="SearchScopeTitleAndContent" xml:space="preserve"><value>Title &amp; content</value></data>
+  <data name="SearchScopeTitle" xml:space="preserve"><value>Title</value></data>
+  <data name="SearchScopeContent" xml:space="preserve"><value>Content</value></data>
+  <data name="EditorFindReplaceToggle" xml:space="preserve"><value>Find &amp; replace</value></data>
+  <data name="EditorFindReplaceTooltip" xml:space="preserve"><value>Find and replace in editable content (Ctrl+F / Ctrl+H)</value></data>
+  <data name="EditorFindPlaceholder" xml:space="preserve"><value>Find in editable content...</value></data>
+  <data name="EditorReplacePlaceholder" xml:space="preserve"><value>Replace with...</value></data>
+  <data name="EditorFindPrevTooltip" xml:space="preserve"><value>Previous match (Shift+Enter)</value></data>
+  <data name="EditorFindNextTooltip" xml:space="preserve"><value>Next match (Enter)</value></data>
+  <data name="EditorFindMatchCaseTooltip" xml:space="preserve"><value>Match case</value></data>
+  <data name="EditorReplaceOne" xml:space="preserve"><value>Replace</value></data>
+  <data name="EditorReplaceAll" xml:space="preserve"><value>Replace all</value></data>
+  <data name="EditorCloseFindTooltip" xml:space="preserve"><value>Close (Esc)</value></data>
+  <data name="EditorFindNoMatches" xml:space="preserve"><value>No matches</value></data>
+  <data name="EditorReplaceNoMatchesToast" xml:space="preserve"><value>No matching text found to replace</value></data>
+  <data name="EditorReplacedOneToast" xml:space="preserve"><value>Replaced 1 occurrence</value></data>
+  <data name="EditorReplacedAllToastFormat" xml:space="preserve"><value>Replaced {0} occurrence(s)</value></data>
+  <data name="EditorFindScopeCurrent" xml:space="preserve"><value>Current chapter</value></data>
+  <data name="EditorFindScopeAll" xml:space="preserve"><value>All chapters</value></data>
+  <data name="EditorFindStatusAllFormat" xml:space="preserve"><value>{0}/{1} · {2} ch.</value></data>
+  <data name="EditorReplaceAllConfirmTitle" xml:space="preserve"><value>Replace across all chapters</value></data>
+  <data name="EditorReplaceAllConfirmMessageFormat" xml:space="preserve"><value>Replace {0} occurrence(s) of "{1}" with "{2}" across {3} chapter(s)? Changes will be saved directly to affected chapters.</value></data>
+  <data name="EditorReplacedAllChaptersToastFormat" xml:space="preserve"><value>Replaced {0} occurrence(s) in {1} chapter(s)</value></data>
+  <data name="BookFindPlaceholder" xml:space="preserve"><value>Find across all chapters...</value></data>
+  <data name="BookFindReplaceTooltip" xml:space="preserve"><value>Find and replace across all chapters in the book</value></data>
 </root>

@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:NovelForgeEngine.Desktop.ViewModels"
              xmlns:m="using:NovelForgeEngine.Desktop.Models"
+             xmlns:ctrl="using:NovelForgeEngine.Desktop.Controls"
              x:Class="NovelForgeEngine.Desktop.Views.WorkspaceView"
              x:DataType="vm:MainViewModel">
 
@@ -9,6 +10,7 @@
 
         <!-- Compact Book Strip Header -->
         <Border Grid.Row="0" Classes="card" Padding="12,8">
+            <StackPanel Spacing="8">
             <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12">
                 <Button Grid.Column="0"
                         Classes="fluent-btn btn-icon"
@@ -68,6 +70,11 @@
 
                 <!-- Strip Actions -->
                 <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button Name="ToggleBookFindReplaceButton"
+                            Content="{Binding Loc.EditorFindReplaceToggle}"
+                            Classes="fluent-btn btn-sm"
+                            ToolTip.Tip="{Binding Loc.BookFindReplaceTooltip}"
+                            Command="{Binding ToggleBookFindReplaceCommand}" />
                     <Button Content="{Binding Loc.FormatSelected}"
                             Classes="fluent-btn btn-sm"
                             ToolTip.Tip="{Binding Loc.FormatSelectedTooltip}"
@@ -86,6 +93,101 @@
                             Command="{Binding SaveEditionCommand}" />
                 </StackPanel>
             </Grid>
+
+            <!-- Collapsible Book-Wide Find & Replace Bar (All Chapters) -->
+            <Border Name="BookFindReplacePanel"
+                    IsVisible="{Binding IsBookFindReplaceOpen}"
+                    Background="{DynamicResource LayerSubtleBrush}"
+                    BorderBrush="{DynamicResource DividerBrush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="10,8"
+                    KeyDown="OnBookFindReplacePanelKeyDown">
+                <Grid ColumnDefinitions="*,*,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+                    <TextBox Name="BookFindQueryTextBox"
+                             Grid.Column="0"
+                             Height="28"
+                             MinHeight="28"
+                             Padding="8,4"
+                             FontSize="12"
+                             Classes="fluent-input"
+                             PlaceholderText="{Binding Loc.BookFindPlaceholder}"
+                             Text="{Binding BookFindQuery, Mode=TwoWay}"
+                             KeyDown="OnBookFindQueryKeyDown" />
+                    <TextBox Name="BookReplaceTextBox"
+                             Grid.Column="1"
+                             Height="28"
+                             MinHeight="28"
+                             Padding="8,4"
+                             FontSize="12"
+                             Classes="fluent-input"
+                             PlaceholderText="{Binding Loc.EditorReplacePlaceholder}"
+                             Text="{Binding BookReplaceText, Mode=TwoWay}" />
+                    <TextBlock Grid.Column="2"
+                               Text="{Binding BookFindStatusText}"
+                               FontSize="11.5"
+                               MinWidth="58"
+                               TextAlignment="Center"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextTertiaryBrush}" />
+                    <ToggleButton Grid.Column="3"
+                                  Content="Aa"
+                                  Width="30"
+                                  Height="28"
+                                  Padding="0"
+                                  FontSize="11.5"
+                                  FontWeight="SemiBold"
+                                  HorizontalContentAlignment="Center"
+                                  VerticalContentAlignment="Center"
+                                  IsChecked="{Binding BookFindMatchCase, Mode=TwoWay}"
+                                  ToolTip.Tip="{Binding Loc.EditorFindMatchCaseTooltip}" />
+                    <Button Grid.Column="4"
+                            Content="↑"
+                            Classes="fluent-btn btn-icon"
+                            Width="28"
+                            Height="28"
+                            FontSize="12.5"
+                            IsEnabled="{Binding HasBookFindMatches}"
+                            ToolTip.Tip="{Binding Loc.EditorFindPrevTooltip}"
+                            Command="{Binding FindPreviousInBookCommand}" />
+                    <Button Grid.Column="5"
+                            Content="↓"
+                            Classes="fluent-btn btn-icon"
+                            Width="28"
+                            Height="28"
+                            FontSize="12.5"
+                            IsEnabled="{Binding HasBookFindMatches}"
+                            ToolTip.Tip="{Binding Loc.EditorFindNextTooltip}"
+                            Command="{Binding FindNextInBookCommand}" />
+                    <Button Name="BookReplaceOneButton"
+                            Grid.Column="6"
+                            Content="{Binding Loc.EditorReplaceOne}"
+                            Classes="fluent-btn btn-sm"
+                            Height="28"
+                            Padding="10,0"
+                            FontSize="12"
+                            IsEnabled="{Binding HasBookFindMatches}"
+                            Command="{Binding ReplaceCurrentInBookCommand}" />
+                    <Button Name="BookReplaceAllButton"
+                            Grid.Column="7"
+                            Content="{Binding Loc.EditorReplaceAll}"
+                            Classes="btn-primary btn-sm"
+                            Height="28"
+                            Padding="10,0"
+                            FontSize="12"
+                            IsEnabled="{Binding HasBookFindMatches}"
+                            Command="{Binding ReplaceAllInBookCommand}" />
+                    <Button Grid.Column="8"
+                            Content="×"
+                            Classes="fluent-btn btn-icon"
+                            Width="28"
+                            Height="28"
+                            FontSize="14"
+                            ToolTip.Tip="{Binding Loc.EditorCloseFindTooltip}"
+                            Command="{Binding CloseBookFindReplaceCommand}" />
+                </Grid>
+            </Border>
+            </StackPanel>
         </Border>
 
         <!-- Split Workspace Body -->
@@ -156,7 +258,7 @@
                                          FontSize="12"
                                          PlaceholderText="{Binding Loc.ChapterSearchPlaceholder}"
                                          Text="{Binding ChapterSearchQuery, Mode=TwoWay}" />
-                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <Grid ColumnDefinitions="Auto,1.45*,*" ColumnSpacing="6">
                                     <CheckBox Grid.Column="0"
                                               IsThreeState="True"
                                               IsChecked="{Binding AllChaptersSelectionState, Mode=OneWay}"
@@ -164,7 +266,17 @@
                                               ToolTip.Tip="{Binding Loc.SelectAllTooltip}"
                                               MinWidth="0" Padding="0"
                                               VerticalAlignment="Center" />
-                                    <ComboBox Grid.Column="1"
+                                    <ComboBox Name="ChapterSearchScopeComboBox"
+                                              Grid.Column="1"
+                                              Height="26"
+                                              FontSize="11.5"
+                                              HorizontalAlignment="Stretch"
+                                              SelectedIndex="{Binding SelectedChapterSearchScopeIndex, Mode=TwoWay}">
+                                        <ComboBoxItem Content="{Binding Loc.SearchScopeTitleAndContent}" />
+                                        <ComboBoxItem Content="{Binding Loc.SearchScopeTitle}" />
+                                        <ComboBoxItem Content="{Binding Loc.SearchScopeContent}" />
+                                    </ComboBox>
+                                    <ComboBox Grid.Column="2"
                                               Height="26"
                                               FontSize="11.5"
                                               HorizontalAlignment="Stretch"
@@ -865,30 +977,144 @@
 
                     <!-- Working Copy / Editable Pane (Edit or Translate) -->
                     <Border Grid.Column="1" Classes="card" Padding="0" ClipToBounds="True">
-                        <Grid RowDefinitions="Auto,Auto,*,Auto">
+                        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
                             <Border Grid.Row="0"
                                     Background="{DynamicResource LayerSubtleBrush}"
                                     BorderBrush="{DynamicResource DividerBrush}"
                                     BorderThickness="0,0,0,1"
-                                    Padding="12,8">
-                                <Grid ColumnDefinitions="*,Auto">
+                                    Padding="12,6">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                                     <TextBlock Text="{Binding Loc.EditableTextHeader}"
                                                FontSize="12" FontWeight="SemiBold"
                                                Foreground="{DynamicResource TextSecondaryBrush}"
-                                               VerticalAlignment="Center" />
-                                    <Border Grid.Column="1" Classes="badge badge-info" Padding="7,1">
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <Button Name="ToggleFindReplaceButton"
+                                            Grid.Column="1"
+                                            Content="{Binding Loc.EditorFindReplaceToggle}"
+                                            Classes="fluent-btn btn-sm"
+                                            Height="24"
+                                            Padding="8,0"
+                                            FontSize="11"
+                                            ToolTip.Tip="{Binding Loc.EditorFindReplaceTooltip}"
+                                            Command="{Binding ToggleFindReplaceCommand}" />
+                                    <Border Grid.Column="2" Classes="badge badge-info" Padding="7,1" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding EditLangBadgeText}" FontSize="10.5" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource InfoFgBrush}" />
                                     </Border>
                                 </Grid>
                             </Border>
 
-                            <TextBox Grid.Row="1"
+                            <!-- Collapsible Find & Replace Bar -->
+                            <Border Name="FindReplacePanel"
+                                    Grid.Row="1"
+                                    IsVisible="{Binding IsFindReplaceOpen}"
+                                    Background="{DynamicResource LayerSubtleBrush}"
+                                    BorderBrush="{DynamicResource DividerBrush}"
+                                    BorderThickness="0,0,0,1"
+                                    Padding="10,7"
+                                    KeyDown="OnFindReplacePanelKeyDown">
+                                <StackPanel Spacing="6">
+                                    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="4">
+                                        <TextBox Name="FindQueryTextBox"
+                                                 Grid.Column="0"
+                                                 Height="26"
+                                                 MinHeight="26"
+                                                 Padding="7,3"
+                                                 FontSize="12"
+                                                 Classes="fluent-input"
+                                                 PlaceholderText="{Binding Loc.EditorFindPlaceholder}"
+                                                 Text="{Binding EditorFindQuery, Mode=TwoWay}"
+                                                 KeyDown="OnFindQueryKeyDown" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding EditorFindStatusText}"
+                                                   FontSize="11"
+                                                   MinWidth="34"
+                                                   TextAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   Margin="4,0"
+                                                   Foreground="{DynamicResource TextTertiaryBrush}" />
+                                        <ToggleButton Grid.Column="2"
+                                                      Content="Aa"
+                                                      Width="28"
+                                                      Height="26"
+                                                      Padding="0"
+                                                      FontSize="11"
+                                                      FontWeight="SemiBold"
+                                                      HorizontalContentAlignment="Center"
+                                                      VerticalContentAlignment="Center"
+                                                      IsChecked="{Binding EditorFindMatchCase, Mode=TwoWay}"
+                                                      ToolTip.Tip="{Binding Loc.EditorFindMatchCaseTooltip}" />
+                                        <Button Grid.Column="3"
+                                                Content="↑"
+                                                Classes="fluent-btn btn-icon"
+                                                Width="26"
+                                                Height="26"
+                                                FontSize="12"
+                                                IsEnabled="{Binding HasEditorFindMatches}"
+                                                ToolTip.Tip="{Binding Loc.EditorFindPrevTooltip}"
+                                                Command="{Binding FindPreviousInEditorCommand}" />
+                                        <Button Grid.Column="4"
+                                                Content="↓"
+                                                Classes="fluent-btn btn-icon"
+                                                Width="26"
+                                                Height="26"
+                                                FontSize="12"
+                                                IsEnabled="{Binding HasEditorFindMatches}"
+                                                ToolTip.Tip="{Binding Loc.EditorFindNextTooltip}"
+                                                Command="{Binding FindNextInEditorCommand}" />
+                                        <Button Grid.Column="5"
+                                                Content="×"
+                                                Classes="fluent-btn btn-icon"
+                                                Width="26"
+                                                Height="26"
+                                                FontSize="14"
+                                                ToolTip.Tip="{Binding Loc.EditorCloseFindTooltip}"
+                                                Command="{Binding CloseFindReplaceCommand}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+                                        <TextBox Name="ReplaceTextBox"
+                                                 Grid.Column="0"
+                                                 Height="26"
+                                                 MinHeight="26"
+                                                 Padding="7,3"
+                                                 FontSize="12"
+                                                 Classes="fluent-input"
+                                                 PlaceholderText="{Binding Loc.EditorReplacePlaceholder}"
+                                                 Text="{Binding EditorReplaceText, Mode=TwoWay}" />
+                                        <Button Name="ReplaceOneButton"
+                                                Grid.Column="1"
+                                                Content="{Binding Loc.EditorReplaceOne}"
+                                                Classes="fluent-btn btn-sm"
+                                                Height="26"
+                                                Padding="9,0"
+                                                FontSize="11.5"
+                                                IsEnabled="{Binding HasEditorFindMatches}"
+                                                Command="{Binding ReplaceCurrentInEditorCommand}" />
+                                        <Button Name="ReplaceAllButton"
+                                                Grid.Column="2"
+                                                Content="{Binding Loc.EditorReplaceAll}"
+                                                Classes="btn-primary btn-sm"
+                                                Height="26"
+                                                Padding="9,0"
+                                                FontSize="11.5"
+                                                IsEnabled="{Binding HasEditorFindMatches}"
+                                                Command="{Binding ReplaceAllInEditorCommand}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBox Name="TransTitleTextBox"
+                                     Grid.Row="2"
                                      Classes="editor-title"
                                      PlaceholderText="{Binding Loc.TransTitlePlaceholder}"
                                      Text="{Binding TransTitle, Mode=TwoWay}" />
 
-                            <TextBox Grid.Row="2"
+                            <ctrl:EditorSearchHighlightOverlay Name="TitleSearchHighlightOverlay"
+                                                               Grid.Row="2" />
+
+                            <TextBox Name="TransContentTextBox"
+                                     Grid.Row="3"
                                      Classes="editor-body"
                                      PlaceholderText="{Binding Loc.TransContentPlaceholder}"
                                      FontSize="{Binding EditorFontSize}"
@@ -896,7 +1122,10 @@
                                      ScrollViewer.VerticalScrollBarVisibility="Auto"
                                      Text="{Binding TransContent, Mode=TwoWay}" />
 
-                            <Border Grid.Row="3"
+                            <ctrl:EditorSearchHighlightOverlay Name="SearchHighlightOverlay"
+                                                               Grid.Row="3" />
+
+                            <Border Grid.Row="4"
                                     BorderBrush="{DynamicResource DividerBrush}"
                                     BorderThickness="0,1,0,0"
                                     Padding="12,6">

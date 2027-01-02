@@ -434,4 +434,29 @@
   <data name="CoverCropLabel" xml:space="preserve"><value>裁剪 1:1.6</value></data>
   <data name="CoverRestoreLabel" xml:space="preserve"><value>恢复原图</value></data>
   <data name="CoverRemoveLabel" xml:space="preserve"><value>删除封面</value></data>
+  <data name="SearchScopeTitleAndContent" xml:space="preserve"><value>标题与内容</value></data>
+  <data name="SearchScopeTitle" xml:space="preserve"><value>标题</value></data>
+  <data name="SearchScopeContent" xml:space="preserve"><value>内容</value></data>
+  <data name="EditorFindReplaceToggle" xml:space="preserve"><value>查找替换</value></data>
+  <data name="EditorFindReplaceTooltip" xml:space="preserve"><value>在编辑内容中查找和替换 (Ctrl+F / Ctrl+H)</value></data>
+  <data name="EditorFindPlaceholder" xml:space="preserve"><value>在编辑内容中查找...</value></data>
+  <data name="EditorReplacePlaceholder" xml:space="preserve"><value>替换为...</value></data>
+  <data name="EditorFindPrevTooltip" xml:space="preserve"><value>上一个匹配 (Shift+Enter)</value></data>
+  <data name="EditorFindNextTooltip" xml:space="preserve"><value>下一个匹配 (Enter)</value></data>
+  <data name="EditorFindMatchCaseTooltip" xml:space="preserve"><value>区分大小写</value></data>
+  <data name="EditorReplaceOne" xml:space="preserve"><value>替换</value></data>
+  <data name="EditorReplaceAll" xml:space="preserve"><value>全部替换</value></data>
+  <data name="EditorCloseFindTooltip" xml:space="preserve"><value>关闭 (Esc)</value></data>
+  <data name="EditorFindNoMatches" xml:space="preserve"><value>无匹配项</value></data>
+  <data name="EditorReplaceNoMatchesToast" xml:space="preserve"><value>未找到可替换的内容</value></data>
+  <data name="EditorReplacedOneToast" xml:space="preserve"><value>已替换 1 处</value></data>
+  <data name="EditorReplacedAllToastFormat" xml:space="preserve"><value>已替换 {0} 处</value></data>
+  <data name="EditorFindScopeCurrent" xml:space="preserve"><value>当前章节</value></data>
+  <data name="EditorFindScopeAll" xml:space="preserve"><value>全部章节</value></data>
+  <data name="EditorFindStatusAllFormat" xml:space="preserve"><value>{0}/{1} · {2} 章</value></data>
+  <data name="EditorReplaceAllConfirmTitle" xml:space="preserve"><value>在全部章节中替换</value></data>
+  <data name="EditorReplaceAllConfirmMessageFormat" xml:space="preserve"><value>将 {3} 个章节中的 {0} 处“{1}”替换为“{2}”？更改将直接保存到受影响的章节。</value></data>
+  <data name="EditorReplacedAllChaptersToastFormat" xml:space="preserve"><value>已在 {1} 个章节中替换 {0} 处</value></data>
+  <data name="BookFindPlaceholder" xml:space="preserve"><value>在全部章节中查找...</value></data>
+  <data name="BookFindReplaceTooltip" xml:space="preserve"><value>在全书所有章节中查找和替换</value></data>
 </root>

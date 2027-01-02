@@ -1252,4 +1252,67 @@ internal sealed class AppStrings : ObservableObject
     public string CoverRestoreLabel => Get();
     /// <summary>Gets the short button label for removing the cover image.</summary>
     public string CoverRemoveLabel => Get();
+    /// <summary>Gets chapter search scope option: title and content.</summary>
+    public string SearchScopeTitleAndContent => Get();
+    /// <summary>Gets chapter search scope option: title only.</summary>
+    public string SearchScopeTitle => Get();
+    /// <summary>Gets chapter search scope option: content only.</summary>
+    public string SearchScopeContent => Get();
+    /// <summary>Gets the toggle button label for editor find &amp; replace.</summary>
+    public string EditorFindReplaceToggle => Get();
+    /// <summary>Gets the tooltip for editor find &amp; replace toggle.</summary>
+    public string EditorFindReplaceTooltip => Get();
+    /// <summary>Gets the placeholder for the editor find text box.</summary>
+    public string EditorFindPlaceholder => Get();
+    /// <summary>Gets the placeholder for the editor replace text box.</summary>
+    public string EditorReplacePlaceholder => Get();
+    /// <summary>Gets the tooltip for finding the previous match.</summary>
+    public string EditorFindPrevTooltip => Get();
+    /// <summary>Gets the tooltip for finding the next match.</summary>
+    public string EditorFindNextTooltip => Get();
+    /// <summary>Gets the tooltip for toggling case-sensitive matching.</summary>
+    public string EditorFindMatchCaseTooltip => Get();
+    /// <summary>Gets the button label to replace the current match.</summary>
+    public string EditorReplaceOne => Get();
+    /// <summary>Gets the button label to replace all matches.</summary>
+    public string EditorReplaceAll => Get();
+    /// <summary>Gets the tooltip for closing the find &amp; replace bar.</summary>
+    public string EditorCloseFindTooltip => Get();
+    /// <summary>Gets the label shown when find yields zero matches.</summary>
+    public string EditorFindNoMatches => Get();
+    /// <summary>Gets the toast shown when replace finds no matching text.</summary>
+    public string EditorReplaceNoMatchesToast => Get();
+    /// <summary>Gets the toast shown after replacing a single occurrence.</summary>
+    public string EditorReplacedOneToast => Get();
+    /// <summary>Formats the toast shown after replacing all occurrences.</summary>
+    /// <param name="count">Number of replaced occurrences.</param>
+    public string FormatEditorReplacedAllToast(int count) => FormatResource("EditorReplacedAllToastFormat", count);
+    /// <summary>Gets editor find scope option: current chapter.</summary>
+    public string EditorFindScopeCurrent => Get();
+    /// <summary>Gets editor find scope option: all chapters.</summary>
+    public string EditorFindScopeAll => Get();
+    /// <summary>Formats match counter text when searching across all chapters.</summary>
+    /// <param name="current">1-based active match index.</param>
+    /// <param name="total">Total match count.</param>
+    /// <param name="chapterCount">Distinct matched chapter count.</param>
+    public string FormatEditorFindStatusAll(int current, int total, int chapterCount) =>
+        FormatResource("EditorFindStatusAllFormat", current, total, chapterCount);
+    /// <summary>Gets confirmation dialog title for replacing across all chapters.</summary>
+    public string EditorReplaceAllConfirmTitle => Get();
+    /// <summary>Formats confirmation dialog message for replacing across all chapters.</summary>
+    /// <param name="count">Total match count.</param>
+    /// <param name="findText">Query text.</param>
+    /// <param name="replaceText">Replacement text.</param>
+    /// <param name="chapterCount">Affected chapter count.</param>
+    public string FormatEditorReplaceAllConfirmMessage(int count, string findText, string replaceText, int chapterCount) =>
+        FormatResource("EditorReplaceAllConfirmMessageFormat", count, findText, replaceText, chapterCount);
+    /// <summary>Formats toast text after replacing across multiple chapters.</summary>
+    /// <param name="count">Total replaced occurrences.</param>
+    /// <param name="chapterCount">Number of modified chapters.</param>
+    public string FormatEditorReplacedAllChaptersToast(int count, int chapterCount) =>
+        FormatResource("EditorReplacedAllChaptersToastFormat", count, chapterCount);
+    /// <summary>Gets placeholder text for the book-wide find input.</summary>
+    public string BookFindPlaceholder => Get();
+    /// <summary>Gets tooltip text for the book-wide find &amp; replace toggle button.</summary>
+    public string BookFindReplaceTooltip => Get();
 }

@@ -434,4 +434,29 @@
   <data name="CoverCropLabel" xml:space="preserve"><value>Cắt tỷ lệ 1:1.6</value></data>
   <data name="CoverRestoreLabel" xml:space="preserve"><value>Khôi phục gốc</value></data>
   <data name="CoverRemoveLabel" xml:space="preserve"><value>Xóa ảnh bìa</value></data>
+  <data name="SearchScopeTitleAndContent" xml:space="preserve"><value>Tiêu đề &amp; nội dung</value></data>
+  <data name="SearchScopeTitle" xml:space="preserve"><value>Tiêu đề</value></data>
+  <data name="SearchScopeContent" xml:space="preserve"><value>Nội dung</value></data>
+  <data name="EditorFindReplaceToggle" xml:space="preserve"><value>Tìm &amp; thay</value></data>
+  <data name="EditorFindReplaceTooltip" xml:space="preserve"><value>Tìm và thay thế trong nội dung biên tập (Ctrl+F / Ctrl+H)</value></data>
+  <data name="EditorFindPlaceholder" xml:space="preserve"><value>Tìm trong nội dung biên tập...</value></data>
+  <data name="EditorReplacePlaceholder" xml:space="preserve"><value>Thay thế bằng...</value></data>
+  <data name="EditorFindPrevTooltip" xml:space="preserve"><value>Kết quả trước (Shift+Enter)</value></data>
+  <data name="EditorFindNextTooltip" xml:space="preserve"><value>Kết quả tiếp theo (Enter)</value></data>
+  <data name="EditorFindMatchCaseTooltip" xml:space="preserve"><value>Phân biệt chữ hoa/thường</value></data>
+  <data name="EditorReplaceOne" xml:space="preserve"><value>Thay</value></data>
+  <data name="EditorReplaceAll" xml:space="preserve"><value>Thay tất cả</value></data>
+  <data name="EditorCloseFindTooltip" xml:space="preserve"><value>Đóng (Esc)</value></data>
+  <data name="EditorFindNoMatches" xml:space="preserve"><value>Không tìm thấy</value></data>
+  <data name="EditorReplaceNoMatchesToast" xml:space="preserve"><value>Không tìm thấy nội dung cần thay thế</value></data>
+  <data name="EditorReplacedOneToast" xml:space="preserve"><value>Đã thay thế 1 vị trí</value></data>
+  <data name="EditorReplacedAllToastFormat" xml:space="preserve"><value>Đã thay thế {0} vị trí</value></data>
+  <data name="EditorFindScopeCurrent" xml:space="preserve"><value>Chương hiện tại</value></data>
+  <data name="EditorFindScopeAll" xml:space="preserve"><value>Tất cả chương</value></data>
+  <data name="EditorFindStatusAllFormat" xml:space="preserve"><value>{0}/{1} · {2} ch.</value></data>
+  <data name="EditorReplaceAllConfirmTitle" xml:space="preserve"><value>Thay thế trên tất cả chương</value></data>
+  <data name="EditorReplaceAllConfirmMessageFormat" xml:space="preserve"><value>Thay thế {0} vị trí "{1}" thành "{2}" trong {3} chương? Thay đổi sẽ được lưu trực tiếp vào các chương bị ảnh hưởng.</value></data>
+  <data name="EditorReplacedAllChaptersToastFormat" xml:space="preserve"><value>Đã thay thế {0} vị trí trong {1} chương</value></data>
+  <data name="BookFindPlaceholder" xml:space="preserve"><value>Tìm trên tất cả chương...</value></data>
+  <data name="BookFindReplaceTooltip" xml:space="preserve"><value>Tìm và thay thế trên toàn bộ chương của sách</value></data>
 </root>
