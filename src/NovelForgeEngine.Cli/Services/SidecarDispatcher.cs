@@ -242,7 +242,7 @@ internal sealed class SidecarDispatcher(
             return Error(
                 request.Id,
                 "validation_error",
-                $"Unsupported model or dtype for download: model='{model}', dtype='{dtype}'. Expected 'hachimi60'/'hachimi40' and 'fp32'/'int8'.");
+                $"Unsupported model or dtype for download: model='{model}', dtype='{dtype}'. Expected 'hachimi60'/'hachimi40' ('fp32'/'int8') or 'hachimi2-30' ('int8').");
         }
 
         string revision = string.IsNullOrWhiteSpace(payload.Revision) ? "main" : payload.Revision.Trim();

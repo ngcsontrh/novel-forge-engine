@@ -147,6 +147,7 @@
   <data name="ModelHint_hachimi60_fp32" xml:space="preserve"><value>高质量</value></data>
   <data name="ModelHint_hachimi40_int8" xml:space="preserve"><value>超轻量</value></data>
   <data name="ModelHint_hachimi40_fp32" xml:space="preserve"><value>均衡</value></data>
+  <data name="ModelHint_hachimi2-30_int8" xml:space="preserve"><value>快速、最新</value></data>
   <data name="EngineNotChecked" xml:space="preserve"><value>未检查</value></data>
   <data name="EngineChecking" xml:space="preserve"><value>检查中…</value></data>
   <data name="EngineReady" xml:space="preserve"><value>就绪</value></data>

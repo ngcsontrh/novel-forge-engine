@@ -13,6 +13,7 @@ internal sealed class MarianTokenizer
     private readonly SentencePieceTokenizer _sourceSp;
     private readonly SentencePieceTokenizer _targetSp;
     private readonly Dictionary<string, int> _vocab;
+    private readonly string?[]? _inverseVocab;
     private readonly HashSet<int> _specialTokenIds;
 
     /// <summary>Gets the padding token ID.</summary>
@@ -39,7 +40,13 @@ internal sealed class MarianTokenizer
     /// <summary>
     /// Loads SentencePiece models, vocabulary, and special token configuration from <paramref name="modelDirectory"/>.
     /// </summary>
-    public MarianTokenizer(string modelDirectory)
+    /// <param name="modelDirectory">Directory containing <c>config.json</c>, <c>vocab.json</c>, <c>source.spm</c>, and <c>target.spm</c>.</param>
+    /// <param name="useVocabInverseForDecode">
+    /// When <c>true</c>, decodes generated IDs through the inverse <c>vocab.json</c> piece mapping with SentencePiece
+    /// <c>▁</c> and <c>&lt;0xXX&gt;</c> byte-fallback reconstruction instead of passing raw IDs directly to <c>target.spm</c>.
+    /// Required for compact-vocabulary models such as Hachimi2-30-QT where model IDs differ from raw <c>.spm</c> IDs.
+    /// </param>
+    public MarianTokenizer(string modelDirectory, bool useVocabInverseForDecode = false)
     {
         var configPath = Path.Combine(modelDirectory, "config.json");
         var genConfigPath = Path.Combine(modelDirectory, "generation_config.json");
@@ -66,10 +73,16 @@ internal sealed class MarianTokenizer
         }
 
         _vocab = new Dictionary<string, int>(VocabSize, StringComparer.Ordinal);
+        _inverseVocab = useVocabInverseForDecode ? new string?[VocabSize] : null;
         using (var vocabDoc = JsonDocument.Parse(File.ReadAllText(vocabPath)))
         {
             foreach (var prop in vocabDoc.RootElement.EnumerateObject())
-                _vocab[prop.Name] = prop.Value.GetInt32();
+            {
+                int id = prop.Value.GetInt32();
+                _vocab[prop.Name] = id;
+                if (_inverseVocab is not null && (uint)id < (uint)_inverseVocab.Length)
+                    _inverseVocab[id] = prop.Name;
+            }
         }
         UnkTokenId = _vocab.TryGetValue("<unk>", out var unk) ? unk : 3;
 
@@ -162,10 +175,14 @@ internal sealed class MarianTokenizer
             addEndOfSentence: false) + 1;
 
     /// <summary>
-    /// Decodes generated token IDs back into target text using the target SentencePiece model.
+    /// Decodes generated token IDs back into target text using the target SentencePiece model
+    /// or inverse <c>vocab.json</c> piece decoding when enabled.
     /// </summary>
     public string Decode(ReadOnlySpan<int> tokenIds, bool skipSpecialTokens = true)
     {
+        if (_inverseVocab is not null)
+            return DecodePieces(tokenIds, _inverseVocab, _specialTokenIds, skipSpecialTokens);
+
         var filtered = new List<int>(tokenIds.Length);
         foreach (var id in tokenIds)
         {
@@ -174,5 +191,77 @@ internal sealed class MarianTokenizer
             filtered.Add(id);
         }
         return filtered.Count == 0 ? string.Empty : _targetSp.Decode(filtered);
+    }
+
+    /// <summary>
+    /// Decodes SentencePiece pieces mapped from compact model IDs, handling <c>▁</c> word-boundary
+    /// markers and <c>&lt;0xXX&gt;</c> UTF-8 byte-fallback tokens.
+    /// </summary>
+    internal static string DecodePieces(
+        ReadOnlySpan<int> tokenIds,
+        ReadOnlySpan<string?> inverseVocab,
+        IReadOnlySet<int> specialTokenIds,
+        bool skipSpecialTokens = true)
+    {
+        var sb = new StringBuilder(tokenIds.Length * 4);
+        var byteBuffer = new List<byte>();
+
+        void FlushBytes()
+        {
+            if (byteBuffer.Count == 0)
+                return;
+
+            sb.Append(Encoding.UTF8.GetString(byteBuffer.ToArray()));
+            byteBuffer.Clear();
+        }
+
+        foreach (int id in tokenIds)
+        {
+            if (skipSpecialTokens && specialTokenIds.Contains(id))
+                continue;
+
+            if ((uint)id >= (uint)inverseVocab.Length)
+                continue;
+
+            string? piece = inverseVocab[id];
+            if (string.IsNullOrEmpty(piece))
+                continue;
+
+            if (TryParseByteToken(piece, out byte value))
+            {
+                byteBuffer.Add(value);
+                continue;
+            }
+
+            FlushBytes();
+            sb.Append(piece);
+        }
+
+        FlushBytes();
+
+        if (sb.Length == 0)
+            return string.Empty;
+
+        sb.Replace('\u2581', ' ');
+        return sb.ToString().TrimStart(' ');
+    }
+
+    private static bool TryParseByteToken(string piece, out byte value)
+    {
+        value = 0;
+        if (piece.Length != 6 ||
+            piece[0] != '<' ||
+            piece[1] != '0' ||
+            piece[2] != 'x' ||
+            piece[5] != '>')
+        {
+            return false;
+        }
+
+        return byte.TryParse(
+            piece.AsSpan(3, 2),
+            System.Globalization.NumberStyles.HexNumber,
+            System.Globalization.CultureInfo.InvariantCulture,
+            out value);
     }
 }

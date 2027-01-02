@@ -228,6 +228,71 @@ public sealed class ModelDownloadServiceTests : IDisposable
                 TestContext.Current.CancellationToken));
     }
 
+    [Fact]
+    public void IsSupportedVariant_Hachimi2_OnlyAllowsInt8()
+    {
+        Assert.True(ModelDownloadService.IsSupportedVariant("hachimi2-30", "int8"));
+        Assert.False(ModelDownloadService.IsSupportedVariant("hachimi2-30", "fp32"));
+        Assert.False(ModelDownloadService.IsSupportedVariant("hachimi2-30", "fp16"));
+    }
+
+    [Fact]
+    public async Task DownloadAsync_Hachimi2_FetchesOnnxSubdirAndRootMetadata()
+    {
+        byte[] payload = [1, 2, 3, 4];
+        string onnxTree = BuildTreeJson("onnx/int8", ["encoder.onnx", "decoder.onnx"], payload.Length);
+        string rootTree =
+            "[{\"type\":\"file\",\"path\":\"config.json\",\"size\":4}," +
+            "{\"type\":\"file\",\"path\":\"generation_config.json\",\"size\":4}," +
+            "{\"type\":\"file\",\"path\":\"vocab.json\",\"size\":4}," +
+            "{\"type\":\"file\",\"path\":\"source.spm\",\"size\":4}," +
+            "{\"type\":\"file\",\"path\":\"target.spm\",\"size\":4}," +
+            "{\"type\":\"file\",\"path\":\"model.safetensors\",\"size\":999}]";
+
+        var requestedPaths = new List<string>();
+        using var handler = new FakeHttpMessageHandler((req, _) =>
+        {
+            string url = req.RequestUri!.AbsolutePath;
+            requestedPaths.Add(url);
+
+            if (url.EndsWith("/tree/main/onnx/int8", StringComparison.Ordinal))
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(onnxTree) });
+
+            if (url.EndsWith("/tree/main", StringComparison.Ordinal))
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(rootTree) });
+
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(payload) });
+        });
+
+        using var httpClient = new HttpClient(handler);
+        var service = new ModelDownloadService(
+            httpClient,
+            new ModelStorageOptions(_tempRoot),
+            NullLogger<ModelDownloadService>.Instance);
+
+        var result = await service.DownloadAsync(
+            "hachimi2-30",
+            "int8",
+            "main",
+            hfToken: null,
+            force: false,
+            onProgress: null,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal("hachimi2-30", result.Model);
+        Assert.Equal("int8", result.Dtype);
+        Assert.Equal(7, result.DownloadedFiles);
+        Assert.Equal(0, result.SkippedFiles);
+        Assert.True(File.Exists(Path.Combine(result.Directory, "encoder.onnx")));
+        Assert.True(File.Exists(Path.Combine(result.Directory, "decoder.onnx")));
+        Assert.True(File.Exists(Path.Combine(result.Directory, "config.json")));
+        Assert.True(File.Exists(Path.Combine(result.Directory, "vocab.json")));
+        Assert.True(File.Exists(Path.Combine(result.Directory, "source.spm")));
+        Assert.True(File.Exists(Path.Combine(result.Directory, "target.spm")));
+        Assert.False(File.Exists(Path.Combine(result.Directory, "model.safetensors")));
+        Assert.DoesNotContain(requestedPaths, p => p.Contains("model.safetensors", StringComparison.Ordinal));
+    }
+
     private static string BuildTreeJson(string dtype, IEnumerable<string> fileNames, long size)
     {
         string items = string.Join(

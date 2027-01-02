@@ -17,19 +17,7 @@ internal sealed partial class ModelDownloadService(
     private const int BufferSize = 65536;
     private static readonly TimeSpan ProgressInterval = TimeSpan.FromMilliseconds(250);
 
-    private static readonly Dictionary<string, (string RepoId, string RepoFolder)> Presets = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["hachimi60"] = ("ngcsontrh/HachimiMT-60-QT-ONNX", "HachimiMT-60-QT-ONNX"),
-        ["hachimi40"] = ("ngcsontrh/HachimiMT-40-QT-ONNX", "HachimiMT-40-QT-ONNX"),
-    };
-
-    private static readonly HashSet<string> SupportedDtypes = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "fp32",
-        "int8",
-    };
-
-    private static readonly string[] RequiredFiles =
+    private static readonly string[] MarianOptimumRequiredFiles =
     [
         "encoder_model.onnx",
         "decoder_model.onnx",
@@ -40,13 +28,57 @@ internal sealed partial class ModelDownloadService(
         "target.spm",
     ];
 
+    private static readonly string[] Hachimi2RequiredFiles =
+    [
+        "encoder.onnx",
+        "decoder.onnx",
+        "config.json",
+        "vocab.json",
+        "source.spm",
+        "target.spm",
+    ];
+
+    private static readonly HashSet<string> Hachimi2RootMetadataFiles = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "config.json",
+        "generation_config.json",
+        "vocab.json",
+        "source.spm",
+        "target.spm",
+    };
+
+    private static readonly Dictionary<string, ModelPreset> Presets = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["hachimi60"] = new(
+            RepoId: "ngcsontrh/HachimiMT-60-QT-ONNX",
+            RepoFolder: "HachimiMT-60-QT-ONNX",
+            SupportedDtypes: new HashSet<string>(["fp32", "int8"], StringComparer.OrdinalIgnoreCase),
+            RequiredFiles: MarianOptimumRequiredFiles,
+            OnnxSubdirPrefix: null,
+            RootMetadataFiles: null),
+        ["hachimi40"] = new(
+            RepoId: "ngcsontrh/HachimiMT-40-QT-ONNX",
+            RepoFolder: "HachimiMT-40-QT-ONNX",
+            SupportedDtypes: new HashSet<string>(["fp32", "int8"], StringComparer.OrdinalIgnoreCase),
+            RequiredFiles: MarianOptimumRequiredFiles,
+            OnnxSubdirPrefix: null,
+            RootMetadataFiles: null),
+        ["hachimi2-30"] = new(
+            RepoId: "ngocdang83/Hachimi2-30-QT",
+            RepoFolder: "Hachimi2-30-QT",
+            SupportedDtypes: new HashSet<string>(["int8"], StringComparer.OrdinalIgnoreCase),
+            RequiredFiles: Hachimi2RequiredFiles,
+            OnnxSubdirPrefix: "onnx",
+            RootMetadataFiles: Hachimi2RootMetadataFiles),
+    };
+
     private readonly ConcurrentDictionary<string, byte> _activeDownloads = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Determines whether the specified <paramref name="model"/> preset and <paramref name="dtype"/> are supported for download.
     /// </summary>
     public static bool IsSupportedVariant(string model, string dtype) =>
-        Presets.ContainsKey(model) && SupportedDtypes.Contains(dtype);
+        Presets.TryGetValue(model, out var preset) && preset.SupportedDtypes.Contains(dtype);
 
     /// <inheritdoc />
     public async Task<DownloadModelResultDto> DownloadAsync(
@@ -63,10 +95,13 @@ internal sealed partial class ModelDownloadService(
         string normalizedRevision = string.IsNullOrWhiteSpace(revision) ? "main" : revision.Trim();
 
         if (!Presets.TryGetValue(normalizedModel, out var preset))
-            throw new ArgumentException($"Unsupported model preset '{model}'. Expected 'hachimi60' or 'hachimi40'.", nameof(model));
+            throw new ArgumentException($"Unsupported model preset '{model}'. Expected 'hachimi60', 'hachimi40', or 'hachimi2-30'.", nameof(model));
 
-        if (!SupportedDtypes.Contains(normalizedDtype))
-            throw new ArgumentException($"Unsupported dtype '{dtype}'. Expected 'fp32' or 'int8'.", nameof(dtype));
+        if (!preset.SupportedDtypes.Contains(normalizedDtype))
+        {
+            string allowed = string.Join(", ", preset.SupportedDtypes.Order(StringComparer.Ordinal));
+            throw new ArgumentException($"Unsupported dtype '{dtype}' for model '{normalizedModel}'. Expected: {allowed}.", nameof(dtype));
+        }
 
         string lockKey = $"{normalizedModel}:{normalizedDtype}";
         if (!_activeDownloads.TryAdd(lockKey, 0))
@@ -77,9 +112,9 @@ internal sealed partial class ModelDownloadService(
 
         try
         {
-            var files = await FetchFileListAsync(preset.RepoId, normalizedRevision, normalizedDtype, hfToken, cancellationToken);
+            var files = await CollectPresetFilesAsync(preset, normalizedRevision, normalizedDtype, hfToken, cancellationToken);
             if (files.Count == 0)
-                throw new InvalidOperationException($"No files found under '{preset.RepoId}/{normalizedDtype}' (revision '{normalizedRevision}').");
+                throw new InvalidOperationException($"No files found for '{preset.RepoId}' dtype '{normalizedDtype}' (revision '{normalizedRevision}').");
 
             Directory.CreateDirectory(targetDir);
 
@@ -132,7 +167,7 @@ internal sealed partial class ModelDownloadService(
                 downloadedFiles++;
             }
 
-            var missing = RequiredFiles
+            var missing = preset.RequiredFiles
                 .Where(f => !File.Exists(Path.Combine(targetDir, f)))
                 .ToList();
             if (missing.Count > 0)
@@ -157,21 +192,53 @@ internal sealed partial class ModelDownloadService(
         }
     }
 
-    private async Task<List<TreeFileEntry>> FetchFileListAsync(
-        string repoId,
+    private async Task<List<TreeFileEntry>> CollectPresetFilesAsync(
+        ModelPreset preset,
         string revision,
         string dtype,
         string? hfToken,
         CancellationToken cancellationToken)
     {
-        var treeUri = new Uri($"https://huggingface.co/api/models/{repoId}/tree/{Uri.EscapeDataString(revision)}/{Uri.EscapeDataString(dtype)}");
+        string graphSubdir = string.IsNullOrEmpty(preset.OnnxSubdirPrefix)
+            ? dtype
+            : $"{preset.OnnxSubdirPrefix}/{dtype}";
+
+        var files = await FetchFileListAsync(preset.RepoId, revision, graphSubdir, hfToken, cancellationToken);
+
+        if (preset.RootMetadataFiles is { Count: > 0 } wantedRoot)
+        {
+            var rootFiles = await FetchFileListAsync(preset.RepoId, revision, subdir: null, hfToken, cancellationToken);
+            foreach (var entry in rootFiles)
+            {
+                string fileName = Path.GetFileName(entry.Path);
+                if (wantedRoot.Contains(fileName))
+                    files.Add(entry);
+            }
+        }
+
+        return files;
+    }
+
+    private async Task<List<TreeFileEntry>> FetchFileListAsync(
+        string repoId,
+        string revision,
+        string? subdir,
+        string? hfToken,
+        CancellationToken cancellationToken)
+    {
+        string treePath = string.IsNullOrEmpty(subdir)
+            ? $"https://huggingface.co/api/models/{repoId}/tree/{Uri.EscapeDataString(revision)}"
+            : $"https://huggingface.co/api/models/{repoId}/tree/{Uri.EscapeDataString(revision)}/{EscapePathSegments(subdir)}";
+
+        var treeUri = new Uri(treePath);
         using var request = CreateRequest(treeUri, hfToken);
         using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken);
 
         if (!response.IsSuccessStatusCode)
         {
+            string label = string.IsNullOrEmpty(subdir) ? "root" : $"{subdir}/";
             throw new HttpRequestException(
-                $"Failed to list '{dtype}/' in '{repoId}' (HTTP {(int)response.StatusCode} {response.ReasonPhrase}).",
+                $"Failed to list '{label}' in '{repoId}' (HTTP {(int)response.StatusCode} {response.ReasonPhrase}).",
                 inner: null,
                 statusCode: response.StatusCode);
         }
@@ -331,13 +398,13 @@ internal sealed partial class ModelDownloadService(
         return request;
     }
 
-    private static Uri BuildResolveUri(string repoId, string revision, string relativePath)
-    {
-        string escapedPath = string.Join(
+    private static Uri BuildResolveUri(string repoId, string revision, string relativePath) =>
+        new($"https://huggingface.co/{repoId}/resolve/{Uri.EscapeDataString(revision)}/{EscapePathSegments(relativePath)}");
+
+    private static string EscapePathSegments(string relativePath) =>
+        string.Join(
             '/',
             relativePath.Split('/', StringSplitOptions.RemoveEmptyEntries).Select(Uri.EscapeDataString));
-        return new Uri($"https://huggingface.co/{repoId}/resolve/{Uri.EscapeDataString(revision)}/{escapedPath}");
-    }
 
     private static void TryDeleteFile(string path)
     {
@@ -367,6 +434,14 @@ internal sealed partial class ModelDownloadService(
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Failed to download model '{ModelKey}'.")]
     private partial void LogDownloadFailed(Exception ex, string modelKey);
+
+    private sealed record ModelPreset(
+        string RepoId,
+        string RepoFolder,
+        HashSet<string> SupportedDtypes,
+        string[] RequiredFiles,
+        string? OnnxSubdirPrefix,
+        HashSet<string>? RootMetadataFiles);
 
     private sealed record TreeFileEntry(string Path, long Size);
 }

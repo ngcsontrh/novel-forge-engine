@@ -14,13 +14,12 @@ internal static class ServiceCollectionExtensions
 {
     private static readonly LanguagePair[] ZhToViPairs = [new("zh", "vi")];
 
-    private static readonly (string Id, string DisplayName, string RepoFolder, IReadOnlyList<LanguagePair> SupportedPairs)[] SupportedModels =
+    private static readonly (string Id, string DisplayName, string RepoFolder, string Architecture, string[] Dtypes, IReadOnlyList<LanguagePair> SupportedPairs)[] SupportedModels =
     [
-        ("hachimi60", "Hachimi 60", "HachimiMT-60-QT-ONNX", ZhToViPairs),
-        ("hachimi40", "Hachimi 40", "HachimiMT-40-QT-ONNX", ZhToViPairs),
+        ("hachimi60", "Hachimi 60", "HachimiMT-60-QT-ONNX", ModelArchitectures.MarianOptimum, ["fp32", "int8"], ZhToViPairs),
+        ("hachimi40", "Hachimi 40", "HachimiMT-40-QT-ONNX", ModelArchitectures.MarianOptimum, ["fp32", "int8"], ZhToViPairs),
+        ("hachimi2-30", "Hachimi2 30", "Hachimi2-30-QT", ModelArchitectures.Hachimi2, ["int8"], ZhToViPairs),
     ];
-
-    private static readonly string[] SupportedDtypes = ["fp32", "int8"];
 
     /// <summary>
     /// Registers stderr-only logging, <c>NovelForgeEngine.AI</c>, and sidecar server services.
@@ -91,16 +90,16 @@ internal static class ServiceCollectionExtensions
 
     private static List<ModelDefinition> BuildModelDefinitions(string modelsRoot)
     {
-        var definitions = new List<ModelDefinition>(SupportedModels.Length * SupportedDtypes.Length);
+        var definitions = new List<ModelDefinition>(SupportedModels.Length * 2);
 
-        foreach (var (id, displayName, repoFolder, supportedPairs) in SupportedModels)
+        foreach (var (id, displayName, repoFolder, architecture, dtypes, supportedPairs) in SupportedModels)
         {
-            foreach (string dtype in SupportedDtypes)
+            foreach (string dtype in dtypes)
             {
                 string key = $"{id}:{dtype}";
                 string label = $"{displayName} ({dtype.ToUpperInvariant()})";
                 string modelDir = Path.GetFullPath(Path.Combine(modelsRoot, repoFolder, dtype));
-                definitions.Add(new ModelDefinition(key, label, modelDir, SupportedPairs: supportedPairs));
+                definitions.Add(new ModelDefinition(key, label, modelDir, SupportedPairs: supportedPairs, Architecture: architecture));
             }
         }
 

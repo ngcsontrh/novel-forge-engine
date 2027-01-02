@@ -16,6 +16,11 @@ public static class ModelArchitectures
     /// Standard Optimum-exported MarianMT ONNX layout (3 graphs: encoder, decoder, decoder_with_past).
     /// </summary>
     public const string MarianOptimum = "marian-optimum";
+
+    /// <summary>
+    /// Hachimi2 incremental 2-graph ONNX layout (encoder + decoder with fused cross_kv/past_kv and parent gathering).
+    /// </summary>
+    public const string Hachimi2 = "hachimi2";
 }
 
 /// <summary>

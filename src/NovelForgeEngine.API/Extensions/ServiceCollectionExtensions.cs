@@ -13,13 +13,12 @@ internal static class ServiceCollectionExtensions
 {
     private static readonly LanguagePair[] ZhToViPairs = [new("zh", "vi")];
 
-    private static readonly (string Id, string DisplayName, string RepoFolder, IReadOnlyList<LanguagePair> SupportedPairs)[] SupportedModels =
+    private static readonly (string Id, string DisplayName, string RepoFolder, string Architecture, string[] Dtypes, IReadOnlyList<LanguagePair> SupportedPairs)[] SupportedModels =
     [
-        ("hachimi60", "Hachimi 60", "HachimiMT-60-QT-ONNX", ZhToViPairs),
-        ("hachimi40", "Hachimi 40", "HachimiMT-40-QT-ONNX", ZhToViPairs),
+        ("hachimi60", "Hachimi 60", "HachimiMT-60-QT-ONNX", ModelArchitectures.MarianOptimum, ["fp32", "int8"], ZhToViPairs),
+        ("hachimi40", "Hachimi 40", "HachimiMT-40-QT-ONNX", ModelArchitectures.MarianOptimum, ["fp32", "int8"], ZhToViPairs),
+        ("hachimi2-30", "Hachimi2 30", "Hachimi2-30-QT", ModelArchitectures.Hachimi2, ["int8"], ZhToViPairs),
     ];
-
-    private static readonly string[] SupportedDtypes = ["fp32", "int8"];
 
     /// <summary>
     /// Registers JSON AOT serialization, OpenAPI, <c>NovelForgeEngine.AI</c>, API services,
@@ -92,11 +91,11 @@ internal static class ServiceCollectionExtensions
             ?? config["Translation:ModelDirectory"];
 
         var roots = ResolveModelsRoots(config);
-        var definitions = new List<ModelDefinition>(SupportedModels.Length * SupportedDtypes.Length);
+        var definitions = new List<ModelDefinition>(SupportedModels.Length * 2);
 
-        foreach (var (id, displayName, repoFolder, supportedPairs) in SupportedModels)
+        foreach (var (id, displayName, repoFolder, architecture, dtypes, supportedPairs) in SupportedModels)
         {
-            foreach (var dtype in SupportedDtypes)
+            foreach (var dtype in dtypes)
             {
                 var key = $"{id}:{dtype}";
                 var label = $"{displayName} ({dtype.ToUpperInvariant()})";
@@ -104,7 +103,7 @@ internal static class ServiceCollectionExtensions
                 if (!string.IsNullOrWhiteSpace(explicitDir) &&
                     key.Equals(defaultKey, StringComparison.OrdinalIgnoreCase))
                 {
-                    definitions.Add(new ModelDefinition(key, label, Path.GetFullPath(explicitDir), SupportedPairs: supportedPairs));
+                    definitions.Add(new ModelDefinition(key, label, Path.GetFullPath(explicitDir), SupportedPairs: supportedPairs, Architecture: architecture));
                     continue;
                 }
 
@@ -112,7 +111,7 @@ internal static class ServiceCollectionExtensions
                 foreach (var root in roots)
                     candidates.Add(Path.GetFullPath(Path.Combine(root, repoFolder, dtype)));
 
-                definitions.Add(new ModelDefinition(key, label, candidates[0], candidates.Skip(1).ToList(), supportedPairs));
+                definitions.Add(new ModelDefinition(key, label, candidates[0], candidates.Skip(1).ToList(), supportedPairs, architecture));
             }
         }
 

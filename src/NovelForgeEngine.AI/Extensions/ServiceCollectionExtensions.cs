@@ -28,6 +28,7 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton(options);
 
         services.TryAddEnumerable(ServiceDescriptor.Singleton<ITranslatorProvider, MarianOptimumTranslatorProvider>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<ITranslatorProvider, Hachimi2TranslatorProvider>());
 
         services.TryAddSingleton(sp =>
         {
