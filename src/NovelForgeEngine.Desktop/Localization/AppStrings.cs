@@ -314,6 +314,12 @@ internal sealed class AppStrings : ObservableObject
     /// <summary>Gets the import .txt dictionary tooltip.</summary>
     public string DictImportTxtTooltip => Get();
 
+    /// <summary>Gets the manual save dictionary button label.</summary>
+    public string DictSave => Get();
+
+    /// <summary>Gets the manual save dictionary button tooltip.</summary>
+    public string DictSaveTooltip => Get();
+
     /// <summary>Gets the previous chapter tooltip.</summary>
     public string PrevChapterTooltip => Get();
 
@@ -830,6 +836,11 @@ internal sealed class AppStrings : ObservableObject
     public string FormatDictUpdatedRawToast(int count) => FormatResource("DictUpdatedRawToastFormat", count);
     /// <summary>Gets dictionary auto-saved status.</summary>
     public string DictAutoSavedStatus => Get();
+    /// <summary>Gets dictionary unsaved status.</summary>
+    public string DictUnsavedStatus => Get();
+    /// <summary>Formats dictionary saved toast.</summary>
+    /// <param name="count">Entry count.</param>
+    public string FormatDictSavedToast(int count) => FormatResource("DictSavedToastFormat", count);
     /// <summary>Gets toast shown when importing dictionary without an open book.</summary>
     public string DictOpenBookFirstToast => Get();
     /// <summary>Formats dictionary merged status.</summary>

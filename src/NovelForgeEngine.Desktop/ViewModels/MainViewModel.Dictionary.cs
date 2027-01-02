@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,10 +9,9 @@ namespace NovelForgeEngine.Desktop.ViewModels;
 internal sealed partial class MainViewModel
 {
     private readonly List<DictionaryEntryItem> _observedDictionaryEntries = [];
-    private CancellationTokenSource? _dictRawAutoSaveCts;
-    private CancellationTokenSource? _dictTableAutoSaveCts;
-    private bool _hasPendingDictTableSave;
-    private bool _suppressDictRawAutoSave;
+    private bool _suppressDictRawDirty;
+    private bool _isDictionaryRawDirty;
+    private bool _isDictionaryRawSynced;
 
     // ===== TRANSLATION DICTIONARY =====
 
@@ -24,6 +22,10 @@ internal sealed partial class MainViewModel
 
     /// <summary>Gets a value indicating whether the dictionary is in 2-column table mode.</summary>
     public bool IsDictionaryTableMode => !IsDictionaryRawMode;
+
+    /// <summary>Gets or sets a value indicating whether the dictionary has unsaved changes.</summary>
+    [ObservableProperty]
+    public partial bool IsDictionaryDirty { get; set; }
 
     /// <summary>Gets or sets the search query for filtering dictionary rows.</summary>
     [ObservableProperty]
@@ -45,38 +47,19 @@ internal sealed partial class MainViewModel
     [ObservableProperty]
     public partial string DictionaryCountText { get; set; } = string.Empty;
 
-    /// <summary>Gets the filtered dictionary entries shown in table mode.</summary>
-    public ObservableCollection<DictionaryEntryItem> FilteredDictionaryEntries { get; } = [];
+    /// <summary>Gets the filtered dictionary entries shown in the virtualized table mode list.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<DictionaryEntryItem> FilteredDictionaryEntries { get; set; } = [];
 
     partial void OnDictionarySearchQueryChanged(string value) => RebuildDictionaryFilter();
 
     partial void OnDictionaryRawTextChanged(string value)
     {
-        if (_suppressDictRawAutoSave || !IsDictionaryRawMode || ActiveBook is null)
+        if (_suppressDictRawDirty || !IsDictionaryRawMode || ActiveBook is null)
             return;
 
-        _dictRawAutoSaveCts?.Cancel();
-        _dictRawAutoSaveCts?.Dispose();
-        var cts = new CancellationTokenSource();
-        _dictRawAutoSaveCts = cts;
-        _ = RunDictionaryRawAutoSaveAsync(cts.Token);
-    }
-
-    private async Task RunDictionaryRawAutoSaveAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            await Task.Delay(500, cancellationToken);
-            await ApplyDictionaryRawInternalAsync(showFeedback: false, rewriteRawText: false);
-        }
-        catch (OperationCanceledException)
-        {
-            // Superseded by a newer keystroke.
-        }
-        catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
-        {
-            // Keep dirty state on transient errors.
-        }
+        _isDictionaryRawDirty = true;
+        IsDictionaryDirty = true;
     }
 
     [RelayCommand]
@@ -87,31 +70,58 @@ internal sealed partial class MainViewModel
 
         if (string.Equals(mode, "raw", StringComparison.OrdinalIgnoreCase))
         {
-            if (_hasPendingDictTableSave || _dictTableAutoSaveCts is not null)
-                await FlushPendingDictionaryAutoSaveAsync();
+            if (!_isDictionaryRawSynced)
+            {
+                var snapshot = ActiveBook.DictionaryEntries
+                    .Select(e => new DictionaryEntryItem(e.Source, e.Target))
+                    .ToList();
+                string formatted = await Task.Run(() => DictionaryTextCodec.FormatRaw(snapshot));
+                SetDictionaryRawTextSilently(formatted);
+                _isDictionaryRawSynced = true;
+                _isDictionaryRawDirty = false;
+            }
 
-            SetDictionaryRawTextSilently(DictionaryTextCodec.FormatRaw(ActiveBook.DictionaryEntries));
             IsDictionaryRawMode = true;
             return;
         }
 
-        if (IsDictionaryRawMode)
+        if (IsDictionaryRawMode && _isDictionaryRawDirty)
         {
-            _dictRawAutoSaveCts?.Cancel();
-            _dictRawAutoSaveCts?.Dispose();
-            _dictRawAutoSaveCts = null;
-            await ApplyDictionaryRawInternalAsync(showFeedback: false);
+            await ParseRawIntoActiveBookAsync();
+            RebuildDictionaryFilter();
         }
 
-        RebuildDictionaryFilter();
         IsDictionaryRawMode = false;
     }
 
     [RelayCommand]
-    private Task ApplyDictionaryRawAsync() => ApplyDictionaryRawInternalAsync(showFeedback: true);
+    private async Task SaveDictionaryAsync()
+    {
+        if (ActiveBook is null)
+            return;
+
+        if (IsDictionaryRawMode && _isDictionaryRawDirty)
+        {
+            await ParseRawIntoActiveBookAsync();
+            RebuildDictionaryFilter();
+        }
+        else if (!_isDictionaryRawSynced && IsDictionaryRawMode)
+        {
+            await ParseRawIntoActiveBookAsync();
+            RebuildDictionaryFilter();
+        }
+
+        await PersistDictionaryAsync();
+        IsDictionaryDirty = false;
+        _isDictionaryRawDirty = false;
+
+        int count = ActiveBook.DictionaryEntries.Count;
+        SetDirty(false, Loc.FormatDictUpdatedStatus(count));
+        ShowToast(Loc.FormatDictSavedToast(count));
+    }
 
     [RelayCommand]
-    private async Task AddDictionaryEntryAsync()
+    private void AddDictionaryEntry()
     {
         if (ActiveBook is null)
             return;
@@ -131,15 +141,15 @@ internal sealed partial class MainViewModel
         ActiveBook.DictionaryEntries.Add(item);
         NewDictSource = string.Empty;
         NewDictTarget = string.Empty;
-        SetDictionaryRawTextSilently(DictionaryTextCodec.FormatRaw(ActiveBook.DictionaryEntries));
+        _isDictionaryRawSynced = false;
+        IsDictionaryDirty = true;
         RebuildDictionaryFilter();
-        await PersistDictionaryAsync();
-        SetDirty(false, Loc.FormatDictAddedStatus(source, target));
+        StatusText = Loc.DictUnsavedStatus;
         ShowToast(Loc.FormatDictAddedToast(source, target));
     }
 
     [RelayCommand]
-    private async Task DeleteDictionaryEntryAsync(DictionaryEntryItem? item)
+    private void DeleteDictionaryEntry(DictionaryEntryItem? item)
     {
         if (ActiveBook is null || item is null)
             return;
@@ -148,40 +158,49 @@ internal sealed partial class MainViewModel
         _observedDictionaryEntries.Remove(item);
 
         ActiveBook.DictionaryEntries.Remove(item);
-        SetDictionaryRawTextSilently(DictionaryTextCodec.FormatRaw(ActiveBook.DictionaryEntries));
+        _isDictionaryRawSynced = false;
+        IsDictionaryDirty = true;
         RebuildDictionaryFilter();
-        await PersistDictionaryAsync();
-        SetDirty(false, Loc.FormatDictDeletedStatus(item.Source));
+        StatusText = Loc.DictUnsavedStatus;
     }
 
-    private async Task ApplyDictionaryRawInternalAsync(bool showFeedback, bool rewriteRawText = true)
+    private async Task ParseRawIntoActiveBookAsync()
     {
         if (ActiveBook is null)
             return;
 
-        string currentFormatted = DictionaryTextCodec.FormatRaw(ActiveBook.DictionaryEntries);
-        var parsed = DictionaryTextCodec.ParseRaw(DictionaryRawText);
-        string nextFormatted = DictionaryTextCodec.FormatRaw(parsed);
+        string rawSnapshot = DictionaryRawText;
+        var parsed = await Task.Run(() => DictionaryTextCodec.ParseRaw(rawSnapshot));
 
+        DetachDictionaryEntryListeners();
         ActiveBook.DictionaryEntries.Clear();
         foreach (var entry in parsed)
             ActiveBook.DictionaryEntries.Add(entry);
 
         AttachDictionaryEntryListeners();
+        _isDictionaryRawDirty = false;
+        _isDictionaryRawSynced = true;
+    }
 
-        if (rewriteRawText)
-            SetDictionaryRawTextSilently(nextFormatted);
+    private void ResetDictionaryStateForBook(BookProject? book)
+    {
+        DetachDictionaryEntryListeners();
+        _isDictionaryRawDirty = false;
+        _isDictionaryRawSynced = false;
+        IsDictionaryDirty = false;
+        SetDictionaryRawTextSilently(string.Empty);
 
-        RebuildDictionaryFilter();
-
-        if (!string.Equals(currentFormatted, nextFormatted, StringComparison.Ordinal))
+        if (book is not null)
         {
-            await PersistDictionaryAsync();
-            SetDirty(false, Loc.FormatDictUpdatedStatus(parsed.Count));
+            AttachDictionaryEntryListeners();
+            if (IsDictionaryRawMode)
+            {
+                SetDictionaryRawTextSilently(DictionaryTextCodec.FormatRaw(book.DictionaryEntries));
+                _isDictionaryRawSynced = true;
+            }
         }
 
-        if (showFeedback)
-            ShowToast(Loc.FormatDictUpdatedRawToast(parsed.Count));
+        RebuildDictionaryFilter();
     }
 
     private void AttachDictionaryEntryListeners()
@@ -205,44 +224,6 @@ internal sealed partial class MainViewModel
         _observedDictionaryEntries.Clear();
     }
 
-    private void CancelPendingDictionaryAutoSaves()
-    {
-        _dictRawAutoSaveCts?.Cancel();
-        _dictRawAutoSaveCts?.Dispose();
-        _dictRawAutoSaveCts = null;
-
-        _dictTableAutoSaveCts?.Cancel();
-        _dictTableAutoSaveCts?.Dispose();
-        _dictTableAutoSaveCts = null;
-
-        _hasPendingDictTableSave = false;
-    }
-
-    private async Task FlushPendingDictionaryAutoSaveAsync()
-    {
-        if (_dictRawAutoSaveCts is not null)
-        {
-            _dictRawAutoSaveCts.Cancel();
-            _dictRawAutoSaveCts.Dispose();
-            _dictRawAutoSaveCts = null;
-            await ApplyDictionaryRawInternalAsync(showFeedback: false, rewriteRawText: false);
-        }
-
-        if (_hasPendingDictTableSave || _dictTableAutoSaveCts is not null)
-        {
-            _dictTableAutoSaveCts?.Cancel();
-            _dictTableAutoSaveCts?.Dispose();
-            _dictTableAutoSaveCts = null;
-            _hasPendingDictTableSave = false;
-
-            if (ActiveBook is not null)
-            {
-                SetDictionaryRawTextSilently(DictionaryTextCodec.FormatRaw(ActiveBook.DictionaryEntries));
-                await PersistDictionaryAsync();
-            }
-        }
-    }
-
     private void OnDictionaryEntryPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (ActiveBook is null || IsDictionaryRawMode)
@@ -254,48 +235,20 @@ internal sealed partial class MainViewModel
             return;
         }
 
-        var targetBook = ActiveBook;
-        _hasPendingDictTableSave = true;
-        _dictTableAutoSaveCts?.Cancel();
-        _dictTableAutoSaveCts?.Dispose();
-        var cts = new CancellationTokenSource();
-        _dictTableAutoSaveCts = cts;
-        _ = RunDictionaryTableAutoSaveAsync(targetBook, cts.Token);
-    }
-
-    private async Task RunDictionaryTableAutoSaveAsync(BookProject targetBook, CancellationToken cancellationToken)
-    {
-        try
-        {
-            await Task.Delay(500, cancellationToken);
-            if (!ReferenceEquals(ActiveBook, targetBook))
-                return;
-
-            _hasPendingDictTableSave = false;
-            SetDictionaryRawTextSilently(DictionaryTextCodec.FormatRaw(targetBook.DictionaryEntries));
-            await PersistDictionaryAsync();
-            SetDirty(false, Loc.DictAutoSavedStatus);
-        }
-        catch (OperationCanceledException)
-        {
-            // Superseded by a newer keystroke.
-        }
-        catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
-        {
-            // Keep state on transient errors.
-        }
+        _isDictionaryRawSynced = false;
+        IsDictionaryDirty = true;
     }
 
     private void SetDictionaryRawTextSilently(string text)
     {
-        _suppressDictRawAutoSave = true;
+        _suppressDictRawDirty = true;
         try
         {
             DictionaryRawText = text;
         }
         finally
         {
-            _suppressDictRawAutoSave = false;
+            _suppressDictRawDirty = false;
         }
     }
 
@@ -321,10 +274,11 @@ internal sealed partial class MainViewModel
         var existingSnapshot = ActiveBook.DictionaryEntries
             .Select(e => (e.Source, e.Target))
             .ToList();
+        bool formatRawNow = IsDictionaryRawMode;
 
         try
         {
-            var (merged, importedCount) = await Task.Run(() =>
+            var (merged, importedCount, formattedRaw) = await Task.Run(() =>
             {
                 var ordered = new List<DictionaryEntryItem>();
                 var indexBySource = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -361,18 +315,30 @@ internal sealed partial class MainViewModel
                     }
                 }
 
-                return (ordered, addedOrUpdated);
+                string? rawText = formatRawNow ? DictionaryTextCodec.FormatRaw(ordered) : null;
+                return (ordered, addedOrUpdated, rawText);
             }, cancellationToken);
 
-            CancelPendingDictionaryAutoSaves();
+            DetachDictionaryEntryListeners();
             ActiveBook.DictionaryEntries.Clear();
             foreach (var entry in merged)
                 ActiveBook.DictionaryEntries.Add(entry);
 
             AttachDictionaryEntryListeners();
-            SetDictionaryRawTextSilently(DictionaryTextCodec.FormatRaw(ActiveBook.DictionaryEntries));
+            _isDictionaryRawDirty = false;
+            if (formattedRaw is not null)
+            {
+                SetDictionaryRawTextSilently(formattedRaw);
+                _isDictionaryRawSynced = true;
+            }
+            else
+            {
+                _isDictionaryRawSynced = false;
+            }
+
             RebuildDictionaryFilter();
             await PersistDictionaryAsync();
+            IsDictionaryDirty = false;
             SetDirty(false, Loc.FormatDictMergedStatus(importedCount, filePaths.Count));
             ShowToast(Loc.FormatDictMergedToast(importedCount, filePaths.Count));
         }
@@ -410,25 +376,33 @@ internal sealed partial class MainViewModel
 
     private void RebuildDictionaryFilter()
     {
-        FilteredDictionaryEntries.Clear();
         if (ActiveBook is null)
         {
+            FilteredDictionaryEntries = [];
             DictionaryCountText = Loc.FormatDictionaryCount(0, 0, isFiltered: false);
             return;
         }
 
         string q = DictionarySearchQuery.Trim();
-        foreach (var entry in ActiveBook.DictionaryEntries)
+        List<DictionaryEntryItem> filtered;
+        if (q.Length == 0)
         {
-            if (q.Length > 0
-                && !entry.Source.Contains(q, StringComparison.OrdinalIgnoreCase)
-                && !entry.Target.Contains(q, StringComparison.OrdinalIgnoreCase))
-                continue;
-
-            FilteredDictionaryEntries.Add(entry);
+            filtered = [.. ActiveBook.DictionaryEntries];
+        }
+        else
+        {
+            filtered = [];
+            foreach (var entry in ActiveBook.DictionaryEntries)
+            {
+                if (entry.Source.Contains(q, StringComparison.OrdinalIgnoreCase)
+                    || entry.Target.Contains(q, StringComparison.OrdinalIgnoreCase))
+                {
+                    filtered.Add(entry);
+                }
+            }
         }
 
-        int total = ActiveBook.DictionaryEntries.Count;
-        DictionaryCountText = Loc.FormatDictionaryCount(FilteredDictionaryEntries.Count, total, q.Length > 0);
+        FilteredDictionaryEntries = filtered;
+        DictionaryCountText = Loc.FormatDictionaryCount(filtered.Count, ActiveBook.DictionaryEntries.Count, q.Length > 0);
     }
 }

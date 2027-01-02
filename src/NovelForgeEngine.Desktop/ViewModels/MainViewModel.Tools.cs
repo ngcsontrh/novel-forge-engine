@@ -1028,7 +1028,6 @@ internal sealed partial class MainViewModel
             return;
 
         await CommitActiveChapterIfModifiedAsync();
-        await FlushPendingDictionaryAutoSaveAsync();
 
         long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         int selected = ActiveBook.Chapters.Count(c => c.IsSelected);

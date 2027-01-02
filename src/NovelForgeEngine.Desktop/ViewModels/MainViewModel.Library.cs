@@ -3,7 +3,6 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NovelForgeEngine.Desktop.Models;
-using NovelForgeEngine.Desktop.Services.Dictionary;
 using NovelForgeEngine.Desktop.Services.Import;
 
 namespace NovelForgeEngine.Desktop.ViewModels;
@@ -277,7 +276,6 @@ internal sealed partial class MainViewModel
 
     private void SwitchToBook(BookProject book, bool notifyToast)
     {
-        CancelPendingDictionaryAutoSaves();
         _suppressBookSync = true;
         try
         {
@@ -288,9 +286,7 @@ internal sealed partial class MainViewModel
             ActiveChapters = book.Chapters;
 
             SyncMetadataFromBook(book);
-            SetDictionaryRawTextSilently(DictionaryTextCodec.FormatRaw(book.DictionaryEntries));
-            AttachDictionaryEntryListeners();
-            RebuildDictionaryFilter();
+            ResetDictionaryStateForBook(book);
             RebuildChapterTree();
 
             var activeCh = book.Chapters.FirstOrDefault(c => c.Id == book.ActiveChapterId)
@@ -347,8 +343,6 @@ internal sealed partial class MainViewModel
 
     private void ClearActiveBook()
     {
-        CancelPendingDictionaryAutoSaves();
-        DetachDictionaryEntryListeners();
         _suppressBookSync = true;
         try
         {
@@ -357,8 +351,7 @@ internal sealed partial class MainViewModel
             VisibleTocItems = [];
             ClearEditorPane();
             SyncMetadataFromEmpty();
-            SetDictionaryRawTextSilently(string.Empty);
-            RebuildDictionaryFilter();
+            ResetDictionaryStateForBook(null);
             UpdateStats();
             OnPropertyChanged(nameof(TitleBarBookText));
             OnPropertyChanged(nameof(ActiveBookTitle));

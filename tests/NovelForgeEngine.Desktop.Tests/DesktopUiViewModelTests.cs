@@ -89,7 +89,8 @@ public sealed class DesktopUiViewModelTests : IDisposable
             // Edit dictionary
             vm.NewDictSource = "林轩";
             vm.NewDictTarget = "Lâm Hiên";
-            await vm.AddDictionaryEntryCommand.ExecuteAsync(null);
+            vm.AddDictionaryEntryCommand.Execute(null);
+            await vm.SaveDictionaryCommand.ExecuteAsync(null);
             Assert.Equal("1 mục từ điển", vm.DictionaryCountText);
 
             // Save full edition + history snapshot
@@ -208,35 +209,41 @@ public sealed class DesktopUiViewModelTests : IDisposable
         var vm = new MainViewModel();
         await vm.ImportEbookCommand.ExecuteAsync(epubPath);
         Assert.Empty(vm.ActiveBook!.DictionaryEntries);
+        Assert.False(vm.IsDictionaryDirty);
 
         vm.NewDictSource = "天剑";
         vm.NewDictTarget = "Thiên Kiếm";
-        await vm.AddDictionaryEntryCommand.ExecuteAsync(null);
+        vm.AddDictionaryEntryCommand.Execute(null);
 
         Assert.Single(vm.ActiveBook.DictionaryEntries);
-        Assert.Contains("天剑=Thiên Kiếm", vm.DictionaryRawText, StringComparison.Ordinal);
+        Assert.True(vm.IsDictionaryDirty);
 
         await vm.SetDictionaryModeCommand.ExecuteAsync("raw");
         Assert.True(vm.IsDictionaryRawMode);
+        Assert.Contains("天剑=Thiên Kiếm", vm.DictionaryRawText, StringComparison.Ordinal);
+
         vm.DictionaryRawText = "林轩=Lâm Hiên\n剑道=Kiếm đạo";
 
         await vm.SetDictionaryModeCommand.ExecuteAsync("table");
         Assert.False(vm.IsDictionaryRawMode);
         Assert.Equal(2, vm.ActiveBook.DictionaryEntries.Count);
         Assert.Equal("2 mục từ điển", vm.DictionaryCountText);
+        Assert.True(vm.IsDictionaryDirty);
 
         var second = vm.FilteredDictionaryEntries[1];
-        await vm.DeleteDictionaryEntryCommand.ExecuteAsync(second);
+        vm.DeleteDictionaryEntryCommand.Execute(second);
         Assert.Single(vm.FilteredDictionaryEntries);
+
+        await vm.SetDictionaryModeCommand.ExecuteAsync("raw");
         Assert.Equal("林轩=Lâm Hiên", vm.DictionaryRawText);
         Assert.False(ct.IsCancellationRequested);
     }
 
     [Fact]
-    public async Task Dictionary_EditInTableMode_AutoSavesToSqliteAndExportsFile()
+    public async Task Dictionary_ManualSaveOnly_DoesNotAutoSaveUntilSaveDictionaryCommand()
     {
         var ct = TestContext.Current.CancellationToken;
-        string epubPath = Path.Combine(_tempDir, "dict_autosave.epub");
+        string epubPath = Path.Combine(_tempDir, "dict_manualsave.epub");
         string dictDir = Path.Combine(_tempDir, "dictionary");
         CreateSampleEpub(epubPath);
 
@@ -256,36 +263,35 @@ public sealed class DesktopUiViewModelTests : IDisposable
 
             vm.NewDictSource = "林轩";
             vm.NewDictTarget = "Lâm Hiên";
-            await vm.AddDictionaryEntryCommand.ExecuteAsync(null);
+            vm.AddDictionaryEntryCommand.Execute(null);
 
             string dictFile = exporter.GetFilePath(vm.ActiveBook!.Id, vm.ActiveBook.Title);
+            Assert.True(vm.IsDictionaryDirty);
+            Assert.False(File.Exists(dictFile));
+
+            // Save explicitly -> now SQLite and Names_*.txt update.
+            await vm.SaveDictionaryCommand.ExecuteAsync(null);
+            Assert.False(vm.IsDictionaryDirty);
             Assert.True(File.Exists(dictFile));
             Assert.Equal("林轩=Lâm Hiên", await File.ReadAllTextAsync(dictFile, ct));
 
-            // Edit directly inside 2-column table cells and wait for debounced auto-save.
+            // Edit directly inside 2-column table cells -> must NOT auto-save.
             vm.FilteredDictionaryEntries[0].Source = "林轩改";
             vm.FilteredDictionaryEntries[0].Target = "Lâm Hiên (Mới)";
+            Assert.True(vm.IsDictionaryDirty);
 
-            string expectedLine = "林轩改=Lâm Hiên (Mới)";
-            bool saved = false;
-            for (int attempt = 0; attempt < 25; attempt++)
-            {
-                await Task.Delay(100, ct);
-                if (string.Equals(vm.DictionaryRawText, expectedLine, StringComparison.Ordinal)
-                    && File.Exists(dictFile)
-                    && string.Equals(await File.ReadAllTextAsync(dictFile, ct), expectedLine, StringComparison.Ordinal))
-                {
-                    saved = true;
-                    break;
-                }
-            }
+            await Task.Delay(650, ct);
+            Assert.Equal("林轩=Lâm Hiên", await File.ReadAllTextAsync(dictFile, ct));
 
-            Assert.True(saved, "Inline table edit did not auto-save to Raw text and Names_*.txt.");
-
-            // Edit inline again and switch immediately to raw mode; pending edit must flush at once.
+            // Edit inline again and switch to raw mode -> raw reflects pending edit, still not saved to disk.
             vm.FilteredDictionaryEntries[0].Target = "Lâm Hiên (Tức thì)";
             await vm.SetDictionaryModeCommand.ExecuteAsync("raw");
             Assert.Equal("林轩改=Lâm Hiên (Tức thì)", vm.DictionaryRawText);
+            Assert.Equal("林轩=Lâm Hiên", await File.ReadAllTextAsync(dictFile, ct));
+
+            // Manual SaveDictionaryCommand persists the pending edit.
+            await vm.SaveDictionaryCommand.ExecuteAsync(null);
+            Assert.False(vm.IsDictionaryDirty);
             Assert.Equal("林轩改=Lâm Hiên (Tức thì)", await File.ReadAllTextAsync(dictFile, ct));
         }
 
@@ -374,7 +380,8 @@ public sealed class DesktopUiViewModelTests : IDisposable
         await vm.SaveChapterCommand.ExecuteAsync(null);
         vm.NewDictSource = "林轩";
         vm.NewDictTarget = "Lâm Hiên v1";
-        await vm.AddDictionaryEntryCommand.ExecuteAsync(null);
+        vm.AddDictionaryEntryCommand.Execute(null);
+        await vm.SaveDictionaryCommand.ExecuteAsync(null);
         await vm.SaveEditionCommand.ExecuteAsync(null);
         Assert.Single(vm.HistoryEntries);
         var snap1 = vm.HistoryEntries[0];
@@ -384,7 +391,7 @@ public sealed class DesktopUiViewModelTests : IDisposable
         vm.TransTitle = "Chương 1 v2";
         vm.TransContent = "Nội dung v2 đã đổi.";
         await vm.SaveChapterCommand.ExecuteAsync(null);
-        await vm.DeleteDictionaryEntryCommand.ExecuteAsync(vm.ActiveBook!.DictionaryEntries[0]);
+        vm.DeleteDictionaryEntryCommand.Execute(vm.ActiveBook!.DictionaryEntries[0]);
         Assert.Equal("Vấn Đạo v2", vm.ActiveBook.Title);
         Assert.Empty(vm.ActiveBook.DictionaryEntries);
 
@@ -509,12 +516,12 @@ public sealed class DesktopUiViewModelTests : IDisposable
 
         vm.SelectedLanguageIndex = 1;
         Assert.Equal("Book language", vm.Loc.BookLanguageLabel);
-        await vm.AddDictionaryEntryCommand.ExecuteAsync(null);
+        vm.AddDictionaryEntryCommand.Execute(null);
         Assert.Equal("Please enter a source term.", vm.ToastMessage);
 
         vm.SelectedLanguageIndex = 2;
         Assert.Equal("书籍语言", vm.Loc.BookLanguageLabel);
-        await vm.AddDictionaryEntryCommand.ExecuteAsync(null);
+        vm.AddDictionaryEntryCommand.Execute(null);
         Assert.Equal("请输入源词 (source)。", vm.ToastMessage);
     }
 

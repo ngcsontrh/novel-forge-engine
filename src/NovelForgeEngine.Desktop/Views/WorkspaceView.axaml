@@ -629,44 +629,62 @@
                                 </Grid>
                             </Border>
 
-                            <!-- Rows -->
-                            <ScrollViewer Grid.Row="1"
-                                          HorizontalScrollBarVisibility="Disabled"
-                                          VerticalScrollBarVisibility="Auto">
-                                <ItemsControl ItemsSource="{Binding FilteredDictionaryEntries}" Margin="8,6,8,10">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="m:DictionaryEntryItem">
-                                            <Border BorderBrush="{DynamicResource DividerBrush}"
-                                                    BorderThickness="0,0,0,1"
-                                                    Padding="2,5">
-                                                <Grid ColumnDefinitions="*,*,24" ColumnSpacing="6">
-                                                    <TextBox Grid.Column="0"
-                                                             Classes="fluent-input"
-                                                             MinHeight="28" Height="28"
-                                                             FontSize="12" Padding="6,3"
-                                                             Text="{Binding Source, Mode=TwoWay}" />
-                                                    <TextBox Grid.Column="1"
-                                                             Classes="fluent-input"
-                                                             MinHeight="28" Height="28"
-                                                             FontSize="12" Padding="6,3"
-                                                             Text="{Binding Target, Mode=TwoWay}" />
-                                                    <Button Grid.Column="2"
-                                                            Content="×"
-                                                            Width="22" Height="22" Padding="0"
-                                                            FontSize="14"
-                                                            Background="Transparent"
-                                                            BorderThickness="0"
-                                                            Foreground="{DynamicResource DangerFgBrush}"
-                                                            Opacity="0.7"
-                                                            ToolTip.Tip="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Loc.DictDeleteTooltip}"
-                                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).DeleteDictionaryEntryCommand}"
-                                                            CommandParameter="{Binding}" />
-                                                </Grid>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </ScrollViewer>
+                            <!-- Virtualized Rows -->
+                            <ListBox Grid.Row="1"
+                                     ItemsSource="{Binding FilteredDictionaryEntries}"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     Padding="8,6,8,10"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ListBox.Styles>
+                                    <Style Selector="ListBoxItem">
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Margin" Value="0" />
+                                        <Setter Property="MinHeight" Value="0" />
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="HorizontalAlignment" Value="Stretch" />
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    </Style>
+                                    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+                                        <Setter Property="Background" Value="Transparent" />
+                                    </Style>
+                                    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+                                        <Setter Property="Background" Value="Transparent" />
+                                    </Style>
+                                </ListBox.Styles>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="m:DictionaryEntryItem">
+                                        <Border BorderBrush="{DynamicResource DividerBrush}"
+                                                BorderThickness="0,0,0,1"
+                                                Padding="2,5">
+                                            <Grid ColumnDefinitions="*,*,24" ColumnSpacing="6">
+                                                <TextBox Grid.Column="0"
+                                                         Classes="fluent-input"
+                                                         MinHeight="28" Height="28"
+                                                         FontSize="12" Padding="6,3"
+                                                         Text="{Binding Source, Mode=TwoWay}" />
+                                                <TextBox Grid.Column="1"
+                                                         Classes="fluent-input"
+                                                         MinHeight="28" Height="28"
+                                                         FontSize="12" Padding="6,3"
+                                                         Text="{Binding Target, Mode=TwoWay}" />
+                                                <Button Grid.Column="2"
+                                                        Content="×"
+                                                        Width="22" Height="22" Padding="0"
+                                                        FontSize="14"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
+                                                        Foreground="{DynamicResource DangerFgBrush}"
+                                                        Opacity="0.7"
+                                                        ToolTip.Tip="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Loc.DictDeleteTooltip}"
+                                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).DeleteDictionaryEntryCommand}"
+                                                        CommandParameter="{Binding}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
                         </Grid>
 
                         <!-- Body: Raw source=target TextArea Mode -->
@@ -693,18 +711,34 @@
                                 BorderBrush="{DynamicResource DividerBrush}"
                                 BorderThickness="0,1,0,0"
                                 Padding="10,6">
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                <TextBlock Grid.Column="0"
-                                           Text="{Binding DictionaryCountText}"
-                                           FontSize="11"
-                                           VerticalAlignment="Center"
-                                           Foreground="{DynamicResource TextTertiaryBrush}" />
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                <StackPanel Grid.Column="0"
+                                            Orientation="Horizontal"
+                                            Spacing="6"
+                                            VerticalAlignment="Center">
+                                    <Ellipse Width="7" Height="7"
+                                             Fill="{DynamicResource WarningFgBrush}"
+                                             IsVisible="{Binding IsDictionaryDirty}"
+                                             ToolTip.Tip="{Binding Loc.DictUnsavedStatus}" />
+                                    <TextBlock Text="{Binding DictionaryCountText}"
+                                               FontSize="11"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               Foreground="{DynamicResource TextTertiaryBrush}" />
+                                </StackPanel>
                                 <Button Grid.Column="1"
                                         Content="{Binding Loc.DictImportTxt}"
                                         Classes="fluent-btn btn-sm"
                                         Height="24" Padding="8,0" FontSize="11"
                                         ToolTip.Tip="{Binding Loc.DictImportTxtTooltip}"
                                         Click="OnImportDictionaryFilesClick" />
+                                <Button Name="DictSaveButton"
+                                        Grid.Column="2"
+                                        Content="{Binding Loc.DictSave}"
+                                        Classes="btn-primary btn-sm"
+                                        Height="24" Padding="9,0" FontSize="11"
+                                        ToolTip.Tip="{Binding Loc.DictSaveTooltip}"
+                                        Command="{Binding SaveDictionaryCommand}" />
                             </Grid>
                         </Border>
                     </Grid>

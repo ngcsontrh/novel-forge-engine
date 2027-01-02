@@ -99,11 +99,13 @@ cover</value></data>
   <data name="DictRawMode" xml:space="preserve"><value>Raw (source=target)</value></data>
   <data name="DictSearchPlaceholder" xml:space="preserve"><value>Search source or target...</value></data>
   <data name="DictAddTooltip" xml:space="preserve"><value>Add dictionary entry</value></data>
-  <data name="DictRawHint" xml:space="preserve"><value>One entry per line: source=target (auto-saved)</value></data>
+  <data name="DictRawHint" xml:space="preserve"><value>One entry per line: source=target. Click "Save dictionary" to apply.</value></data>
   <data name="DictDeleteTooltip" xml:space="preserve"><value>Delete entry</value></data>
   <data name="DictRawPlaceholder" xml:space="preserve"><value>No entries yet. Enter one source=target per line (lines starting with # are ignored)...</value></data>
   <data name="DictImportTxt" xml:space="preserve"><value>Import .txt</value></data>
   <data name="DictImportTxtTooltip" xml:space="preserve"><value>Import and merge one or more .txt dictionary files (source=target)</value></data>
+  <data name="DictSave" xml:space="preserve"><value>Save dictionary</value></data>
+  <data name="DictSaveTooltip" xml:space="preserve"><value>Save dictionary changes to the book and Names_*.txt file</value></data>
   <data name="PrevChapterTooltip" xml:space="preserve"><value>Previous chapter</value></data>
   <data name="NextChapterTooltip" xml:space="preserve"><value>Next chapter</value></data>
   <data name="TranslateThisChapter" xml:space="preserve"><value>Translate chapter</value></data>
@@ -276,6 +278,8 @@ cover</value></data>
   <data name="DictUpdatedStatusFormat" xml:space="preserve"><value>Updated {0} dictionary entries.</value></data>
   <data name="DictUpdatedRawToastFormat" xml:space="preserve"><value>Updated {0} dictionary entries from Raw mode.</value></data>
   <data name="DictAutoSavedStatus" xml:space="preserve"><value>Dictionary auto-saved.</value></data>
+  <data name="DictUnsavedStatus" xml:space="preserve"><value>Dictionary has unsaved changes.</value></data>
+  <data name="DictSavedToastFormat" xml:space="preserve"><value>Saved {0} dictionary entries.</value></data>
   <data name="DictOpenBookFirstToast" xml:space="preserve"><value>Please open a book before importing dictionary files.</value></data>
   <data name="DictMergedStatusFormat" xml:space="preserve"><value>Merged {0} entries from {1} dictionary files.</value></data>
   <data name="DictMergedToastFormat" xml:space="preserve"><value>Imported &amp; merged {0} entries from {1} (.txt) files.</value></data>

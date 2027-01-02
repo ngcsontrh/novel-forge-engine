@@ -99,11 +99,13 @@
   <data name="DictRawMode" xml:space="preserve"><value>Raw (source=target)</value></data>
   <data name="DictSearchPlaceholder" xml:space="preserve"><value>Tìm source hoặc target...</value></data>
   <data name="DictAddTooltip" xml:space="preserve"><value>Thêm mục từ điển</value></data>
-  <data name="DictRawHint" xml:space="preserve"><value>Định dạng mỗi dòng: source=target (tự động lưu)</value></data>
+  <data name="DictRawHint" xml:space="preserve"><value>Định dạng mỗi dòng: source=target. Nhấn "Lưu từ điển" để cập nhật.</value></data>
   <data name="DictDeleteTooltip" xml:space="preserve"><value>Xóa mục</value></data>
   <data name="DictRawPlaceholder" xml:space="preserve"><value>Chưa có dữ liệu. Nhập mỗi dòng dạng source=target (dòng bắt đầu bằng # sẽ được bỏ qua)...</value></data>
   <data name="DictImportTxt" xml:space="preserve"><value>Nhập .txt</value></data>
   <data name="DictImportTxtTooltip" xml:space="preserve"><value>Nhập và gộp một hoặc nhiều tệp .txt (source=target)</value></data>
+  <data name="DictSave" xml:space="preserve"><value>Lưu từ điển</value></data>
+  <data name="DictSaveTooltip" xml:space="preserve"><value>Lưu các thay đổi từ điển vào sách và tệp Names_*.txt</value></data>
   <data name="PrevChapterTooltip" xml:space="preserve"><value>Chương trước</value></data>
   <data name="NextChapterTooltip" xml:space="preserve"><value>Chương sau</value></data>
   <data name="TranslateThisChapter" xml:space="preserve"><value>Dịch chương này</value></data>
@@ -276,6 +278,8 @@
   <data name="DictUpdatedStatusFormat" xml:space="preserve"><value>Đã cập nhật {0} mục từ điển.</value></data>
   <data name="DictUpdatedRawToastFormat" xml:space="preserve"><value>Đã cập nhật {0} mục từ điển từ chế độ Raw.</value></data>
   <data name="DictAutoSavedStatus" xml:space="preserve"><value>Đã tự động lưu từ điển.</value></data>
+  <data name="DictUnsavedStatus" xml:space="preserve"><value>Từ điển có thay đổi chưa lưu.</value></data>
+  <data name="DictSavedToastFormat" xml:space="preserve"><value>Đã lưu {0} mục từ điển.</value></data>
   <data name="DictOpenBookFirstToast" xml:space="preserve"><value>Vui lòng mở một sách trước khi nhập từ điển.</value></data>
   <data name="DictMergedStatusFormat" xml:space="preserve"><value>Đã gộp {0} mục từ {1} tệp từ điển.</value></data>
   <data name="DictMergedToastFormat" xml:space="preserve"><value>Đã nhập &amp; gộp {0} mục từ {1} tệp (.txt).</value></data>

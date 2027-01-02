@@ -441,7 +441,6 @@ internal sealed partial class MainViewModel : ViewModelBase
         try
         {
             await CommitActiveChapterIfModifiedAsync();
-            await FlushPendingDictionaryAutoSaveAsync();
             byte[] snapshotData = CreateBookSnapshotBytes(ActiveBook);
             if (_bookRepository is not null)
                 await _bookRepository.UpdateMetadataAsync(ActiveBook);

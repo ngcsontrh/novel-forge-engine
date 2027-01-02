@@ -99,11 +99,13 @@
   <data name="DictRawMode" xml:space="preserve"><value>原文 (source=target)</value></data>
   <data name="DictSearchPlaceholder" xml:space="preserve"><value>搜索源词或译词...</value></data>
   <data name="DictAddTooltip" xml:space="preserve"><value>添加词典条目</value></data>
-  <data name="DictRawHint" xml:space="preserve"><value>每行格式：source=target（自动保存）</value></data>
+  <data name="DictRawHint" xml:space="preserve"><value>每行格式：source=target。点击“保存词典”以应用更改。</value></data>
   <data name="DictDeleteTooltip" xml:space="preserve"><value>删除条目</value></data>
   <data name="DictRawPlaceholder" xml:space="preserve"><value>暂无数据。每行输入 source=target（以 # 开头的行将被忽略）...</value></data>
   <data name="DictImportTxt" xml:space="preserve"><value>导入 .txt</value></data>
   <data name="DictImportTxtTooltip" xml:space="preserve"><value>导入并合并一个或多个 .txt 词典文件（source=target）</value></data>
+  <data name="DictSave" xml:space="preserve"><value>保存词典</value></data>
+  <data name="DictSaveTooltip" xml:space="preserve"><value>将词典更改保存到书籍和 Names_*.txt 文件</value></data>
   <data name="PrevChapterTooltip" xml:space="preserve"><value>上一章</value></data>
   <data name="NextChapterTooltip" xml:space="preserve"><value>下一章</value></data>
   <data name="TranslateThisChapter" xml:space="preserve"><value>翻译本章</value></data>
@@ -276,6 +278,8 @@
   <data name="DictUpdatedStatusFormat" xml:space="preserve"><value>已更新 {0} 条词典。</value></data>
   <data name="DictUpdatedRawToastFormat" xml:space="preserve"><value>已从原文模式更新 {0} 条词典。</value></data>
   <data name="DictAutoSavedStatus" xml:space="preserve"><value>已自动保存词典。</value></data>
+  <data name="DictUnsavedStatus" xml:space="preserve"><value>词典有未保存的更改。</value></data>
+  <data name="DictSavedToastFormat" xml:space="preserve"><value>已保存 {0} 条词典。</value></data>
   <data name="DictOpenBookFirstToast" xml:space="preserve"><value>请先打开一本书再导入词典。</value></data>
   <data name="DictMergedStatusFormat" xml:space="preserve"><value>已从 {1} 个词典文件合并 {0} 条记录。</value></data>
   <data name="DictMergedToastFormat" xml:space="preserve"><value>已导入并合并 {1} 个 (.txt) 文件中的 {0} 条记录。</value></data>
