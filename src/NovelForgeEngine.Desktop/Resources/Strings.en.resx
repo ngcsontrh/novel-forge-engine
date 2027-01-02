@@ -147,7 +147,7 @@ cover</value></data>
   <data name="ModelHint_hachimi60_fp32" xml:space="preserve"><value>High quality</value></data>
   <data name="ModelHint_hachimi40_int8" xml:space="preserve"><value>Ultra light</value></data>
   <data name="ModelHint_hachimi40_fp32" xml:space="preserve"><value>Balanced</value></data>
-  <data name="ModelHint_hachimi2-30_int8" xml:space="preserve"><value>Fast, latest</value></data>
+  <data name="ModelHint_hachimi2-30_int8" xml:space="preserve"><value>Recommended · Fast, light</value></data>
   <data name="EngineNotChecked" xml:space="preserve"><value>Not checked</value></data>
   <data name="EngineChecking" xml:space="preserve"><value>Checking…</value></data>
   <data name="EngineReady" xml:space="preserve"><value>Ready</value></data>

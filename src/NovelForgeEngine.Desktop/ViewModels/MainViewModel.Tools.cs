@@ -105,14 +105,14 @@ internal sealed partial class MainViewModel
     /// <summary>Gets the catalog of supported downloadable model variants and their installation status.</summary>
     public ObservableCollection<ModelVariantItem> ModelCatalog { get; } =
     [
+        new("hachimi2-30", "int8", "Hachimi2-30 (zh→vi)", "INT8", "Khuyên dùng · Nhanh, nhẹ"),
         new("hachimi60", "int8", "HachimiMT-60 (zh→vi)", "INT8", "Nhẹ, nhanh"),
         new("hachimi60", "fp32", "HachimiMT-60 (zh→vi)", "FP32", "Chất lượng cao"),
         new("hachimi40", "int8", "HachimiMT-40 (zh→vi)", "INT8", "Siêu nhẹ"),
         new("hachimi40", "fp32", "HachimiMT-40 (zh→vi)", "FP32", "Cân bằng"),
-        new("hachimi2-30", "int8", "Hachimi2-30 (zh→vi)", "INT8", "Nhanh, mới nhất"),
     ];
 
-    /// <summary>Gets or sets the model preset index to download (<c>0</c>=hachimi60, <c>1</c>=hachimi40).</summary>
+    /// <summary>Gets or sets the model preset index to download (<c>0</c>=hachimi2-30, <c>1</c>=hachimi60, <c>2</c>=hachimi40).</summary>
     [ObservableProperty]
     public partial int SelectedDownloadModelIndex { get; set; }
 
@@ -1191,7 +1191,12 @@ internal sealed partial class MainViewModel
             return;
         }
 
-        string model = variant?.ModelId ?? (SelectedDownloadModelIndex == 1 ? "hachimi40" : "hachimi60");
+        string model = variant?.ModelId ?? (SelectedDownloadModelIndex switch
+        {
+            1 => "hachimi60",
+            2 => "hachimi40",
+            _ => "hachimi2-30",
+        });
         string dtype = variant?.Dtype ?? (SelectedDownloadDtypeIndex == 1 ? "fp32" : "int8");
 
         _downloadModelCts?.Cancel();

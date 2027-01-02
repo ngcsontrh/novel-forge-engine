@@ -147,7 +147,7 @@
   <data name="ModelHint_hachimi60_fp32" xml:space="preserve"><value>Chất lượng cao</value></data>
   <data name="ModelHint_hachimi40_int8" xml:space="preserve"><value>Siêu nhẹ</value></data>
   <data name="ModelHint_hachimi40_fp32" xml:space="preserve"><value>Cân bằng</value></data>
-  <data name="ModelHint_hachimi2-30_int8" xml:space="preserve"><value>Nhanh, mới nhất</value></data>
+  <data name="ModelHint_hachimi2-30_int8" xml:space="preserve"><value>Khuyên dùng · Nhanh, nhẹ</value></data>
   <data name="EngineNotChecked" xml:space="preserve"><value>Chưa kiểm tra</value></data>
   <data name="EngineChecking" xml:space="preserve"><value>Đang kiểm tra…</value></data>
   <data name="EngineReady" xml:space="preserve"><value>Sẵn sàng</value></data>
