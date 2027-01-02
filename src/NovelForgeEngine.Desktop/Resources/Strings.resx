@@ -212,6 +212,8 @@
   <data name="SettingFontSizeDesc" xml:space="preserve"><value>Điều chỉnh hiển thị cho hai khung đối chiếu gốc &amp; bản dịch</value></data>
   <data name="SettingLineHeightTitle" xml:space="preserve"><value>Giãn dòng văn bản</value></data>
   <data name="SettingLineHeightDesc" xml:space="preserve"><value>Độ thoáng giữa các dòng khi đọc soát lỗi</value></data>
+  <data name="SettingEnableT2STitle" xml:space="preserve"><value>Chuyển Phồn thể sang Giản thể</value></data>
+  <data name="SettingEnableT2SDesc" xml:space="preserve"><value>Chuyển văn bản gốc và từ điển sang chữ Giản thể (OpenCC) trước khi dịch</value></data>
   <data name="SettingVersionTitle" xml:space="preserve"><value>Phiên bản</value></data>
 
   <!-- Dynamic & Formatted Strings -->

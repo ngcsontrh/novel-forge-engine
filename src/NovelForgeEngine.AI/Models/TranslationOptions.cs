@@ -36,11 +36,6 @@ internal sealed record TranslationOptions
     public float LengthPenalty { get; init; } = 1.0f;
 
     /// <summary>
-    /// Enables Traditional-to-Simplified Chinese conversion (<c>OpenCC t2s</c>) before tokenization.
-    /// </summary>
-    public bool EnableT2S { get; init; } = true;
-
-    /// <summary>
     /// Enables dialogue quote normalization, balancing, and spacing post-processing.
     /// </summary>
     public bool EnablePostProcessing { get; init; } = true;

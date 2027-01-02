@@ -29,6 +29,7 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" />
+    <PackageReference Include="OpenccNetLib" />
     <PackageReference Include="OxyMobi" />
     <PackageReference Include="OxyMobi.Native" />
     <PackageReference Include="XamlMcp.Avalonia">

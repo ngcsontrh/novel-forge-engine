@@ -1,7 +1,6 @@
 using System.Buffers;
 using System.Diagnostics;
 using Microsoft.ML.OnnxRuntime;
-using OpenccNetLib;
 
 namespace NovelForgeEngine.AI;
 
@@ -18,8 +17,6 @@ internal sealed class OnnxMarianTranslator : IDisposable
 
     private readonly TranslationOptions _options;
     private readonly MarianTokenizer _tokenizer;
-    private readonly Opencc? _opencc;
-    private readonly Lock _openccLock = new();
     private readonly InferenceSession _encoderSession;
     private readonly InferenceSession _decoderSession;
     private readonly InferenceSession _decoderWithPastSession;
@@ -38,7 +35,6 @@ internal sealed class OnnxMarianTranslator : IDisposable
             throw new DirectoryNotFoundException($"Model directory not found: {options.ModelDirectory}");
 
         _tokenizer = new MarianTokenizer(options.ModelDirectory);
-        _opencc = options.EnableT2S ? new Opencc() : null;
 
         _encoderSession = CreateSession(Path.Combine(options.ModelDirectory, "encoder_model.onnx"), options);
         _decoderSession = CreateSession(Path.Combine(options.ModelDirectory, "decoder_model.onnx"), options);
@@ -147,17 +143,6 @@ internal sealed class OnnxMarianTranslator : IDisposable
         return result;
     }
 
-    private string ConvertT2S(string text)
-    {
-        if (_opencc is null)
-            return text;
-
-        lock (_openccLock)
-        {
-            return _opencc.T2S(text);
-        }
-    }
-
     /// <summary>
     /// Translates a single text payload with optional glossary replacement and decoding overrides.
     /// </summary>
@@ -168,8 +153,7 @@ internal sealed class OnnxMarianTranslator : IDisposable
     {
         var sw = Stopwatch.StartNew();
 
-        string source = ConvertT2S(text);
-        var plan = TextChunker.BuildPlan(source, _tokenizer);
+        var plan = TextChunker.BuildPlan(text, _tokenizer);
         var chunks = plan.Batches.SelectMany(static b => b).ToList();
 
         var (translatedChunks, totalOutputTokens) = TranslateChunks(chunks, glossary, requestOptions);
@@ -183,7 +167,7 @@ internal sealed class OnnxMarianTranslator : IDisposable
 
         string rawOutput = string.Join("\n", lines.Select(static parts => string.Join(" ", parts)));
         string finalOutput = _options.EnablePostProcessing
-            ? TranslationPostProcessor.Clean(rawOutput, source)
+            ? TranslationPostProcessor.Clean(rawOutput, text)
             : rawOutput;
 
         sw.Stop();
@@ -216,10 +200,10 @@ internal sealed class OnnxMarianTranslator : IDisposable
             if (!string.IsNullOrWhiteSpace(chapters[c].Title))
             {
                 titleChunkIndices[c] = pooledChunks.Count;
-                pooledChunks.Add(new SourceChunk(ConvertT2S(chapters[c].Title!), -1));
+                pooledChunks.Add(new SourceChunk(chapters[c].Title!, -1));
             }
 
-            string source = ConvertT2S(chapters[c].Text);
+            string source = chapters[c].Text;
             chapterSources[c] = source;
             var plan = TextChunker.BuildPlan(source, _tokenizer);
             chapterPlans[c] = plan;
@@ -295,32 +279,12 @@ internal sealed class OnnxMarianTranslator : IDisposable
         return (outputs, totalTokens);
     }
 
-    private IReadOnlyList<GlossaryEntry>? NormalizeGlossary(IReadOnlyList<GlossaryEntry>? glossary)
-    {
-        if (glossary is null || glossary.Count == 0 || _opencc is null)
-            return glossary;
-
-        var normalized = new List<GlossaryEntry>(glossary.Count);
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var entry in glossary)
-        {
-            if (string.IsNullOrEmpty(entry.Source))
-                continue;
-
-            string source = ConvertT2S(entry.Source);
-            if (seen.Add(source))
-                normalized.Add(entry with { Source = source });
-        }
-
-        return normalized;
-    }
-
     private (List<string> Outputs, int[] PerChunkTokens, int TotalTokens) TranslateChunksWithTokenCounts(
         List<SourceChunk> chunks,
         IReadOnlyList<GlossaryEntry>? glossary,
         TranslationRequestOptions? requestOptions)
     {
-        var compiledGlossary = TextChunker.PrepareGlossary(NormalizeGlossary(glossary));
+        var compiledGlossary = TextChunker.PrepareGlossary(glossary);
         var results = new string[chunks.Count];
         var perChunkTokens = new int[chunks.Count];
         int totalOutputTokens = 0;

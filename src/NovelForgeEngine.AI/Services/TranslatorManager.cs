@@ -117,7 +117,6 @@ internal sealed partial class TranslatorManager : ITranslatorManager
                 BatchSize = _defaultBatchSize,
                 NumBeams = _defaultNumBeams,
                 MaxNewTokens = _defaultMaxNewTokens,
-                EnableT2S = true,
                 EnablePostProcessing = true,
             };
 

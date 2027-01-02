@@ -88,6 +88,29 @@
                 </Grid>
             </Border>
 
+            <!-- Convert Traditional to Simplified Chinese -->
+            <Border Classes="setting-row">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                    <Viewbox Grid.Column="0" Width="20" Height="20" VerticalAlignment="Center">
+                        <Canvas Width="24" Height="24">
+                            <Path Data="M4 5h12M10 3v2M6 5c0 4 3 8 8 10M14 5c0 4-3 8-8 10M14 19l3-7 3 7M15.2 16.5h3.6"
+                                  Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.8"
+                                  StrokeLineCap="Round" StrokeJoin="Round" />
+                        </Canvas>
+                    </Viewbox>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Loc.SettingEnableT2STitle}" FontSize="13.5" FontWeight="Medium" />
+                        <TextBlock Text="{Binding Loc.SettingEnableT2SDesc}"
+                                   FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="2"
+                                  IsChecked="{Binding EnableT2S, Mode=TwoWay}"
+                                  OnContent=""
+                                  OffContent=""
+                                  VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
             <!-- Version & Updates -->
             <Border Classes="setting-row">
                 <StackPanel Spacing="10">

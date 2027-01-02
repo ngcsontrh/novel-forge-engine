@@ -616,6 +616,12 @@ internal sealed class AppStrings : ObservableObject
     /// <summary>Gets the editor line height setting description.</summary>
     public string SettingLineHeightDesc => Get();
 
+    /// <summary>Gets the Traditional-to-Simplified conversion setting title.</summary>
+    public string SettingEnableT2STitle => Get();
+
+    /// <summary>Gets the Traditional-to-Simplified conversion setting description.</summary>
+    public string SettingEnableT2SDesc => Get();
+
     /// <summary>Gets the version row title.</summary>
     public string SettingVersionTitle => Get();
 

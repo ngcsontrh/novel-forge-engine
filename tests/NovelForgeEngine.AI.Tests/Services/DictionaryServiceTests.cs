@@ -60,20 +60,20 @@ public sealed class DictionaryServiceTests : IDisposable
     }
 
     [Fact]
-    public void ExtractMatches_NormalizesTraditionalAndSimplifiedChinese()
+    public void ExtractMatches_DoesNotImplicitlyConvertTraditionalOrSimplifiedChinese()
     {
         Directory.CreateDirectory(_tempDir);
         string namesFile = Path.Combine(_tempDir, "names.txt");
-        File.WriteAllText(namesFile, "杨继勇=Dương Kế Dũng\n陸銘=Lục Minh\n", Encoding.UTF8);
+        File.WriteAllText(namesFile, "杨继勇=Dương Kế Dũng\n陆铭=Lục Minh\n结束=kết thúc\n", Encoding.UTF8);
 
         var service = new DictionaryService([_tempDir]);
 
-        var matches = service.ExtractMatches("楊繼勇看向陆铭。");
+        Assert.Empty(service.ExtractMatches("楊繼勇看向陸銘。"));
         Assert.Equal(
         [
             new GlossaryEntry("杨继勇", "Dương Kế Dũng"),
-            new GlossaryEntry("陆铭", "Lục Minh"),
-        ], matches);
+            new GlossaryEntry("结束", "kết thúc"),
+        ], service.ExtractMatches("杨继勇宣布战斗结束。"));
     }
 
     [Fact]

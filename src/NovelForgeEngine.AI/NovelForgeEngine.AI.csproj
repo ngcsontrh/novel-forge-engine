@@ -11,7 +11,6 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.ML.OnnxRuntime" />
     <PackageReference Include="Microsoft.ML.Tokenizers" />
-    <PackageReference Include="OpenccNetLib" />
     <PackageReference Include="System.Numerics.Tensors" />
   </ItemGroup>
 

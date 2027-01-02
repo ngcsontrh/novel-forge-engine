@@ -10,12 +10,14 @@ namespace NovelForgeEngine.API.Dtos;
 /// <param name="Model">Optional target model identifier; defaults to the configured default model.</param>
 /// <param name="Dtype">Optional ONNX precision (<c>fp32</c> or <c>int8</c>); defaults to the configured default dtype.</param>
 /// <param name="Glossary">Optional glossary entries for custom term replacement.</param>
+/// <param name="EnableT2S">Optional flag to convert Traditional Chinese to Simplified Chinese before translation (defaults to <c>false</c>).</param>
 internal sealed record TranslateRequestDto(
     string Text,
     string? Title = null,
     string? Model = null,
     string? Dtype = null,
-    IReadOnlyList<GlossaryItemDto>? Glossary = null);
+    IReadOnlyList<GlossaryItemDto>? Glossary = null,
+    bool? EnableT2S = null);
 
 /// <summary>
 /// Response payload for single-text translation via <c>POST /api/translate</c>.
@@ -39,11 +41,13 @@ internal sealed record TranslateResponseDto(
 /// <param name="Model">Optional target model identifier.</param>
 /// <param name="Dtype">Optional ONNX precision (<c>fp32</c> or <c>int8</c>).</param>
 /// <param name="Glossary">Optional glossary entries applied across all chapters.</param>
+/// <param name="EnableT2S">Optional flag to convert Traditional Chinese to Simplified Chinese before translation (defaults to <c>false</c>).</param>
 internal sealed record BatchTranslateRequestDto(
     IReadOnlyList<ChapterRequestDto> Chapters,
     string? Model = null,
     string? Dtype = null,
-    IReadOnlyList<GlossaryItemDto>? Glossary = null);
+    IReadOnlyList<GlossaryItemDto>? Glossary = null,
+    bool? EnableT2S = null);
 
 /// <summary>
 /// Response payload for <c>POST /api/translate/batch</c>.

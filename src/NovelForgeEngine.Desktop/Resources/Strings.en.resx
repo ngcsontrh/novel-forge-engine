@@ -212,6 +212,8 @@ cover</value></data>
   <data name="SettingFontSizeDesc" xml:space="preserve"><value>Adjust display size for both original and working-copy panes</value></data>
   <data name="SettingLineHeightTitle" xml:space="preserve"><value>Editor line height</value></data>
   <data name="SettingLineHeightDesc" xml:space="preserve"><value>Vertical breathing room between lines while proofreading</value></data>
+  <data name="SettingEnableT2STitle" xml:space="preserve"><value>Convert Traditional to Simplified</value></data>
+  <data name="SettingEnableT2SDesc" xml:space="preserve"><value>Convert source text and glossary entries to Simplified Chinese (OpenCC) before translation</value></data>
   <data name="SettingVersionTitle" xml:space="preserve"><value>Version</value></data>
 
   <!-- Dynamic & Formatted Strings -->

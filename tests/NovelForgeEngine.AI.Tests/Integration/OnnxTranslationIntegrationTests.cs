@@ -19,7 +19,6 @@ public sealed class OnnxModelFixture : IDisposable
             NumBeams = 4,
             BatchSize = 4,
             MaxNewTokens = 256,
-            EnableT2S = true,
             EnablePostProcessing = true,
         });
     }

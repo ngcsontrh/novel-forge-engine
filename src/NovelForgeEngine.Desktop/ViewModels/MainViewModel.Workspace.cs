@@ -1221,11 +1221,20 @@ internal sealed partial class MainViewModel
         }
 
         var target = ActiveChapter;
+        bool enableT2S = EnableT2S;
         var glossary = ActiveBook.DictionaryEntries
             .Where(e => !string.IsNullOrWhiteSpace(e.Source))
-            .Select(e => new GlossaryItemDto(e.Source, e.Target))
+            .Select(e => new GlossaryItemDto(
+                enableT2S ? TraditionalToSimplifiedConverter.Convert(e.Source) : e.Source,
+                e.Target))
             .ToList();
         var (model, dtype) = GetSelectedModelAndDtype();
+        string sourceText = enableT2S
+            ? TraditionalToSimplifiedConverter.Convert(target.OrigContent)
+            : target.OrigContent;
+        string sourceTitle = enableT2S
+            ? TraditionalToSimplifiedConverter.Convert(target.OrigTitle)
+            : target.OrigTitle;
 
         IsTranslatingSingle = true;
         StatusText = Loc.FormatTranslateRunningStatus(target.OrigTitle);
@@ -1233,8 +1242,8 @@ internal sealed partial class MainViewModel
         {
             var result = await _sidecarClient.TranslateAsync(
                 new TranslateParamsDto(
-                    Text: target.OrigContent,
-                    Title: target.OrigTitle,
+                    Text: sourceText,
+                    Title: sourceTitle,
                     Model: model,
                     Dtype: dtype,
                     Glossary: glossary.Count > 0 ? glossary : null),

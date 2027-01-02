@@ -602,6 +602,7 @@ internal sealed partial class MainViewModel : ViewModelBase
             _preferredModelKey = string.IsNullOrWhiteSpace(settings.SelectedModelKey) ? null : settings.SelectedModelKey;
             SelectedSrcLangIndex = SrcLanguageToIndex(settings.SourceLanguage);
             SelectedTgtLangIndex = TgtLanguageToIndex(settings.TargetLanguage);
+            EnableT2S = settings.EnableT2S;
             ExportIncludeCover = settings.ExportIncludeCover;
             ExportCompressCover = settings.ExportCompressCover;
             SelectedMaxWidthIndex = MaxWidthToIndex(settings.ExportMaxWidth);
@@ -664,7 +665,8 @@ internal sealed partial class MainViewModel : ViewModelBase
         LastActiveBookId: ActiveBook?.Id,
         SelectedModelKey: _preferredModelKey,
         SourceLanguage: IndexToSrcLanguage(SelectedSrcLangIndex),
-        TargetLanguage: IndexToTgtLanguage(SelectedTgtLangIndex));
+        TargetLanguage: IndexToTgtLanguage(SelectedTgtLangIndex),
+        EnableT2S: EnableT2S);
 
     private static string IndexToUiLanguage(int index) => index switch
     {

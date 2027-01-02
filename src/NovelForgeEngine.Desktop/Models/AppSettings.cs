@@ -20,4 +20,5 @@ internal sealed record AppSettings(
     string? LastActiveBookId = null,
     string? SelectedModelKey = null,
     string SourceLanguage = "zh",
-    string TargetLanguage = "vi");
+    string TargetLanguage = "vi",
+    bool EnableT2S = false);

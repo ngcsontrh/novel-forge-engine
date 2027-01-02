@@ -1,6 +1,5 @@
 using System.Text;
 using Microsoft.Extensions.Logging;
-using OpenccNetLib;
 
 namespace NovelForgeEngine.AI;
 
@@ -10,8 +9,6 @@ internal sealed partial class DictionaryService : IDictionaryService
     private readonly IReadOnlyList<string> _candidateDirectories;
     private readonly ILogger<DictionaryService>? _logger;
     private readonly Lock _sync = new();
-    private readonly Lock _openccLock = new();
-    private Opencc? _opencc;
 
     private DictionarySnapshot _snapshot = DictionarySnapshot.Unavailable;
 
@@ -45,17 +42,7 @@ internal sealed partial class DictionaryService : IDictionaryService
         if (!snapshot.Available || snapshot.Matcher.EntryCount == 0)
             return [];
 
-        string normalizedText = ConvertT2S(text);
-        return snapshot.Matcher.ExtractMatches(normalizedText);
-    }
-
-    private string ConvertT2S(string text)
-    {
-        lock (_openccLock)
-        {
-            _opencc ??= new Opencc();
-            return _opencc.T2S(text);
-        }
+        return snapshot.Matcher.ExtractMatches(text);
     }
 
     private DictionarySnapshot GetOrReloadSnapshot()
@@ -89,7 +76,7 @@ internal sealed partial class DictionaryService : IDictionaryService
             {
                 try
                 {
-                    DictionaryMatcher.ParseLines(File.ReadLines(fp.FullPath, Encoding.UTF8), entries, ConvertT2S);
+                    DictionaryMatcher.ParseLines(File.ReadLines(fp.FullPath, Encoding.UTF8), entries);
                     fileNames.Add(fp.FileName);
                 }
                 catch (IOException ex)

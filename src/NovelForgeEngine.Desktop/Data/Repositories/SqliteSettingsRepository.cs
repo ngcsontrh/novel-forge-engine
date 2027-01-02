@@ -19,6 +19,7 @@ internal sealed class SqliteSettingsRepository(INovelDbContextFactory contextFac
     private const string KeySelectedModelKey = "translation.selectedModelKey";
     private const string KeySourceLanguage = "translation.sourceLanguage";
     private const string KeyTargetLanguage = "translation.targetLanguage";
+    private const string KeyEnableT2S = "translation.enableT2S";
     private const string KeyExportIncludeCover = "export.includeCover";
     private const string KeyExportCompressCover = "export.compressCover";
     private const string KeyExportMaxWidth = "export.maxWidth";
@@ -60,7 +61,8 @@ internal sealed class SqliteSettingsRepository(INovelDbContextFactory contextFac
                     ? modelKey
                     : null,
                 SourceLanguage: ParseString(map, KeySourceLanguage, defaults.SourceLanguage),
-                TargetLanguage: ParseString(map, KeyTargetLanguage, defaults.TargetLanguage));
+                TargetLanguage: ParseString(map, KeyTargetLanguage, defaults.TargetLanguage),
+                EnableT2S: ParseBool(map, KeyEnableT2S, defaults.EnableT2S));
         }, cancellationToken);
 
     /// <inheritdoc />
@@ -93,6 +95,7 @@ internal sealed class SqliteSettingsRepository(INovelDbContextFactory contextFac
                 (KeySelectedModelKey, settings.SelectedModelKey ?? string.Empty),
                 (KeySourceLanguage, settings.SourceLanguage),
                 (KeyTargetLanguage, settings.TargetLanguage),
+                (KeyEnableT2S, settings.EnableT2S ? "true" : "false"),
             };
 
             var existing = await db.AppSettings

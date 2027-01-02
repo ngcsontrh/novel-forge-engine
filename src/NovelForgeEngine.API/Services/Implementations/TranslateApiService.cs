@@ -31,14 +31,20 @@ internal sealed class TranslateApiService(
         if (!translationService.HasModel(modelKey))
             return TypedResults.UnprocessableEntity(new ApiError($"Unknown model or dtype: model='{modelName}', dtype='{dtype}'."));
 
-        var glossary = BuildEffectiveGlossary(request.Glossary, [request.Text, request.Title]);
+        bool enableT2S = request.EnableT2S == true;
+        string sourceText = enableT2S ? TraditionalToSimplifiedConverter.Convert(request.Text) : request.Text;
+        string? sourceTitle = enableT2S && request.Title is not null
+            ? TraditionalToSimplifiedConverter.Convert(request.Title)
+            : request.Title;
+        var glossaryItems = NormalizeGlossary(request.Glossary, enableT2S);
+        var glossary = BuildEffectiveGlossary(glossaryItems, [sourceText, sourceTitle]);
 
         try
         {
-            if (!string.IsNullOrWhiteSpace(request.Title))
+            if (!string.IsNullOrWhiteSpace(sourceTitle))
             {
                 var batchResult = await translationService.TranslateChaptersAsync(
-                    [new ChapterInput("single", request.Text, request.Title)],
+                    [new ChapterInput("single", sourceText, sourceTitle)],
                     modelKey,
                     glossary,
                     null,
@@ -51,7 +57,7 @@ internal sealed class TranslateApiService(
                     translated.Title));
             }
 
-            var result = await translationService.TranslateAsync(request.Text, modelKey, glossary, null, ct);
+            var result = await translationService.TranslateAsync(sourceText, modelKey, glossary, null, ct);
             return TypedResults.Ok(new TranslateResponseDto(
                 modelKey,
                 result.Text,
@@ -88,17 +94,22 @@ internal sealed class TranslateApiService(
         if (!translationService.HasModel(modelKey))
             return TypedResults.UnprocessableEntity(new ApiError($"Unknown model or dtype: model='{modelName}', dtype='{dtype}'."));
 
+        bool enableT2S = request.EnableT2S == true;
         var inputs = request.Chapters
-            .Select(c => new ChapterInput(c.Id, c.Text, c.Title))
+            .Select(c => new ChapterInput(
+                c.Id,
+                enableT2S ? TraditionalToSimplifiedConverter.Convert(c.Text) : c.Text,
+                enableT2S && c.Title is not null ? TraditionalToSimplifiedConverter.Convert(c.Title) : c.Title))
             .ToList();
-        var textsToScan = new List<string?>(request.Chapters.Count * 2);
-        foreach (var ch in request.Chapters)
+        var textsToScan = new List<string?>(inputs.Count * 2);
+        foreach (var ch in inputs)
         {
             textsToScan.Add(ch.Text);
             if (!string.IsNullOrWhiteSpace(ch.Title))
                 textsToScan.Add(ch.Title);
         }
-        var glossary = BuildEffectiveGlossary(request.Glossary, textsToScan);
+        var glossaryItems = NormalizeGlossary(request.Glossary, enableT2S);
+        var glossary = BuildEffectiveGlossary(glossaryItems, textsToScan);
 
         try
         {
@@ -116,6 +127,25 @@ internal sealed class TranslateApiService(
         {
             return TypedResults.StatusCode(StatusCodes.Status503ServiceUnavailable);
         }
+    }
+
+    private static IReadOnlyList<GlossaryItemDto>? NormalizeGlossary(
+        IReadOnlyList<GlossaryItemDto>? items,
+        bool enableT2S)
+    {
+        if (!enableT2S || items is null || items.Count == 0)
+            return items;
+
+        var normalized = new List<GlossaryItemDto>(items.Count);
+        foreach (var item in items)
+        {
+            string source = string.IsNullOrEmpty(item.Source)
+                ? item.Source
+                : TraditionalToSimplifiedConverter.Convert(item.Source);
+            normalized.Add(item with { Source = source });
+        }
+
+        return normalized;
     }
 
     private List<GlossaryEntry>? BuildEffectiveGlossary(

@@ -212,6 +212,8 @@
   <data name="SettingFontSizeDesc" xml:space="preserve"><value>调整原文与译文双栏编辑框的显示字号</value></data>
   <data name="SettingLineHeightTitle" xml:space="preserve"><value>编辑器行高</value></data>
   <data name="SettingLineHeightDesc" xml:space="preserve"><value>校对阅读时的行间距</value></data>
+  <data name="SettingEnableT2STitle" xml:space="preserve"><value>繁体转简体</value></data>
+  <data name="SettingEnableT2SDesc" xml:space="preserve"><value>翻译前将原文与词典转换为简体中文（OpenCC）</value></data>
   <data name="SettingVersionTitle" xml:space="preserve"><value>版本</value></data>
 
   <!-- Dynamic & Formatted Strings -->

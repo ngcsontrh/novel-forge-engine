@@ -9,6 +9,7 @@ using NovelForgeEngine.Desktop.Data;
 using NovelForgeEngine.Desktop.Models;
 using NovelForgeEngine.Desktop.Services.Export;
 using NovelForgeEngine.Desktop.Services.Sidecar;
+using NovelForgeEngine.Desktop.Services.Text;
 using NovelForgeEngine.Desktop.Services.Updates;
 
 namespace NovelForgeEngine.Desktop.ViewModels;
@@ -253,6 +254,13 @@ internal sealed partial class MainViewModel
     /// <summary>Gets the computed editor line height in pixels.</summary>
     public double EditorLineHeightPixels => EditorFontSize * (EditorLineHeightSlider / 10.0);
 
+    /// <summary>
+    /// Gets or sets a value indicating whether Traditional Chinese source text and glossary entries
+    /// should be converted to Simplified Chinese (<c>OpenCC t2s</c>) before translation. Defaults to <c>false</c>.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool EnableT2S { get; set; }
+
     // ===== HOOKS =====
 
     partial void OnEditorFontSizeChanged(double value)
@@ -268,6 +276,8 @@ internal sealed partial class MainViewModel
     partial void OnSelectedSrcLangIndexChanged(int value) => ScheduleSettingsAutoSave();
 
     partial void OnSelectedTgtLangIndexChanged(int value) => ScheduleSettingsAutoSave();
+
+    partial void OnEnableT2SChanged(bool value) => ScheduleSettingsAutoSave();
 
     partial void OnSelectedAiModelIndexChanged(int value)
     {
@@ -443,9 +453,12 @@ internal sealed partial class MainViewModel
             return;
         }
 
+        bool enableT2S = EnableT2S;
         var glossary = ActiveBook.DictionaryEntries
             .Where(e => !string.IsNullOrWhiteSpace(e.Source))
-            .Select(e => new GlossaryItemDto(e.Source, e.Target))
+            .Select(e => new GlossaryItemDto(
+                enableT2S ? TraditionalToSimplifiedConverter.Convert(e.Source) : e.Source,
+                e.Target))
             .ToList();
         var (model, dtype) = GetSelectedModelAndDtype();
         int chunkSize = Math.Clamp(BatchSize, 1, 10);
@@ -471,7 +484,10 @@ internal sealed partial class MainViewModel
                 {
                     var ch = chunk[i];
                     byId[ch.Id] = ch;
-                    requests[i] = new ChapterRequestDto(ch.Id, ch.OrigContent, ch.OrigTitle);
+                    requests[i] = new ChapterRequestDto(
+                        ch.Id,
+                        enableT2S ? TraditionalToSimplifiedConverter.Convert(ch.OrigContent) : ch.OrigContent,
+                        enableT2S ? TraditionalToSimplifiedConverter.Convert(ch.OrigTitle) : ch.OrigTitle);
                 }
 
                 var result = await _sidecarClient.TranslateBatchAsync(
