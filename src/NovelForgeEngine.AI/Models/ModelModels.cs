@@ -8,6 +8,17 @@ namespace NovelForgeEngine.AI;
 public sealed record LanguagePair(string Source, string Target);
 
 /// <summary>
+/// Canonical model architecture identifiers used to select an <c>ITranslatorProvider</c> backend.
+/// </summary>
+public static class ModelArchitectures
+{
+    /// <summary>
+    /// Standard Optimum-exported MarianMT ONNX layout (3 graphs: encoder, decoder, decoder_with_past).
+    /// </summary>
+    public const string MarianOptimum = "marian-optimum";
+}
+
+/// <summary>
 /// Describes a registered ONNX translation model and its candidate directories on disk.
 /// </summary>
 /// <param name="Id">Unique model identifier used in API requests (e.g. <c>hachimi60</c>).</param>
@@ -15,12 +26,14 @@ public sealed record LanguagePair(string Source, string Target);
 /// <param name="Directory">Primary path to the folder containing ONNX and tokenizer files.</param>
 /// <param name="FallbackDirectories">Optional fallback paths searched in order when <paramref name="Directory"/> does not contain a complete model.</param>
 /// <param name="SupportedPairs">Optional language pairs supported by this model.</param>
+/// <param name="Architecture">Model architecture identifier (defaults to <see cref="ModelArchitectures.MarianOptimum"/>).</param>
 public sealed record ModelDefinition(
     string Id,
     string Name,
     string Directory,
     IReadOnlyList<string>? FallbackDirectories = null,
-    IReadOnlyList<LanguagePair>? SupportedPairs = null);
+    IReadOnlyList<LanguagePair>? SupportedPairs = null,
+    string Architecture = ModelArchitectures.MarianOptimum);
 
 /// <summary>
 /// Represents the runtime availability and load state of a registered model.

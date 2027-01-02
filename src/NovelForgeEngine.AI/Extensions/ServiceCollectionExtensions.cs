@@ -27,6 +27,8 @@ public static class ServiceCollectionExtensions
 
         services.TryAddSingleton(options);
 
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<ITranslatorProvider, MarianOptimumTranslatorProvider>());
+
         services.TryAddSingleton(sp =>
         {
             var opts = sp.GetRequiredService<NovelForgeAIServiceOptions>();
@@ -37,7 +39,8 @@ public static class ServiceCollectionExtensions
                 defaultBatchSize: opts.DefaultBatchSize,
                 defaultNumBeams: opts.DefaultNumBeams,
                 defaultMaxNewTokens: opts.DefaultMaxNewTokens,
-                logger: sp.GetService<ILogger<TranslatorManager>>());
+                logger: sp.GetService<ILogger<TranslatorManager>>(),
+                providers: sp.GetServices<ITranslatorProvider>());
         });
 
         services.TryAddSingleton<ITranslatorManager>(sp => sp.GetRequiredService<TranslatorManager>());

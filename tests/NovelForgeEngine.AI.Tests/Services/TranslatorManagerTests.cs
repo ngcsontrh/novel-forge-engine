@@ -90,7 +90,7 @@ public sealed class TranslatorManagerTests
             CreateRequiredModelStubs(fallbackDir);
 
             Assert.True(tm.GetModels()[0].Available);
-            Assert.Equal(fallbackDir, TranslatorManager.ResolveAvailableDirectory(
+            Assert.Equal(fallbackDir, tm.ResolveAvailableDirectory(
                 new ModelDefinition("hachimi60", "Hachimi 60", primaryDir, [fallbackDir])));
         }
         finally
@@ -130,6 +130,46 @@ public sealed class TranslatorManagerTests
         Assert.Empty(generic.SupportedPairs);
     }
 
+    [Fact]
+    public void Constructor_ThrowsWhenNoProvidersProvided()
+    {
+        Assert.Throws<ArgumentException>(() => new TranslatorManager(
+            [new ModelDefinition("hachimi60", "Hachimi 60", "/nonexistent")],
+            providers: []));
+    }
+
+    [Fact]
+    public void GetOrLoad_RoutesToRegisteredProviderAndDisposesTranslator()
+    {
+        var fakeProvider = new FakeTranslatorProvider("custom-arch");
+        var model = new ModelDefinition("custom-model", "Custom Model", "/virtual/model", Architecture: "CUSTOM-ARCH");
+        ITranslator loaded;
+
+        using (var tm = new TranslatorManager([model], providers: [fakeProvider]))
+        {
+            Assert.True(tm.IsModelAvailable("custom-model"));
+            loaded = tm.GetOrLoad("custom-model");
+            var loadedAgain = tm.GetOrLoad("custom-model");
+
+            Assert.Same(loaded, loadedAgain);
+            Assert.Equal(1, fakeProvider.CreateCount);
+            Assert.Equal("/virtual/model", fakeProvider.LastOptions?.ModelDirectory);
+            Assert.Contains("custom-model", tm.LoadedModels);
+        }
+
+        Assert.True(((FakeTranslator)loaded).Disposed);
+    }
+
+    [Fact]
+    public void GetOrLoad_ThrowsNotSupportedForUnregisteredArchitecture()
+    {
+        var model = new ModelDefinition("future", "Future Model", "/virtual/model", Architecture: "unregistered-arch");
+        using var tm = new TranslatorManager([model]);
+
+        Assert.False(tm.IsModelAvailable("future"));
+        Assert.Throws<NotSupportedException>(() => tm.GetOrLoad("future"));
+    }
+
     private static void CreateRequiredModelStubs(string directory)
     {
         string[] files =
@@ -145,5 +185,42 @@ public sealed class TranslatorManagerTests
 
         foreach (var file in files)
             File.WriteAllBytes(Path.Combine(directory, file), []);
+    }
+
+    private sealed class FakeTranslatorProvider(string architecture) : ITranslatorProvider
+    {
+        public string Architecture => architecture;
+
+        public int CreateCount { get; private set; }
+
+        public TranslationOptions? LastOptions { get; private set; }
+
+        public bool HasRequiredFiles(string directory) => !string.IsNullOrWhiteSpace(directory);
+
+        public ITranslator Create(TranslationOptions options)
+        {
+            CreateCount++;
+            LastOptions = options;
+            return new FakeTranslator();
+        }
+    }
+
+    private sealed class FakeTranslator : ITranslator
+    {
+        public bool Disposed { get; private set; }
+
+        public TranslationResult Translate(
+            string text,
+            IReadOnlyList<GlossaryEntry>? glossary = null,
+            TranslationRequestOptions? requestOptions = null) =>
+            new(text, 1, 1, 0);
+
+        public BatchTranslationResult TranslateChapters(
+            IReadOnlyList<ChapterInput> chapters,
+            IReadOnlyList<GlossaryEntry>? glossary = null,
+            TranslationRequestOptions? requestOptions = null) =>
+            new([], 0, 0, 0);
+
+        public void Dispose() => Disposed = true;
     }
 }

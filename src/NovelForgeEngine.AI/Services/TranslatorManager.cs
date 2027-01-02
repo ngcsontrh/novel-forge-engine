@@ -6,19 +6,9 @@ namespace NovelForgeEngine.AI;
 /// <inheritdoc cref="ITranslatorManager" />
 internal sealed partial class TranslatorManager : ITranslatorManager
 {
-    private static readonly string[] RequiredModelFiles =
-    [
-        "encoder_model.onnx",
-        "decoder_model.onnx",
-        "decoder_with_past_model.onnx",
-        "config.json",
-        "vocab.json",
-        "source.spm",
-        "target.spm",
-    ];
-
     private readonly Dictionary<string, ModelDefinition> _definitions;
-    private readonly ConcurrentDictionary<string, OnnxMarianTranslator> _loaded = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, ITranslatorProvider> _providers;
+    private readonly ConcurrentDictionary<string, ITranslator> _loaded = new(StringComparer.OrdinalIgnoreCase);
     private readonly Lock _loadLock = new();
     private readonly int _intraOpThreads;
     private readonly int _defaultBatchSize;
@@ -30,7 +20,7 @@ internal sealed partial class TranslatorManager : ITranslatorManager
     public string DefaultModelId { get; }
 
     /// <summary>
-    /// Initializes a new <see cref="TranslatorManager"/> with the configured model definitions and defaults.
+    /// Initializes a new <see cref="TranslatorManager"/> with the configured model definitions, architecture providers, and defaults.
     /// </summary>
     public TranslatorManager(
         IEnumerable<ModelDefinition> models,
@@ -39,7 +29,8 @@ internal sealed partial class TranslatorManager : ITranslatorManager
         int defaultBatchSize = 4,
         int defaultNumBeams = 4,
         int defaultMaxNewTokens = 512,
-        ILogger<TranslatorManager>? logger = null)
+        ILogger<TranslatorManager>? logger = null,
+        IEnumerable<ITranslatorProvider>? providers = null)
     {
         _definitions = new Dictionary<string, ModelDefinition>(StringComparer.OrdinalIgnoreCase);
         foreach (var model in models)
@@ -47,6 +38,14 @@ internal sealed partial class TranslatorManager : ITranslatorManager
 
         if (_definitions.Count == 0)
             throw new ArgumentException("At least one model definition is required.", nameof(models));
+
+        _providers = new Dictionary<string, ITranslatorProvider>(StringComparer.OrdinalIgnoreCase);
+        var providerList = providers ?? [new MarianOptimumTranslatorProvider()];
+        foreach (var provider in providerList)
+            _providers[provider.Architecture] = provider;
+
+        if (_providers.Count == 0)
+            throw new ArgumentException("At least one translator provider is required.", nameof(providers));
 
         DefaultModelId = defaultModelId is not null && _definitions.ContainsKey(defaultModelId)
             ? defaultModelId
@@ -88,11 +87,11 @@ internal sealed partial class TranslatorManager : ITranslatorManager
     public void Preload(string? modelId = null) => _ = GetOrLoad(modelId);
 
     /// <summary>
-    /// Retrieves a loaded translator instance for the specified model, loading it lazily if needed.
+    /// Retrieves a loaded translator instance for the specified model, loading it lazily via its registered <see cref="ITranslatorProvider"/>.
     /// </summary>
     /// <param name="modelId">The target model identifier, or <c>null</c> to use <see cref="DefaultModelId"/>.</param>
-    /// <returns>The ready-to-use <see cref="OnnxMarianTranslator"/> instance.</returns>
-    internal OnnxMarianTranslator GetOrLoad(string? modelId = null)
+    /// <returns>The ready-to-use <see cref="ITranslator"/> instance.</returns>
+    internal ITranslator GetOrLoad(string? modelId = null)
     {
         var key = string.IsNullOrWhiteSpace(modelId) ? DefaultModelId : modelId;
         if (!_definitions.TryGetValue(key, out var def))
@@ -106,9 +105,12 @@ internal sealed partial class TranslatorManager : ITranslatorManager
             if (_loaded.TryGetValue(def.Id, out existing))
                 return existing;
 
-            var resolvedDirectory = ResolveAvailableDirectory(def)
+            if (!_providers.TryGetValue(def.Architecture, out var provider))
+                throw new NotSupportedException($"No translator provider registered for architecture '{def.Architecture}' (model '{def.Id}').");
+
+            var resolvedDirectory = ResolveAvailableDirectory(def, provider)
                 ?? throw new DirectoryNotFoundException(
-                    $"Model '{def.Id}' files not found. Expected ONNX and tokenizer files in '{def.Directory}'.");
+                    $"Model '{def.Id}' files not found for architecture '{def.Architecture}'. Expected required files in '{def.Directory}'.");
 
             var options = new TranslationOptions
             {
@@ -120,45 +122,38 @@ internal sealed partial class TranslatorManager : ITranslatorManager
                 EnablePostProcessing = true,
             };
 
-            var translator = new OnnxMarianTranslator(options);
+            var translator = provider.Create(options);
 
             _loaded[def.Id] = translator;
             if (_logger is not null)
-                LogModelLoaded(_logger, def.Id);
+                LogModelLoaded(_logger, def.Id, def.Architecture);
 
             return translator;
         }
     }
 
-    internal static string? ResolveAvailableDirectory(ModelDefinition definition)
+    internal string? ResolveAvailableDirectory(ModelDefinition definition)
     {
-        if (HasRequiredFiles(definition.Directory))
+        return _providers.TryGetValue(definition.Architecture, out var provider)
+            ? ResolveAvailableDirectory(definition, provider)
+            : null;
+    }
+
+    internal static string? ResolveAvailableDirectory(ModelDefinition definition, ITranslatorProvider provider)
+    {
+        if (provider.HasRequiredFiles(definition.Directory))
             return definition.Directory;
 
         if (definition.FallbackDirectories is not null)
         {
             foreach (var fallback in definition.FallbackDirectories)
             {
-                if (HasRequiredFiles(fallback))
+                if (provider.HasRequiredFiles(fallback))
                     return fallback;
             }
         }
 
         return null;
-    }
-
-    internal static bool HasRequiredFiles(string directory)
-    {
-        if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
-            return false;
-
-        foreach (var file in RequiredModelFiles)
-        {
-            if (!File.Exists(Path.Combine(directory, file)))
-                return false;
-        }
-
-        return true;
     }
 
     /// <inheritdoc />
@@ -171,6 +166,6 @@ internal sealed partial class TranslatorManager : ITranslatorManager
 
     [LoggerMessage(
         Level = LogLevel.Information,
-        Message = "Loaded model '{ModelId}' on CPU.")]
-    private static partial void LogModelLoaded(ILogger logger, string modelId);
+        Message = "Loaded model '{ModelId}' (architecture '{Architecture}') on CPU.")]
+    private static partial void LogModelLoaded(ILogger logger, string modelId, string architecture);
 }
